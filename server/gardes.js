@@ -37,5 +37,6 @@ export function publicUtilisateur(u) {
     secteur: u.secteur,
     posteVise: u.poste_vise,
     specialite: u.specialite,
+    centreId: u.centre_id ?? null,
   };
 }

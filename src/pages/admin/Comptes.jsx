@@ -6,12 +6,13 @@ import { Avatar, Badge, Button, Card, Chips, ErreurChargement, Field, Notice, Pa
 import Icon from '../../components/Icon.jsx';
 import { dateCourte, depuis } from '../../format.js';
 
-const ROLES = { candidat: 'Candidat', conseiller: 'Conseiller', administrateur: 'Administrateur' };
+const ROLES = { candidat: 'Candidat', conseiller: 'Conseiller', administrateur: 'Administrateur', centre: 'Centre partenaire' };
 const FILTRES = [
   { value: '', label: 'Tous' },
   { value: 'candidat', label: 'Candidats' },
   { value: 'conseiller', label: 'Conseillers' },
   { value: 'administrateur', label: 'Administrateurs' },
+  { value: 'centre', label: 'Centres' },
 ];
 
 function NouveauCompte({ onCree }) {
@@ -41,7 +42,7 @@ function NouveauCompte({ onCree }) {
   return (
     <Card as="form" className="rise" onSubmit={onSubmit} noValidate style={{ flex: '1 1 300px' }}>
       <h2 className="card__title">Ajouter un membre de l’équipe</h2>
-      <p className="muted" style={{ fontSize: 13 }}>Les candidats créent eux-mêmes leur compte. Ici, vous ajoutez les conseillers et les administrateurs.</p>
+      <p className="muted" style={{ fontSize: 13 }}>Les candidats créent eux-mêmes leur compte. Ici, vous ajoutez les conseillers et les administrateurs ; les comptes des centres se créent dans « Formations ».</p>
       <Field label="Nom complet" name="nom" placeholder="Ex. Mme Hodan" error={erreurs.nom} />
       <Field label="Adresse e-mail" name="email" type="email" placeholder="prenom@caip.dj" error={erreurs.email} />
       <Field label="Rôle" as="select" value={role} onChange={(e) => setRole(e.target.value)}>

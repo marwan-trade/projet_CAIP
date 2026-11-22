@@ -10,6 +10,7 @@ const FILTRES = [
   { value: 'connexion', label: 'Connexions' },
   { value: 'demande', label: 'Demandes' },
   { value: 'contenu', label: 'Contenus' },
+  { value: 'formation', label: 'Formations' },
   { value: 'document', label: 'Documents' },
 ];
 
@@ -32,6 +33,11 @@ const LIBELLES = {
   'partenaire.ajoute': 'Partenaire ajouté',
   'partenaire.supprime': 'Partenaire supprimé',
   'base.initialisee': 'Base initialisée',
+  'formation.creee': 'Formation créée',
+  'formation.modifiee': 'Formation modifiée',
+  'formation.publiee': 'Formation publiée',
+  'formation.a_corriger': 'Correction demandée',
+  'formation.retiree': 'Formation retirée',
 };
 
 const ton = (a) => (a.includes('supprime') || a.includes('bloque') ? 'warn' : a.startsWith('demande') ? 'success' : 'info');

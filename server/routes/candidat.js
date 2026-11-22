@@ -30,25 +30,6 @@ export default function routesCandidat(routeur, ctx) {
   const { db } = ctx;
 
   // ---------- Données communes ----------
-  async function modulesDe(uid) {
-    const rows = await db.all(
-      `SELECT m.id, m.numero, m.titre, p.statut, p.question_courante,
-              (SELECT COUNT(*) FROM question_quiz q WHERE q.module_id = m.id) AS total
-       FROM module_formation m
-       LEFT JOIN progression_module p ON p.module_id = m.id AND p.utilisateur_id = ?
-       ORDER BY m.numero`,
-      [uid],
-    );
-    return rows.map((m) => ({
-      id: m.id,
-      n: Number(m.numero),
-      titre: m.titre,
-      etat: m.statut === 'valide' ? 'valide' : m.statut === 'en_cours' ? 'en-cours' : 'a-venir',
-      question: Number(m.question_courante || 1),
-      total: Number(m.total),
-    }));
-  }
-
   async function analysesDe(uid) {
     const rows = await db.all(
       'SELECT id, poste_vise, score, lettre_id, cree_le FROM analyse WHERE utilisateur_id = ? ORDER BY cree_le DESC, id DESC',
@@ -79,14 +60,22 @@ export default function routesCandidat(routeur, ctx) {
   // ---------- Tableau de bord ----------
   routeur.get('/api/candidat/tableau-de-bord', candidat, async (r) => {
     const u = r.utilisateur;
-    const [docs, analyses, modules, demande] = await Promise.all([
+    const [docs, analyses, demande, attestations, suivis] = await Promise.all([
       db.all('SELECT type, COUNT(*) AS n FROM document WHERE utilisateur_id = ? GROUP BY type', [u.id]),
       analysesDe(u.id),
-      modulesDe(u.id),
       derniereDemande(u.id),
+      ctx.attestationsDe(u.id),
+      db.get(
+        `SELECT
+           (SELECT COUNT(*) FROM inscription i WHERE i.candidat_id = ? AND i.statut IN ('demandee', 'confirmee') AND i.terminee_le IS NULL) AS au_centre,
+           (SELECT COUNT(*) FROM suivi_en_ligne t WHERE t.candidat_id = ? AND t.termine_le IS NULL) AS en_ligne`,
+        [u.id, u.id],
+      ),
     ]);
     const a = (t) => docs.some((d) => d.type === t && Number(d.n) > 0);
-    const faits = [a('cv'), a('lettre'), analyses.length > 0, modules[2]?.etat === 'valide', modules.length > 0 && modules.every((m) => m.etat === 'valide')];
+    // Entretien : un conseiller vous accompagne (demande en cours ou clôturée).
+    // Formation : au moins une formation terminée (au centre ou en ligne).
+    const faits = [a('cv'), a('lettre'), analyses.length > 0, !!demande && ['en_cours', 'cloturee'].includes(demande.statut), attestations.length > 0];
     const labels = [['cv', 'CV'], ['lettre', 'Lettre'], ['analyse', 'Analyse'], ['entretien', 'Entretien'], ['formation', 'Formation']];
     let premier = true;
     const parcours = labels.map(([id, label], i) => {
@@ -104,7 +93,7 @@ export default function routesCandidat(routeur, ctx) {
       candidat: publicUtilisateur(u),
       parcours,
       analyses,
-      modules,
+      formation: { auCentre: Number(suivis.au_centre), enLigne: Number(suivis.en_ligne), attestations: attestations.length },
       accompagnement: demande ? { statut: STATUT[demande.statut], conseiller: conseillerPublic(demande) } : null,
       recommandationsPrioritaires,
     };
@@ -267,51 +256,6 @@ export default function routesCandidat(routeur, ctx) {
     }));
   });
 
-  // ---------- Formation ----------
-  async function quizCourant(uid) {
-    const modules = await modulesDe(uid);
-    const courant = modules.find((m) => m.etat === 'en-cours') || modules.find((m) => m.etat === 'a-venir');
-    if (!courant) return { modules, quiz: null, termine: true };
-    const q = await db.get('SELECT * FROM question_quiz WHERE module_id = ? AND ordre = ?', [courant.id, courant.question]);
-    return {
-      modules,
-      termine: false,
-      quiz: q && { moduleId: courant.id, n: courant.n, titre: courant.titre, question: courant.question, total: courant.total, intitule: q.question, options: JSON.parse(q.choix) },
-    };
-  }
-
-  routeur.get('/api/candidat/formation', candidat, (r) => quizCourant(r.utilisateur.id));
-
-  routeur.post('/api/candidat/formation/repondre', candidat, async (r) => {
-    const uid = r.utilisateur.id;
-    const { quiz } = await quizCourant(uid);
-    if (!quiz || Number(r.corps.moduleId) !== quiz.moduleId) echec(409, 'Ce quiz a changé, rechargez la page.');
-    const choix = Number(r.corps.choix);
-    const q = await db.get('SELECT * FROM question_quiz WHERE module_id = ? AND ordre = ?', [quiz.moduleId, quiz.question]);
-    const juste = choix === Number(q.bonne);
-    let p = await db.get('SELECT * FROM progression_module WHERE utilisateur_id = ? AND module_id = ?', [uid, quiz.moduleId]);
-    if (!p) {
-      await db.run("INSERT INTO progression_module (utilisateur_id, module_id, statut, question_courante, bonnes_reponses) VALUES (?, ?, 'en_cours', 1, 0)", [uid, quiz.moduleId]);
-      p = { question_courante: 1, bonnes_reponses: 0 };
-    }
-    const bonnes = Number(p.bonnes_reponses) + (juste ? 1 : 0);
-    const suivante = Number(p.question_courante) + 1;
-    let fin = null;
-    if (suivante > quiz.total) {
-      const seuil = Math.ceil(quiz.total * 2 / 3);
-      if (bonnes >= seuil) {
-        await db.run("UPDATE progression_module SET statut = 'valide', question_courante = ?, bonnes_reponses = ?, valide_le = ? WHERE utilisateur_id = ? AND module_id = ?", [suivante, bonnes, maintenant(), uid, quiz.moduleId]);
-        fin = { valide: true, bonnes, total: quiz.total };
-      } else {
-        await db.run('UPDATE progression_module SET question_courante = 1, bonnes_reponses = 0 WHERE utilisateur_id = ? AND module_id = ?', [uid, quiz.moduleId]);
-        fin = { valide: false, bonnes, total: quiz.total, seuil };
-      }
-    } else {
-      await db.run('UPDATE progression_module SET question_courante = ?, bonnes_reponses = ? WHERE utilisateur_id = ? AND module_id = ?', [suivante, bonnes, uid, quiz.moduleId]);
-    }
-    return { juste, bonne: Number(q.bonne), explication: juste ? q.explication_bonne : q.explication_fausse, fin };
-  });
-
   // ---------- Accompagnement ----------
   async function messagesDe(demandeId, moi) {
     const rows = await db.all('SELECT m.*, u.nom_complet FROM message m JOIN utilisateur u ON u.id = m.auteur_id WHERE m.demande_id = ? ORDER BY m.cree_le, m.id', [demandeId]);
@@ -457,7 +401,8 @@ export default function routesCandidat(routeur, ctx) {
       compte: publicUtilisateur(u),
       documents: await db.all('SELECT id, type, nom_fichier, taille, partage, depose_le FROM document WHERE utilisateur_id = ?', [u.id]),
       analyses: await db.all('SELECT id, poste_vise, score, verdict, points_forts, a_corriger, cree_le FROM analyse WHERE utilisateur_id = ?', [u.id]),
-      formation: await db.all('SELECT module_id, statut, valide_le FROM progression_module WHERE utilisateur_id = ?', [u.id]),
+      inscriptions_formation: await db.all('SELECT session_id, statut, terminee_le, cree_le FROM inscription WHERE candidat_id = ?', [u.id]),
+      formations_en_ligne: await db.all('SELECT formation_id, commence_le, termine_le FROM suivi_en_ligne WHERE candidat_id = ?', [u.id]),
       demandes: await db.all('SELECT id, statut, objectif, situation, disponibilites, cree_le FROM demande_accompagnement WHERE candidat_id = ?', [u.id]),
       messages: await db.all('SELECT m.demande_id, m.texte, m.cree_le FROM message m JOIN demande_accompagnement d ON d.id = m.demande_id WHERE d.candidat_id = ?', [u.id]),
     };

@@ -28,6 +28,9 @@ Mot de passe commun : `Caip2026!` (variable `DEMO_PASSWORD`). **À changer avant
 | Candidate | `amina@exemple.com` |
 | Conseiller | `ali@caip.dj` (et `deka@caip.dj`) |
 | Administrateur | `admin@caip.dj` |
+| Centre partenaire (CFAT) | `cfat@exemple.com` |
+
+Les comptes des centres partenaires sont créés par l'administrateur (*Administration → Formations*).
 
 ## Mise en ligne (Railway)
 

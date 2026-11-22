@@ -40,7 +40,7 @@ CREATE TABLE utilisateur (
     derniere_connexion      DATETIME,
     cree_le                 DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     modifie_le              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CHECK (role IN ('candidat', 'conseiller', 'administrateur')),
+    CHECK (role IN ('candidat', 'conseiller', 'administrateur', 'centre')),
     CHECK (langue IN ('fr', 'en')),
     CHECK (capacite > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

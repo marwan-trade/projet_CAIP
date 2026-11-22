@@ -12,12 +12,11 @@ export default function TableauDeBord() {
   if (error && !data) return <Notice tone="danger" icon="alert">{error.message}</Notice>;
   if (loading || !data) return <PageSkeleton />;
 
-  const { candidat, parcours, analyses, modules, accompagnement, recommandationsPrioritaires } = data;
+  const { candidat, parcours, analyses, formation, accompagnement, recommandationsPrioritaires } = data;
   const faites = parcours.filter((p) => p.etat === 'fait').length;
   const pct = Math.round((faites / parcours.length) * 100);
   const suivante = parcours.find((p) => p.etat !== 'fait');
-  const valides = modules.filter((m) => m.etat === 'valide').length;
-  const moduleEnCours = modules.find((m) => m.etat === 'en-cours') || modules.find((m) => m.etat === 'a-venir');
+  const enCours = formation.auCentre + formation.enLigne;
   const [derniere, precedente] = analyses;
   const statut = accompagnement?.statut;
 
@@ -88,15 +87,15 @@ export default function TableauDeBord() {
 
         <Card className="rise" style={{ '--i': 4 }}>
           <h2 className="card__label">Formation</h2>
-          <div className="big-number">{valides}<span>modules sur {modules.length}</span></div>
-          <div className="segments" aria-hidden="true">
-            {modules.map((m) => <span key={m.n} className={`segments__item segments__item--${m.etat}`} />)}
-          </div>
-          {moduleEnCours && (
-            <Link to="/app/formation" className="link-arrow">
-              {moduleEnCours.etat === 'en-cours' ? 'Reprendre' : 'Commencer'} le module {moduleEnCours.n} <Icon name="chevRight" size={16} />
-            </Link>
-          )}
+          <div className="big-number">{formation.attestations}<span>attestation{formation.attestations > 1 ? 's' : ''}</span></div>
+          <span className="muted" style={{ fontSize: 14 }}>
+            {enCours === 0
+              ? 'Gagnez de l’expérience avec une formation pratique, au centre ou en ligne.'
+              : [formation.auCentre && `${formation.auCentre} au centre`, formation.enLigne && `${formation.enLigne} en ligne`].filter(Boolean).join(' · ') + ' en cours'}
+          </span>
+          <Link to="/app/formation" className="link-arrow">
+            {enCours ? 'Voir mes formations' : 'Choisir une formation'} <Icon name="chevRight" size={16} />
+          </Link>
         </Card>
 
         <Card className="rise" style={{ '--i': 5 }}>

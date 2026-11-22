@@ -151,7 +151,7 @@ export default function routesEquipe(routeur, ctx) {
       ['Modèles de lettres', await n("SELECT COUNT(*) AS n FROM modele WHERE type = 'lettre' AND publie = 1")],
       ["Thèmes d'entretien", await n('SELECT COUNT(*) AS n FROM theme_entretien')],
       ['Questions types', await n('SELECT COUNT(*) AS n FROM question_entretien')],
-      ['Modules de formation', await n('SELECT COUNT(*) AS n FROM module_formation')],
+      ['Formations publiées', await n("SELECT COUNT(*) AS n FROM formation WHERE statut = 'publiee'")],
     ];
     return {
       periode: jours,
@@ -186,7 +186,7 @@ export default function routesEquipe(routeur, ctx) {
   // ---------- Administrateur : comptes ----------
   routeur.get('/api/admin/comptes', admin, async (r) => {
     const q = `%${texte(r.query.q, 100).toLowerCase()}%`;
-    const roleFiltre = ['candidat', 'conseiller', 'administrateur'].includes(r.query.role) ? r.query.role : null;
+    const roleFiltre = ['candidat', 'conseiller', 'administrateur', 'centre'].includes(r.query.role) ? r.query.role : null;
     const rows = await db.all(
       `SELECT id, nom_complet, email, role, specialite, capacite, actif, derniere_connexion, cree_le FROM utilisateur
        WHERE (LOWER(nom_complet) LIKE ? OR email LIKE ?) ${roleFiltre ? 'AND role = ?' : ''}
@@ -245,12 +245,10 @@ export default function routesEquipe(routeur, ctx) {
     const modeles = await db.all('SELECT id, type, nom, secteur, style, publie FROM modele ORDER BY type, id');
     const themes = await db.all('SELECT * FROM theme_entretien ORDER BY ordre, id');
     const questions = await db.all('SELECT * FROM question_entretien ORDER BY ordre, id');
-    const modules = await db.all('SELECT m.id, m.numero, m.titre, (SELECT COUNT(*) FROM question_quiz q WHERE q.module_id = m.id) AS questions FROM module_formation m ORDER BY m.numero');
     const partenaires = await db.all('SELECT id, nom, site_url, visible FROM centre_partenaire ORDER BY ordre, nom');
     return {
       modeles: modeles.map((m) => ({ ...m, publie: bool(m.publie) })),
       themes: themes.map((t) => ({ id: t.id, label: t.label, questions: questions.filter((q) => q.theme_id === t.id).map((q) => ({ id: q.id, question: q.question, attendu: q.attendu, conseil: q.conseil })) })),
-      modules: modules.map((m) => ({ id: m.id, numero: Number(m.numero), titre: m.titre, questions: Number(m.questions) })),
       partenaires: partenaires.map((p) => ({ id: p.id, nom: p.nom, site: p.site_url, visible: bool(p.visible) })),
     };
   });

@@ -14,7 +14,9 @@ const Modeles = lazy(() => import('./pages/candidat/Modeles.jsx'));
 const Depot = lazy(() => import('./pages/candidat/Depot.jsx'));
 const Rapport = lazy(() => import('./pages/candidat/Rapport.jsx'));
 const Entretiens = lazy(() => import('./pages/candidat/Entretiens.jsx'));
-const Formation = lazy(() => import('./pages/candidat/Formation.jsx'));
+const Formations = lazy(() => import('./pages/candidat/Formations.jsx'));
+const FormationFiche = lazy(() => import('./pages/candidat/FormationFiche.jsx'));
+const FormationEnLigne = lazy(() => import('./pages/candidat/FormationEnLigne.jsx'));
 const Accompagnement = lazy(() => import('./pages/candidat/Accompagnement.jsx'));
 const Profil = lazy(() => import('./pages/candidat/Profil.jsx'));
 
@@ -27,6 +29,10 @@ const Contenus = lazy(() => import('./pages/admin/Contenus.jsx'));
 const Comptes = lazy(() => import('./pages/admin/Comptes.jsx'));
 const Assignations = lazy(() => import('./pages/admin/Assignations.jsx'));
 const Audit = lazy(() => import('./pages/admin/Audit.jsx'));
+const AdminFormations = lazy(() => import('./pages/admin/Formations.jsx'));
+
+const CentreTableau = lazy(() => import('./pages/centre/TableauCentre.jsx'));
+const CentreFormation = lazy(() => import('./pages/centre/FormationCentre.jsx'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -52,7 +58,9 @@ export default function App() {
             <Route path="analyse/nouvelle" element={<Depot />} />
             <Route path="analyse/rapport" element={<Rapport />} />
             <Route path="entretiens" element={<Entretiens />} />
-            <Route path="formation" element={<Formation />} />
+            <Route path="formation" element={<Formations />} />
+            <Route path="formation/:id" element={<FormationFiche />} />
+            <Route path="formation/:id/en-ligne" element={<FormationEnLigne />} />
             <Route path="accompagnement" element={<Accompagnement />} />
             <Route path="profil" element={<Profil />} />
             <Route path="*" element={<NotFound retour="/app" />} />
@@ -70,8 +78,15 @@ export default function App() {
             <Route path="contenus" element={<Contenus />} />
             <Route path="comptes" element={<Comptes />} />
             <Route path="assignations" element={<Assignations />} />
+            <Route path="formations" element={<AdminFormations />} />
             <Route path="audit" element={<Audit />} />
             <Route path="*" element={<NotFound retour="/admin" />} />
+          </Route>
+
+          <Route path="/centre" element={<AppLayout role="centre" />}>
+            <Route index element={<CentreTableau />} />
+            <Route path="formations/:id" element={<CentreFormation />} />
+            <Route path="*" element={<NotFound retour="/centre" />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

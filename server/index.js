@@ -10,6 +10,7 @@ import { cookie, empreinte, lireCookies } from './securite.js';
 import routesAuth from './routes/auth.js';
 import routesCandidat from './routes/candidat.js';
 import routesEquipe from './routes/equipe.js';
+import routesFormation from './routes/formation.js';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ICI, '..', 'dist');
@@ -33,6 +34,7 @@ const ctx = {
 routesAuth(routeur, ctx);
 routesCandidat(routeur, ctx);
 routesEquipe(routeur, ctx);
+routesFormation(routeur, ctx);
 
 // Utilisateur connecté, d'après le cookie de session.
 async function utilisateurCourant(req) {

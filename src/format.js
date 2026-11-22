@@ -23,3 +23,14 @@ export function depuis(iso) {
 }
 
 export const taille = (o) => (o < 1024 * 1024 ? `${Math.max(1, Math.round(o / 1024))} Ko` : `${(o / 1024 / 1024).toFixed(1).replace('.', ',')} Mo`);
+
+// « 2026-12-15 » + « 2026-12-19 » → « 15 – 19 déc. » (année affichée si elle n'est pas l'année en cours).
+export function periode(debut, fin) {
+  if (!debut) return '';
+  const d = new Date(`${debut}T12:00:00`);
+  const f = new Date(`${fin || debut}T12:00:00`);
+  const annee = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
+  const mois = (x) => x.toLocaleDateString('fr-FR', { month: 'short' });
+  if (d.getMonth() === f.getMonth()) return `${d.getDate()} – ${f.getDate()} ${mois(f)}${annee}`;
+  return `${d.getDate()} ${mois(d)} – ${f.getDate()} ${mois(f)}${annee}`;
+}

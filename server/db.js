@@ -147,6 +147,11 @@ const MIGRATIONS = [
     if (await db.get('SELECT id FROM centre_partenaire WHERE nom = ?', [nom])) return;
     await db.run('INSERT INTO centre_partenaire (nom, logo_url, ordre, visible, cree_le) VALUES (?, ?, 0, 1, ?)', [nom, '/partenaires/cfat.png', maintenant()]);
   }],
+  // Version 5 : formations des centres (au centre ou en ligne), rôle « centre ».
+  [5, async (db) => {
+    const { migrationFormations } = await import('./contenus/formations-demo.js');
+    await migrationFormations(db);
+  }],
 ];
 
 export async function ouvrirBase() {

@@ -184,7 +184,7 @@ export default function Contenus() {
       <PageHeader
         eyebrow="Administration"
         title="Contenus"
-        subtitle="Ce que les candidats voient : modèles, questions d’entretien, formation, partenaires."
+        subtitle="Ce que les candidats voient : modèles, questions d’entretien, partenaires. Les formations se gèrent dans « Formations »."
         actions={
           <Segmented
             label="Type de contenu"
@@ -193,7 +193,6 @@ export default function Contenus() {
             options={[
               { value: 'modeles', label: 'Modèles' },
               { value: 'entretiens', label: 'Entretiens' },
-              { value: 'formation', label: 'Formation' },
               { value: 'partenaires', label: 'Partenaires' },
             ]}
           />
@@ -203,21 +202,7 @@ export default function Contenus() {
       {vue === 'modeles' && <Modeles modeles={data.modeles} {...props} />}
       {vue === 'entretiens' && <Entretiens themes={data.themes} {...props} />}
       {vue === 'partenaires' && <Partenaires partenaires={data.partenaires} {...props} />}
-      {vue === 'formation' && (
-        <Card className="rise">
-          <h2 className="card__title">Modules de formation</h2>
-          <ul className="admin-list">
-            {data.modules.map((m) => (
-              <li key={m.id}>
-                <span className="module__num">{m.numero}</span>
-                <strong style={{ flex: 1 }}>{m.titre}</strong>
-                <span className="muted">{m.questions} questions de quiz</span>
-              </li>
-            ))}
-          </ul>
-          <p className="muted" style={{ fontSize: 13 }}>Les questions de quiz se modifient dans la base de données (table question_quiz).</p>
-        </Card>
-      )}
+
     </>
   );
 }

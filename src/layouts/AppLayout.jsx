@@ -24,19 +24,25 @@ const NAV = {
   ],
   admin: [
     { to: '/admin', end: true, key: 'nav.indicators', icon: 'chart' },
+    { to: '/admin/formations', key: 'nav.trainings', icon: 'cap' },
     { to: '/admin/contenus', key: 'nav.contents', icon: 'doc' },
     { to: '/admin/comptes', key: 'nav.accounts', icon: 'users' },
     { to: '/admin/assignations', key: 'nav.assignments', icon: 'shuffle' },
-    { to: '/admin/audit', key: 'nav.audit', icon: 'shield' },
+    { to: '/admin/audit', key: 'nav.audit', icon: 'shield', mobile: false },
+  ],
+  centre: [
+    { to: '/centre', end: true, key: 'nav.myTrainings', icon: 'cap', match: '/centre/formations' },
+    { to: '/centre/formations/nouvelle', key: 'nav.newTraining', icon: 'plus' },
   ],
 };
 
 // Rôle de la coque → rôle du compte.
-const ROLE = { candidat: 'candidat', conseiller: 'conseiller', admin: 'administrateur' };
+const ROLE = { candidat: 'candidat', conseiller: 'conseiller', admin: 'administrateur', centre: 'centre' };
 const CARTE = {
   candidat: { sub: 'nav.profile', to: '/app/profil', tone: 'electric', alerte: '/app/accompagnement' },
   conseiller: { sub: 'Conseiller', to: '/conseiller', tone: 'navy', alerte: '/conseiller/messages' },
   admin: { sub: 'Administrateur', to: '/admin', tone: 'ink', alerte: '/admin/assignations' },
+  centre: { sub: 'Centre partenaire', to: '/centre', tone: 'navy', alerte: '/centre' },
 };
 
 function NavItems({ role, variant }) {

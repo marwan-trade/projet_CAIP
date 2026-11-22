@@ -6,7 +6,7 @@ import { useLang } from './i18n.jsx';
 // `utilisateur` vaut undefined pendant la vérification, null si personne n'est connecté.
 const SessionContext = createContext(null);
 
-export const ESPACE = { candidat: '/app', conseiller: '/conseiller', administrateur: '/admin' };
+export const ESPACE = { candidat: '/app', conseiller: '/conseiller', administrateur: '/admin', centre: '/centre' };
 
 export function SessionProvider({ children }) {
   const [utilisateur, setUtilisateur] = useState(undefined);
