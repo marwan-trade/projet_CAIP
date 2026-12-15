@@ -4,6 +4,8 @@ import { bool, echec, iso, texte } from '../http.js';
 import { connecte, initiales, publicUtilisateur, role } from '../gardes.js';
 import { emailValide, verifierMotDePasse } from '../securite.js';
 import { analyser } from '../analyse.js';
+import { iaActive, IA_MAX_PAR_JOUR, reecrire } from '../ia.js';
+import { remplacerParagraphes } from '../docx.js';
 import { extraireTexte, typeReel } from '../extraction.js';
 
 const candidat = role('candidat');
@@ -24,6 +26,9 @@ export function etapesDemande(d, nomConseiller) {
   ];
 }
 
+const libelleDocuments = (a) => (a.cv_id && a.lettre_id ? 'CV + lettre' : a.lettre_id ? 'Lettre' : 'CV');
+const PLACEHOLDER = /\[[^\]]{2,30}\]/;
+
 export const STATUT = { recue: 'Reçue', assignee: 'Assignée', en_cours: 'En cours', cloturee: 'Clôturée' };
 
 export default function routesCandidat(routeur, ctx) {
@@ -32,14 +37,14 @@ export default function routesCandidat(routeur, ctx) {
   // ---------- Données communes ----------
   async function analysesDe(uid) {
     const rows = await db.all(
-      'SELECT id, poste_vise, score, lettre_id, cree_le FROM analyse WHERE utilisateur_id = ? ORDER BY cree_le DESC, id DESC',
+      'SELECT id, poste_vise, score, cv_id, lettre_id, cree_le FROM analyse WHERE utilisateur_id = ? ORDER BY cree_le DESC, id DESC',
       [uid],
     );
     return rows.map((a, i) => ({
       id: a.id,
       date: iso(a.cree_le),
       version: rows.length - i,
-      document: `${a.lettre_id ? 'CV + lettre' : 'CV'} (v${rows.length - i})`,
+      document: `${libelleDocuments(a)} (v${rows.length - i})`,
       poste: a.poste_vise,
       score: Number(a.score),
     }));
@@ -102,30 +107,65 @@ export default function routesCandidat(routeur, ctx) {
   // ---------- Analyses ----------
   routeur.get('/api/candidat/analyses', candidat, (r) => analysesDe(r.utilisateur.id));
 
+  const propositionPublique = (x) => ({
+    id: x.id,
+    document: x.document,
+    avant: x.avant,
+    apres: x.apres,
+    raison: x.raison,
+    statut: x.statut,
+    texteFinal: x.texte_final,
+  });
+
+  async function analyseDuCandidat(id, uid) {
+    const a = await db.get('SELECT * FROM analyse WHERE id = ? AND utilisateur_id = ?', [id, uid]);
+    if (!a) echec(404, 'Analyse introuvable.');
+    return a;
+  }
+
   routeur.get('/api/candidat/analyses/:id', candidat, async (r) => {
     const uid = r.utilisateur.id;
     const toutes = await analysesDe(uid);
     if (!toutes.length) return { vide: true };
     const id = r.params.id === 'derniere' ? toutes[0].id : Number(r.params.id);
-    const a = await db.get('SELECT * FROM analyse WHERE id = ? AND utilisateur_id = ?', [id, uid]);
-    if (!a) echec(404, 'Analyse introuvable.');
+    const a = await analyseDuCandidat(id, uid);
     const recos = await db.all('SELECT * FROM recommandation WHERE analyse_id = ? ORDER BY id', [a.id]);
+    const props = await db.all('SELECT * FROM proposition WHERE analyse_id = ? ORDER BY document, ordre', [a.id]);
+    const docs = await db.all('SELECT id, type, nom_fichier, mime, fichier IS NOT NULL AS a_fichier FROM document WHERE id IN (?, ?)', [a.cv_id || 0, a.lettre_id || 0]);
+    const infoDoc = (type) => {
+      const d = docs.find((x) => x.type === type && x.id === (type === 'cv' ? a.cv_id : a.lettre_id));
+      if (!d) return null;
+      const word = String(d.mime || '').includes('wordprocessingml') || d.nom_fichier.toLowerCase().endsWith('.docx');
+      return { id: d.id, nom: d.nom_fichier, format: word ? 'docx' : 'pdf', corrigeable: word && bool(d.a_fichier) };
+    };
     const rang = toutes.findIndex((x) => x.id === a.id);
     const precedente = toutes[rang + 1] || null;
+    let detail = null;
+    try { detail = a.detail ? JSON.parse(a.detail) : null; } catch { detail = null; }
+    const jour = maintenant(-86400000);
+    const demandesJour = Number((await db.get('SELECT COUNT(*) AS n FROM demande_ia WHERE utilisateur_id = ? AND cree_le >= ?', [uid, jour]))?.n || 0);
     return {
       id: a.id,
       date: iso(a.cree_le),
       poste: a.poste_vise,
-      documents: a.lettre_id ? 'CV + lettre' : 'CV',
+      documents: libelleDocuments(a),
       version: toutes[rang].version,
       score: Number(a.score),
+      scoreCv: a.score_cv === null || a.score_cv === undefined ? (a.cv_id ? Number(a.score) : null) : Number(a.score_cv),
+      scoreLettre: a.score_lettre === null || a.score_lettre === undefined ? null : Number(a.score_lettre),
       scorePrecedent: precedente ? precedente.score : null,
       verdict: a.verdict,
       note: a.note_utilite ? Number(a.note_utilite) : null,
       pointsForts: JSON.parse(a.points_forts),
       aCorriger: JSON.parse(a.a_corriger),
+      detail,
+      offre: !!a.offre,
+      fichiers: { cv: infoDoc('cv'), lettre: infoDoc('lettre') },
+      ia: { active: iaActive(), restantes: Math.max(0, IA_MAX_PAR_JOUR - demandesJour) },
+      propositions: props.map(propositionPublique),
       recommandations: recos.map((x) => ({
         id: x.id,
+        document: x.document || 'cv',
         priorite: PRIORITE[x.priorite],
         section: x.section,
         titre: x.titre,
@@ -142,6 +182,7 @@ export default function routesCandidat(routeur, ctx) {
     const poste = texte(r.corps.poste, 150);
     if (!poste) echec(400, 'Indiquez le poste visé.', { poste: 'Indiquez le poste visé.' });
     if (!r.corps.consentement) echec(400, 'Votre accord est nécessaire pour analyser vos documents.');
+    const offre = texte(r.corps.offre, 6000);
 
     const lire = (f, label) => {
       if (!f) return null;
@@ -154,9 +195,9 @@ export default function routesCandidat(routeur, ctx) {
       return { nom: nom || `document.${type}`, buf, type, texte: extraireTexte(buf, `x.${type}`) };
     };
     const cv = lire(r.corps.cv, 'CV');
-    if (!cv) echec(400, 'Ajoutez au moins votre CV.');
     const lettre = lire(r.corps.lettre, 'Lettre');
-    const resultat = analyser({ cv: cv.texte, lettre: lettre?.texte || '', poste });
+    if (!cv && !lettre) echec(400, 'Ajoutez votre CV, votre lettre, ou les deux.');
+    const resultat = analyser({ cv: cv?.texte || '', lettre: lettre?.texte || '', poste, offre });
     const partage = r.corps.partage ? 1 : 0;
 
     const id = await db.tx(async (t) => {
@@ -165,19 +206,91 @@ export default function routesCandidat(routeur, ctx) {
           'INSERT INTO document (utilisateur_id, type, nom_fichier, mime, taille, fichier, texte, partage, depose_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
           [u.id, type, d.nom, MIME[d.type], d.buf.length, d.buf, d.texte, partage, maintenant()],
         )).insertId;
-      const cvId = await ajouter(cv, 'cv');
+      const cvId = cv ? await ajouter(cv, 'cv') : null;
       const lettreId = lettre ? await ajouter(lettre, 'lettre') : null;
       const { insertId } = await t.run(
-        'INSERT INTO analyse (utilisateur_id, cv_id, lettre_id, poste_vise, score, verdict, points_forts, a_corriger, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [u.id, cvId, lettreId, poste, resultat.score, resultat.verdict, JSON.stringify(resultat.pointsForts), JSON.stringify(resultat.aCorriger), maintenant()],
+        `INSERT INTO analyse (utilisateur_id, cv_id, lettre_id, poste_vise, score, score_cv, score_lettre, offre, detail, verdict, points_forts, a_corriger, cree_le)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [u.id, cvId, lettreId, poste, resultat.score, resultat.detail.cv?.score ?? null, resultat.detail.lettre?.score ?? null, offre || null,
+          JSON.stringify(resultat.detail), resultat.verdict, JSON.stringify(resultat.pointsForts), JSON.stringify(resultat.aCorriger), maintenant()],
       );
       for (const x of resultat.recommandations) {
-        await t.run('INSERT INTO recommandation (analyse_id, priorite, section, titre, detail) VALUES (?, ?, ?, ?, ?)', [insertId, x.priorite, x.section, x.titre, x.detail]);
+        await t.run('INSERT INTO recommandation (analyse_id, document, priorite, section, titre, detail) VALUES (?, ?, ?, ?, ?, ?)', [insertId, x.document, x.priorite, x.section, x.titre, x.detail]);
+      }
+      for (const c of resultat.candidates) {
+        await t.run('INSERT INTO proposition (analyse_id, document, ordre, avant, raison) VALUES (?, ?, ?, ?, ?)', [insertId, c.document, c.ordre, c.avant, c.raison]);
       }
       await t.run('UPDATE utilisateur SET poste_vise = ?, consentement_analyse_le = COALESCE(consentement_analyse_le, ?), modifie_le = ? WHERE id = ?', [poste, maintenant(), maintenant(), u.id]);
       return insertId;
     });
     return { id, score: resultat.score };
+  });
+
+  // ---------- Propositions de réécriture (IA) ----------
+  routeur.post('/api/candidat/analyses/:id/propositions', candidat, async (r) => {
+    const uid = r.utilisateur.id;
+    const a = await analyseDuCandidat(Number(r.params.id), uid);
+    const doc = ['cv', 'lettre'].includes(r.corps.document) ? r.corps.document : null;
+    const aFaire = await db.all(
+      `SELECT * FROM proposition WHERE analyse_id = ? AND statut = 'a_proposer'${doc ? ' AND document = ?' : ''} ORDER BY document, ordre LIMIT 8`,
+      doc ? [a.id, doc] : [a.id],
+    );
+    if (!aFaire.length) echec(400, 'Toutes les phrases repérées ont déjà une proposition.');
+    if (!iaActive()) echec(503, 'Les propositions de réécriture ne sont pas encore activées sur la plateforme.');
+    const n = Number((await db.get('SELECT COUNT(*) AS n FROM demande_ia WHERE utilisateur_id = ? AND cree_le >= ?', [uid, maintenant(-86400000)]))?.n || 0);
+    if (n >= IA_MAX_PAR_JOUR) echec(429, `Vous avez atteint la limite de ${IA_MAX_PAR_JOUR} demandes par jour. Réessayez demain.`);
+    await db.run('INSERT INTO demande_ia (utilisateur_id, analyse_id, nb_phrases, cree_le) VALUES (?, ?, ?, ?)', [uid, a.id, aFaire.length, maintenant()]);
+    let resultats;
+    try {
+      resultats = await reecrire(aFaire.map((x) => ({ id: x.id, document: x.document, avant: x.avant, raison: x.raison })), { poste: a.poste_vise });
+    } catch (e) {
+      echec(e.statut || 502, e.message);
+    }
+    for (const x of resultats) {
+      await db.run("UPDATE proposition SET apres = ?, statut = 'proposee', maj_le = ? WHERE id = ? AND statut = 'a_proposer'", [x.apres, maintenant(), x.id]);
+    }
+    const props = await db.all('SELECT * FROM proposition WHERE analyse_id = ? ORDER BY document, ordre', [a.id]);
+    return { propositions: props.map(propositionPublique), recues: resultats.length };
+  });
+
+  routeur.patch('/api/candidat/propositions/:id', candidat, async (r) => {
+    const p = await db.get(
+      'SELECT p.* FROM proposition p JOIN analyse a ON a.id = p.analyse_id WHERE p.id = ? AND a.utilisateur_id = ?',
+      [Number(r.params.id), r.utilisateur.id],
+    );
+    if (!p) echec(404, 'Proposition introuvable.');
+    if (!p.apres) echec(400, 'Cette phrase n’a pas encore de proposition.');
+    const statut = r.corps.statut;
+    if (!['acceptee', 'refusee', 'proposee'].includes(statut)) echec(400, 'Choix inconnu.');
+    let final = null;
+    if (statut === 'acceptee') {
+      final = texte(r.corps.texte ?? p.apres, 600);
+      if (!final) echec(400, 'Le texte ne peut pas être vide.');
+      if (PLACEHOLDER.test(final)) echec(400, 'Remplacez d’abord les éléments entre crochets, comme [nombre], par votre vraie information.', { texte: 'À compléter' });
+    }
+    await db.run('UPDATE proposition SET statut = ?, texte_final = ?, maj_le = ? WHERE id = ?', [statut, final, maintenant(), p.id]);
+    return propositionPublique({ ...p, statut, texte_final: final });
+  });
+
+  // Document corrigé : même fichier Word, seules les phrases acceptées changent.
+  routeur.get('/api/candidat/analyses/:id/corrige/:document', candidat, async (r) => {
+    const a = await analyseDuCandidat(Number(r.params.id), r.utilisateur.id);
+    const type = r.params.document === 'lettre' ? 'lettre' : 'cv';
+    const docId = type === 'cv' ? a.cv_id : a.lettre_id;
+    const d = docId && (await db.get('SELECT * FROM document WHERE id = ?', [docId]));
+    if (!d?.fichier) echec(404, 'Document introuvable.');
+    if (!String(d.mime || '').includes('wordprocessingml')) echec(400, 'Seul un fichier Word (DOCX) peut être corrigé automatiquement.');
+    const acceptees = await db.all("SELECT avant, texte_final FROM proposition WHERE analyse_id = ? AND document = ? AND statut = 'acceptee'", [a.id, type]);
+    if (!acceptees.length) echec(400, 'Acceptez au moins une proposition pour télécharger le document corrigé.');
+    const { buf } = remplacerParagraphes(Buffer.from(d.fichier), acceptees.map((x) => ({ avant: x.avant, apres: x.texte_final })));
+    const nom = d.nom_fichier.replace(/\.docx$/i, '') + '_corrige.docx';
+    r.res.writeHead(200, {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'Content-Disposition': `attachment; filename="${nom.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_')}"`,
+      'Content-Length': buf.length,
+      'Cache-Control': 'private, no-store',
+    });
+    r.res.end(buf);
   });
 
   routeur.patch('/api/candidat/recommandations/:id', candidat, async (r) => {

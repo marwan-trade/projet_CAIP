@@ -152,6 +152,11 @@ const MIGRATIONS = [
     const { migrationFormations } = await import('./contenus/formations-demo.js');
     await migrationFormations(db);
   }],
+  // Version 6 : analyse hybride (une note par document, propositions de réécriture) et CV d'exemple.
+  [6, async (db) => {
+    const { migrationAnalyseHybride } = await import('./contenus/analyses-demo.js');
+    await migrationAnalyseHybride(db);
+  }],
 ];
 
 export async function ouvrirBase() {

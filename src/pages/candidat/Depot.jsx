@@ -66,6 +66,7 @@ export default function Depot() {
   const [lettre, setLettre] = useState(null);
   const { utilisateur } = useSession();
   const [poste, setPoste] = useState(utilisateur?.posteVise || '');
+  const [offre, setOffre] = useState('');
   const [erreur, setErreur] = useState('');
   const [consent, setConsent] = useState(true);
   const [partage, setPartage] = useState(false);
@@ -73,7 +74,8 @@ export default function Depot() {
 
   const errCv = verifier(cv);
   const errLettre = verifier(lettre);
-  const pret = cv && !errCv && !errLettre && consent && poste.trim();
+  const unDocument = (cv && !errCv) || (lettre && !errLettre);
+  const pret = unDocument && !errCv && !errLettre && consent && poste.trim();
 
   const lancer = async (e) => {
     e.preventDefault();
@@ -81,8 +83,8 @@ export default function Depot() {
     setEnvoi(true);
     setErreur('');
     try {
-      const [cvB64, lettreB64] = await Promise.all([fichierEnBase64(cv), lettre ? fichierEnBase64(lettre) : null]);
-      const { id } = await api.lancerAnalyse({ poste: poste.trim(), consentement: consent, partage, cv: cvB64, lettre: lettreB64 });
+      const [cvB64, lettreB64] = await Promise.all([cv ? fichierEnBase64(cv) : null, lettre ? fichierEnBase64(lettre) : null]);
+      const { id } = await api.lancerAnalyse({ poste: poste.trim(), offre: offre.trim(), consentement: consent, partage, cv: cvB64, lettre: lettreB64 });
       navigate(`/app/analyse/rapport?id=${id}`);
     } catch (err) {
       setErreur(err.message);
@@ -95,7 +97,7 @@ export default function Depot() {
       <PageHeader
         eyebrow="Porte 3"
         title="Analyser ma candidature"
-        subtitle="Déposez vos documents et indiquez le poste visé. Rapport en moins de 60 secondes."
+        subtitle="Déposez votre CV, votre lettre de motivation, ou les deux. Chaque document reçoit sa propre note."
       />
 
       <div className="split">
@@ -103,7 +105,7 @@ export default function Depot() {
           <div className="grid-auto" style={{ '--min': '240px' }}>
             <div className="stack" style={{ '--gap': '10px' }}>
               <h2 className="step-title"><span>1</span>Votre CV</h2>
-              <Depose label="Votre CV" file={cv} error={errCv} onFile={setCv} />
+              <Depose label="Votre CV" optional file={cv} error={errCv} onFile={setCv} />
             </div>
             <div className="stack" style={{ '--gap': '10px' }}>
               <h2 className="step-title"><span>2</span>Votre lettre</h2>
@@ -116,8 +118,22 @@ export default function Depot() {
             <Field label="Intitulé du poste" value={poste} placeholder="Ex. Assistante comptable" onChange={(e) => setPoste(e.target.value)} hint="Les recommandations seront adaptées à ce poste." />
           </div>
 
+          <div className="stack" style={{ '--gap': '10px' }}>
+            <h2 className="step-title"><span>4</span>Offre d’emploi <em className="step-title__opt">facultatif</em></h2>
+            <Field
+              as="textarea"
+              rows={4}
+              label="Collez le texte de l’annonce"
+              value={offre}
+              maxLength={6000}
+              placeholder="Missions, profil recherché, logiciels demandés…"
+              onChange={(e) => setOffre(e.target.value)}
+              hint="Nous comparons vos documents aux mots importants de l’annonce."
+            />
+          </div>
+
           <div className="consent">
-            <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} label="J’accepte que mes documents soient analysés. Ils restent privés et ne servent jamais à entraîner une IA." />
+            <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} label="J’accepte que mes documents soient analysés. Ils restent privés et ne servent jamais à entraîner une IA. Si je demande des propositions de réécriture, seules les phrases concernées sont envoyées au service d’IA." />
             <Checkbox checked={partage} onChange={(e) => setPartage(e.target.checked)} label="Partager ces documents avec mon conseiller" />
           </div>
 
@@ -127,12 +143,12 @@ export default function Depot() {
             <div className="analysing" role="status">
               <div className="analysing__bar"><span /></div>
               <strong>Analyse en cours…</strong>
-              <span className="muted">Nous lisons votre CV et le comparons au poste visé.</span>
+              <span className="muted">Nous lisons vos documents et les comparons au poste visé.</span>
             </div>
           ) : (
             <div className="row">
               <Button type="submit" size="lg" disabled={!pret}>Lancer l’analyse</Button>
-              <span className="muted">{pret ? 'Résultat en moins de 60 secondes.' : !cv ? 'Ajoutez au moins votre CV pour continuer.' : !poste.trim() ? 'Indiquez le poste visé.' : 'Cochez votre accord pour l’analyse.'}</span>
+              <span className="muted">{pret ? 'Résultat en moins de 60 secondes.' : !unDocument ? 'Ajoutez votre CV, votre lettre, ou les deux.' : !poste.trim() ? 'Indiquez le poste visé.' : 'Cochez votre accord pour l’analyse.'}</span>
             </div>
           )}
         </Card>
@@ -141,7 +157,7 @@ export default function Depot() {
           <Card className="rise" style={{ '--i': 2 }}>
             <h2 className="card__title">Ce que vous recevrez</h2>
             <ul className="checklist">
-              {['Un score sur 100', 'Vos points forts', 'Les points à corriger', 'Des recommandations classées par priorité', 'Une comparaison avec vos versions précédentes'].map((t) => (
+              {['Une note sur 100 pour chaque document', 'Le détail de la note, critère par critère', 'Des recommandations classées par priorité', 'Des phrases réécrites à accepter ou refuser', 'Votre CV corrigé, avec la même mise en page (Word)'].map((t) => (
                 <li key={t}><Icon name="check" size={18} stroke={2.5} />{t}</li>
               ))}
             </ul>

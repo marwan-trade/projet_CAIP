@@ -32,6 +32,25 @@ Mot de passe commun : `Caip2026!` (variable `DEMO_PASSWORD`). **À changer avant
 
 Les comptes des centres partenaires sont créés par l'administrateur (*Administration → Formations*).
 
+## Analyse des CV et des lettres (hybride)
+
+Le candidat dépose son CV, sa lettre de motivation, ou les deux, et peut coller une offre d'emploi.
+
+- **La note** vient uniquement d'une grille fixe (`server/analyse.js`) : une note sur 100 pour le CV, une autre pour la lettre. Le même document obtient toujours la même note, et chaque point est expliqué critère par critère.
+- **Les phrases faibles** (missions sans verbe d'action ni résultat, phrases génériques de lettre) sont repérées par les mêmes règles.
+- **La réécriture** de ces phrases est proposée par l'IA (`server/ia.js`). L'IA ne reçoit que ces phrases, jamais le document entier, et n'a pas le droit d'inventer un chiffre : elle laisse `[nombre]` à compléter par le candidat.
+- Le candidat accepte, modifie ou refuse chaque proposition. Pour un fichier Word, il télécharge ensuite **le même fichier, avec la même mise en page**, où seules les phrases acceptées ont changé (`server/docx.js`). Pour un PDF, il copie les phrases acceptées.
+
+Variables d'environnement :
+
+| Variable | Rôle |
+|---|---|
+| `ANTHROPIC_API_KEY` | Clé de l'API Claude. Sans clé, la note et les conseils fonctionnent ; seul le bouton « Proposer des réécritures » est désactivé. |
+| `IA_MODELE` | Modèle utilisé (par défaut `claude-haiku-4-5`). |
+| `IA_MAX_PAR_JOUR` | Demandes de réécriture par candidat et par jour (par défaut 5). |
+
+Exemples de démonstration : Amina (CV + lettre, deux versions), Hassan (CV + offre d'emploi), Fatouma (lettre seule), Ibrahim (CV très bon), Abdi (CV en PDF).
+
 ## Mise en ligne (Railway)
 
 1. Nouveau projet → *Deploy from GitHub repo* → `projet_CAIP`, branche `v1`.
