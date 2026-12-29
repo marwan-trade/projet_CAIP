@@ -13,6 +13,16 @@ const date = (jours) => new Date(Date.now() + jours * JOUR).toISOString().slice(
 // Les bases MySQL créées avant la version 5 n'acceptent pas encore le rôle « centre ».
 async function autoriserRoleCentre(db) {
   if (db.client !== 'mysql') return;
+  try {
+    await remplacerCheckRole(db);
+  } catch (e) {
+    // Certaines bases compatibles MySQL (TiDB) ignorent les contraintes CHECK :
+    // il n'y a alors rien à modifier.
+    console.warn('[caip] Contrainte de rôle laissée telle quelle :', e.message);
+  }
+}
+
+async function remplacerCheckRole(db) {
   const checks = await db.all(
     `SELECT cc.CONSTRAINT_NAME AS nom, cc.CHECK_CLAUSE AS clause
      FROM information_schema.CHECK_CONSTRAINTS cc
@@ -30,7 +40,11 @@ export async function migrationFormations(db) {
   await autoriserRoleCentre(db);
   await db.exec(readFileSync(SQL, 'utf8'));
   if (db.client === 'mysql') {
-    await db.run('ALTER TABLE utilisateur ADD CONSTRAINT utilisateur_centre FOREIGN KEY (centre_id) REFERENCES centre_partenaire (id) ON DELETE SET NULL');
+    try {
+      await db.run('ALTER TABLE utilisateur ADD CONSTRAINT utilisateur_centre FOREIGN KEY (centre_id) REFERENCES centre_partenaire (id) ON DELETE SET NULL');
+    } catch (e) {
+      console.warn('[caip] Clé étrangère utilisateur_centre non ajoutée :', e.message);
+    }
   }
 
   // Les modules CAIP avec quiz sont retirés de la plateforme.

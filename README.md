@@ -51,6 +51,16 @@ Variables d'environnement :
 
 Exemples de démonstration : Amina (CV + lettre, deux versions), Hassan (CV + offre d'emploi), Fatouma (lettre seule), Ibrahim (CV très bon), Abdi (CV en PDF).
 
+## Hébergement gratuit : Render + TiDB Cloud
+
+Le site tourne sur **Render** (service web gratuit) et la base sur **TiDB Cloud Starter** (gratuit, compatible MySQL). Le fichier `render.yaml` décrit le service.
+
+1. **TiDB Cloud** : créez une base « Starter », puis dans *Connect* choisissez « General » et copiez la chaîne de connexion (`mysql://utilisateur:motdepasse@gateway…tidbcloud.com:4000/test`).
+2. **Render** : *New → Blueprint*, choisissez le dépôt `projet_caip` (branche `v1`). Collez la chaîne dans `MYSQL_URL`. Laissez `DEMO_PASSWORD` et `ANTHROPIC_API_KEY` vides si vous n'en avez pas besoin.
+3. Au premier démarrage, le serveur crée les tables et les données de démonstration.
+
+À savoir : une instance gratuite Render se met en veille après 15 minutes sans visite ; la visite suivante la réveille en une minute environ. Les fichiers déposés sont enregistrés dans la base, donc rien n'est perdu pendant la veille.
+
 ## Mise en ligne (Railway)
 
 1. Nouveau projet → *Deploy from GitHub repo* → `projet_CAIP`, branche `v1`.

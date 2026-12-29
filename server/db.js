@@ -43,6 +43,12 @@ async function mysqlDb() {
     charset: 'utf8mb4',
     supportBigNumbers: true,
   };
+  // Connexion chiffrée (TLS), exigée par les bases hébergées comme TiDB Cloud.
+  // Activée avec DB_SSL=true, ou automatiquement pour une adresse TiDB Cloud.
+  const hote = url ? (() => { try { return new URL(url).hostname; } catch { return ''; } })() : process.env.MYSQLHOST || '';
+  if (process.env.DB_SSL === 'true' || /tidbcloud\.com$/i.test(hote)) {
+    options.ssl = { minVersion: 'TLSv1.2', rejectUnauthorized: true };
+  }
   const pool = url
     ? mysql.createPool({ uri: url, ...options })
     : mysql.createPool({

@@ -1,0 +1,26 @@
+# Configuration Render (Blueprint) : le site CAIP sur une instance gratuite.
+# La base de données est hébergée à part (TiDB Cloud Starter, compatible MySQL) :
+# collez sa chaîne de connexion dans la variable MYSQL_URL depuis le tableau de bord Render.
+services:
+  - type: web
+    name: caip
+    runtime: node
+    plan: free
+    branch: v1
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/sante
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL
+        value: "true"
+      - key: MYSQL_URL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
