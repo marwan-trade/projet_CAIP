@@ -13,6 +13,7 @@ import routesAuth from './routes/auth.js';
 import routesCandidat from './routes/candidat.js';
 import routesEquipe from './routes/equipe.js';
 import routesFormation from './routes/formation.js';
+import routesCv from './routes/cv.js';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ICI, '..', 'dist');
@@ -38,6 +39,7 @@ routesAuth(routeur, ctx);
 routesCandidat(routeur, ctx);
 routesEquipe(routeur, ctx);
 routesFormation(routeur, ctx);
+routesCv(routeur, ctx);
 
 // Utilisateur connecté, d'après le cookie de session.
 async function utilisateurCourant(req) {

@@ -7,6 +7,7 @@ const dict = {
   fr: {
     'nav.home': 'Accueil',
     'nav.templates': 'Modèles',
+    'nav.myDocs': 'Mes CV',
     'nav.analyses': 'Analyses',
     'nav.interviews': 'Entretiens',
     'nav.training': 'Formation',
@@ -37,6 +38,7 @@ const dict = {
   en: {
     'nav.home': 'Home',
     'nav.templates': 'Templates',
+    'nav.myDocs': 'My CVs',
     'nav.analyses': 'Reviews',
     'nav.interviews': 'Interviews',
     'nav.training': 'Training',

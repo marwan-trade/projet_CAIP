@@ -11,6 +11,8 @@ const Reinitialiser = lazy(() => import('./pages/public/Reinitialiser.jsx'));
 
 const TableauDeBord = lazy(() => import('./pages/candidat/TableauDeBord.jsx'));
 const Modeles = lazy(() => import('./pages/candidat/Modeles.jsx'));
+const EditeurCv = lazy(() => import('./pages/candidat/EditeurCv.jsx'));
+const MesDocuments = lazy(() => import('./pages/candidat/MesDocuments.jsx'));
 const Depot = lazy(() => import('./pages/candidat/Depot.jsx'));
 const Rapport = lazy(() => import('./pages/candidat/Rapport.jsx'));
 const Entretiens = lazy(() => import('./pages/candidat/Entretiens.jsx'));
@@ -55,6 +57,8 @@ export default function App() {
           <Route path="/app" element={<AppLayout role="candidat" />}>
             <Route index element={<TableauDeBord />} />
             <Route path="modeles" element={<Modeles />} />
+            <Route path="documents" element={<MesDocuments />} />
+            <Route path="cv/:id" element={<EditeurCv />} />
             <Route path="analyse/nouvelle" element={<Depot />} />
             <Route path="analyse/rapport" element={<Rapport />} />
             <Route path="entretiens" element={<Entretiens />} />

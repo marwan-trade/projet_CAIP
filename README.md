@@ -51,6 +51,15 @@ Variables d'environnement :
 
 Exemples de démonstration : Amina (CV + lettre, deux versions), Hassan (CV + offre d'emploi), Fatouma (lettre seule), Ibrahim (CV très bon), Abdi (CV en PDF).
 
+## Modèles de CV et de lettres, éditeur
+
+- **Galerie** (`/app/modeles`) : 15 modèles de CV (5 métiers × 3 designs, dont « Précision » en mosaïque, une structure complexe) et 4 lettres. L’aperçu agrandi montre les autres designs du même métier au-dessus des autres modèles. Les coordonnées du candidat sont déjà placées.
+- **Éditeur** (`/app/cv/:id`) : un seul éditeur pour tous les designs. Changer de design ou de couleur ne fait rien perdre. Rubriques personnelles (« + Ajouter une rubrique »), compteur des passages entre [crochets] restant à remplir, enregistrement automatique, bouton « Enregistrer » qui crée une version, « Analyser ce CV » qui envoie le document à l’analyse.
+- **Mes CV et lettres** (`/app/documents`) : documents, historique filtrable de chaque document (rien n’est effacé, « Restaurer » crée une nouvelle version), copie, suppression, fichiers déposés pour analyse.
+- **Téléchargement en PDF ou en Word** : `src/cv/mise-en-page.js` décrit chaque design en zones (bandeau, colonnes, encadrés, frise, pied de page). Trois rendus la dessinent : l’aperçu (`src/cv/rendu-html.js`), le PDF vectoriel avec pdf-lib (`server/cv/rendu-pdf.js`, texte sélectionnable, page suivante si le contenu dépasse) et le Word (`server/cv/rendu-docx.js`, tableaux sans bordure modifiables).
+- Ajouter un design : une entrée dans `DESIGNS` (`src/cv/catalogue.js`) avec une mise en page existante, ou une nouvelle fonction dans `MISES` (`src/cv/mise-en-page.js`).
+- Base : migration 8 (`database/mysql/008_cv_editeur.sql`), tables `document_cv` et `version_cv`. Exemples : Amina a deux CV et une lettre avec un historique.
+
 ## Super administrateur
 
 Seul le super administrateur peut supprimer, désactiver ou changer le rôle d'un autre administrateur. Les autres administrateurs ne voient pas quel compte l'est.

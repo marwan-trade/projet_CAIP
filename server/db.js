@@ -193,6 +193,12 @@ const MIGRATIONS = [
       (await db.get("SELECT id FROM utilisateur WHERE role = 'administrateur' AND actif = 1 ORDER BY cree_le, id LIMIT 1"));
     if (principal) await db.run('UPDATE utilisateur SET super_admin = 1 WHERE id = ?', [principal.id]);
   }],
+  // Version 8 : éditeur de CV et de lettres (documents, versions) et exemples pour Amina.
+  [8, async (db) => {
+    await db.exec(readFileSync(path.join(ICI, '..', 'database', 'mysql', '008_cv_editeur.sql'), 'utf8'));
+    const { exemplesEditeur } = await import('./cv/documents.js');
+    await exemplesEditeur(db);
+  }],
 ];
 
 export async function ouvrirBase() {

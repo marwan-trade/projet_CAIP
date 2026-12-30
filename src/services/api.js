@@ -34,6 +34,7 @@ export async function request(path, { method = 'GET', body } = {}) {
 const get = (p) => request(p);
 const post = (p, body = {}) => request(p, { method: 'POST', body });
 const patch = (p, body = {}) => request(p, { method: 'PATCH', body });
+const put = (p, body = {}) => request(p, { method: 'PUT', body });
 const del = (p, body = {}) => request(p, { method: 'DELETE', body });
 
 // Lit un fichier choisi par l'utilisateur et le renvoie en base64.
@@ -69,6 +70,19 @@ export const api = {
   modeles: () => get('/api/modeles'),
   modele: (id) => get(`/api/modeles/${id}`),
   lienModele: (id) => `${API_URL}/api/modeles/${id}/telecharger`,
+
+  // CV et lettres créés dans la plateforme
+  mesCv: () => get('/api/cv/documents'),
+  cv: (id) => get(`/api/cv/documents/${id}`),
+  creerCv: (type, design) => post('/api/cv/documents', { type, design }),
+  enregistrerCv: (id, champs) => put(`/api/cv/documents/${id}`, champs),
+  dupliquerCv: (id) => post(`/api/cv/documents/${id}/dupliquer`),
+  supprimerCv: (id) => del(`/api/cv/documents/${id}`, { confirmation: 'SUPPRIMER' }),
+  restaurerCv: (id, numero) => post(`/api/cv/documents/${id}/restaurer/${numero}`),
+  analyserCv: (id, champs) => post(`/api/cv/documents/${id}/analyser`, champs),
+  lienCv: (id, format) => `${API_URL}/api/cv/documents/${id}/telecharger?format=${format}`,
+  lienVersionCv: (id, numero, format = 'pdf') => `${API_URL}/api/cv/documents/${id}/versions/${numero}/telecharger?format=${format}`,
+  lienModeleCv: (design, format) => `${API_URL}/api/cv/modeles/${design}/telecharger?format=${format}`,
   entretiens: () => get('/api/entretiens'),
   formations: () => get('/api/formations'),
   formation: (id) => get(`/api/formations/${id}`),

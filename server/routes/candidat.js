@@ -3,7 +3,7 @@ import { maintenant } from '../db.js';
 import { bool, echec, iso, texte } from '../http.js';
 import { connecte, initiales, publicUtilisateur, role } from '../gardes.js';
 import { emailValide, verifierMotDePasse } from '../securite.js';
-import { analyser } from '../analyse.js';
+import { creerAnalyse } from '../creation-analyse.js';
 import { iaActive, IA_MAX_PAR_JOUR, reecrire } from '../ia.js';
 import { remplacerParagraphes } from '../docx.js';
 import { supprimerUtilisateur } from '../comptes.js';
@@ -12,7 +12,6 @@ import { extraireTexte, typeReel } from '../extraction.js';
 const candidat = role('candidat');
 const PRIORITE = { haute: 'Haute', moyenne: 'Moyenne', basse: 'Basse' };
 const MAX_FICHIER = 5 * 1024 * 1024;
-const MIME = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
 
 // Étapes d'une demande d'accompagnement, pour la frise de suivi.
 export function etapesDemande(d, nomConseiller) {
@@ -198,33 +197,7 @@ export default function routesCandidat(routeur, ctx) {
     const cv = lire(r.corps.cv, 'CV');
     const lettre = lire(r.corps.lettre, 'Lettre');
     if (!cv && !lettre) echec(400, 'Ajoutez votre CV, votre lettre, ou les deux.');
-    const resultat = analyser({ cv: cv?.texte || '', lettre: lettre?.texte || '', poste, offre });
-    const partage = r.corps.partage ? 1 : 0;
-
-    const id = await db.tx(async (t) => {
-      const ajouter = async (d, type) =>
-        (await t.run(
-          'INSERT INTO document (utilisateur_id, type, nom_fichier, mime, taille, fichier, texte, partage, depose_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          [u.id, type, d.nom, MIME[d.type], d.buf.length, d.buf, d.texte, partage, maintenant()],
-        )).insertId;
-      const cvId = cv ? await ajouter(cv, 'cv') : null;
-      const lettreId = lettre ? await ajouter(lettre, 'lettre') : null;
-      const { insertId } = await t.run(
-        `INSERT INTO analyse (utilisateur_id, cv_id, lettre_id, poste_vise, score, score_cv, score_lettre, offre, detail, verdict, points_forts, a_corriger, cree_le)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [u.id, cvId, lettreId, poste, resultat.score, resultat.detail.cv?.score ?? null, resultat.detail.lettre?.score ?? null, offre || null,
-          JSON.stringify(resultat.detail), resultat.verdict, JSON.stringify(resultat.pointsForts), JSON.stringify(resultat.aCorriger), maintenant()],
-      );
-      for (const x of resultat.recommandations) {
-        await t.run('INSERT INTO recommandation (analyse_id, document, priorite, section, titre, detail) VALUES (?, ?, ?, ?, ?, ?)', [insertId, x.document, x.priorite, x.section, x.titre, x.detail]);
-      }
-      for (const c of resultat.candidates) {
-        await t.run('INSERT INTO proposition (analyse_id, document, ordre, avant, raison) VALUES (?, ?, ?, ?, ?)', [insertId, c.document, c.ordre, c.avant, c.raison]);
-      }
-      await t.run('UPDATE utilisateur SET poste_vise = ?, consentement_analyse_le = COALESCE(consentement_analyse_le, ?), modifie_le = ? WHERE id = ?', [poste, maintenant(), maintenant(), u.id]);
-      return insertId;
-    });
-    return { id, score: resultat.score };
+    return creerAnalyse(db, u, { cv, lettre, poste, offre, partage: !!r.corps.partage });
   });
 
   // ---------- Propositions de réécriture (IA) ----------

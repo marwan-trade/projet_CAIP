@@ -1,122 +1,197 @@
 import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api.js';
 import { useAsync } from '../../hooks/useAsync.js';
-import { Button, Card, Chips, ErreurChargement, Modal, PageHeader, PageSkeleton, Segmented } from '../../components/ui.jsx';
+import { useSession } from '../../session.jsx';
+import { Button, Card, Chips, ErreurChargement, Modal, Notice, PageHeader, Segmented } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
-import Vignette from '../../components/Vignette.jsx';
+import ApercuCv from '../../components/ApercuCv.jsx';
+import ChoixFormat from '../../components/ChoixFormat.jsx';
+import { DESIGNS, LETTRES, METIERS, MISES, designsDuMetier, nouveauCV, nouvelleLettre } from '../../cv/catalogue.js';
 
-const ACCENTS = ['#1a4bff', '#071c7a', '#0e7a4f', '#b45309'];
+const profilDe = (u) => ({ nom: u?.nom, email: u?.email, telephone: u?.telephone, poste: u?.posteVise });
+const exemple = (design, profil) => (design.metier ? nouveauCV(design.metier, profil) : nouvelleLettre(profil));
+const sousTitre = (d) => (d.metier ? `${METIERS[d.metier].nom} · ${MISES[d.mise]}` : d.detail);
 
-// Aperçu d'un modèle, pré-rempli avec les informations du compte.
-function Apercu({ id, onClose }) {
-  const { data, error } = useAsync(() => api.modele(id), [id]);
+// Créer un document à partir d'un modèle, puis ouvrir l'éditeur.
+function useCreer() {
+  const navigate = useNavigate();
+  const [enCours, setEnCours] = useState(null);
+  const [erreur, setErreur] = useState(null);
+  const creer = async (design) => {
+    setEnCours(design.id);
+    setErreur(null);
+    try {
+      const { id } = await api.creerCv(design.metier ? 'cv' : 'lettre', design.id);
+      navigate(`/app/cv/${id}`);
+    } catch (e) {
+      setErreur(e.message);
+      setEnCours(null);
+    }
+  };
+  return { creer, enCours, erreur };
+}
+
+// Aperçu agrandi : le modèle en grand, les autres designs du même métier au-dessus.
+function Agrandi({ design, profil, onChoisir, onClose, creation }) {
+  const [telecharger, setTelecharger] = useState(false);
+  const memeMetier = design.metier ? designsDuMetier(design.metier) : LETTRES;
+  const autres = design.metier ? DESIGNS.filter((d) => d.metier !== design.metier) : [];
+  const donnees = useMemo(() => exemple(design, profil), [design, profil]);
   return (
     <Modal
-      titre={data?.nom || 'Aperçu du modèle'}
+      titre={`${design.metier ? 'CV' : 'Lettre'} « ${design.nom} »`}
       onClose={onClose}
       large
       actions={
         <>
-          <Button variant="secondary" onClick={onClose}>Fermer</Button>
-          <Button href={api.lienModele(id)} icon="download" download>Télécharger (Word)</Button>
+          <Button variant="secondary" icon="download" onClick={() => setTelecharger(true)}>Télécharger tel quel</Button>
+          <Button icon="docLines" onClick={() => creation.creer(design)} disabled={!!creation.enCours}>{creation.enCours ? 'Ouverture…' : 'Modifier ce modèle'}</Button>
         </>
       }
     >
-      {error && <ErreurChargement error={error} />}
-      {!data && !error && <div className="skeleton" style={{ height: 320 }} />}
-      {data && (
-        <div className={`template-preview template-preview--${data.style}`}>
-          {data.contenu.split('\n').map((l, i) =>
-            l.startsWith('# ') ? <h3 key={i}>{l.slice(2)}</h3> : l.startsWith('- ') ? <p key={i} className="template-preview__item">{l.slice(2)}</p> : l ? <p key={i}>{l}</p> : <br key={i} />,
-          )}
+      {creation.erreur && <Notice tone="danger" icon="alert">{creation.erreur}</Notice>}
+      <div className="galerie-agrandi">
+        <div className="galerie-agrandi__autres" aria-label="Autres designs">
+          <span className="eyebrow">{design.metier ? `Autres designs pour ${METIERS[design.metier].nom.toLowerCase()}` : 'Autres lettres'}</span>
+          <div className="galerie-agrandi__bande">
+            {memeMetier.map((d) => (
+              <button key={d.id} type="button" className={`galerie-mini ${d.id === design.id ? 'is-actif' : ''}`} onClick={() => onChoisir(d)} aria-pressed={d.id === design.id}>
+                <ApercuCv donnees={exemple(d, profil)} design={d} largeur={92} label={`Design ${d.nom}`} />
+                <span>{d.nom}</span>
+              </button>
+            ))}
+          </div>
         </div>
-      )}
+        <div className="galerie-agrandi__page">
+          <ApercuCv donnees={donnees} design={design} label={`Aperçu du modèle ${design.nom}`} />
+        </div>
+        <p className="muted galerie-agrandi__note">
+          Vos nom et coordonnées sont déjà placés. Le texte entre [crochets] est à remplacer : cliquez sur « Modifier ce modèle » pour le faire ici, sur la plateforme.
+        </p>
+        {autres.length > 0 && (
+          <div className="galerie-agrandi__autres">
+            <span className="eyebrow">Autres modèles</span>
+            <div className="galerie-agrandi__bande">
+              {autres.map((d) => (
+                <button key={d.id} type="button" className="galerie-mini" onClick={() => onChoisir(d)}>
+                  <ApercuCv donnees={exemple(d, profil)} design={d} largeur={78} label={`Modèle ${d.nom}`} />
+                  <span>{d.nom}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+      {telecharger && <ChoixFormat nom={`Modèle ${design.nom}, avec vos coordonnées`} lien={(f) => api.lienModeleCv(design.id, f)} onClose={() => setTelecharger(false)} />}
     </Modal>
   );
 }
 
+// Anciens modèles texte ajoutés par l'équipe (rubrique Contenus de l'administration).
+function ModelesEquipe({ type }) {
+  const { data } = useAsync(api.modeles);
+  const [ouvert, setOuvert] = useState(null);
+  const liste = (data?.modeles || []).filter((m) => m.type === type);
+  const detail = useAsync(() => (ouvert ? api.modele(ouvert) : Promise.resolve(null)), [ouvert]);
+  if (!liste.length) return null;
+  return (
+    <section className="stack" style={{ '--gap': '12px' }}>
+      <h2 className="card__title">Modèles ajoutés par l’équipe</h2>
+      <div className="grid-auto" style={{ '--min': '220px' }}>
+        {liste.map((m) => (
+          <Card key={m.id} className="row" style={{ justifyContent: 'space-between', '--gap': '8px' }}>
+            <span className="stack" style={{ '--gap': '2px' }}>
+              <strong>{m.nom}</strong>
+              <span className="muted" style={{ fontSize: 13 }}>{m.secteur}</span>
+            </span>
+            <Button variant="secondary" size="sm" onClick={() => setOuvert(m.id)}>Aperçu</Button>
+          </Card>
+        ))}
+      </div>
+      {ouvert && (
+        <Modal
+          titre={detail.data?.nom || 'Aperçu'}
+          onClose={() => setOuvert(null)}
+          large
+          actions={<Button href={api.lienModele(ouvert)} icon="download" download>Télécharger (Word)</Button>}
+        >
+          {!detail.data ? <div className="skeleton" style={{ height: 300 }} /> : (
+            <div className={`template-preview template-preview--${detail.data.style}`}>
+              {detail.data.contenu.split('\n').map((l, i) =>
+                l.startsWith('# ') ? <h3 key={i}>{l.slice(2)}</h3> : l.startsWith('- ') ? <p key={i} className="template-preview__item">{l.slice(2)}</p> : l ? <p key={i}>{l}</p> : <br key={i} />,
+              )}
+            </div>
+          )}
+        </Modal>
+      )}
+    </section>
+  );
+}
+
 export default function Modeles() {
-  const { data, loading, error, recharger } = useAsync(api.modeles);
-  const [apercu, setApercu] = useState(null);
+  const { utilisateur } = useSession();
+  const profil = useMemo(() => profilDe(utilisateur), [utilisateur]);
   const [type, setType] = useState('cv');
-  const [secteur, setSecteur] = useState('Tous');
-  const [recherche, setRecherche] = useState('');
+  const [metier, setMetier] = useState('Tous');
+  const [agrandi, setAgrandi] = useState(null);
+  const creation = useCreer();
+  const mes = useAsync(api.mesCv);
 
-  const liste = useMemo(() => {
-    if (!data) return [];
-    const q = recherche.trim().toLowerCase();
-    return data.modeles.filter(
-      (m) =>
-        m.type === type &&
-        (secteur === 'Tous' || m.secteur === secteur || m.secteur === 'Tous secteurs') &&
-        (!q || `${m.nom} ${m.secteur}`.toLowerCase().includes(q)),
-    );
-  }, [data, type, secteur, recherche]);
-
-  if (error && !data) return <ErreurChargement error={error} onRetry={recharger} />;
-  if (loading || !data) return <PageSkeleton />;
-  const guide = data.modeles.find((m) => m.nom === 'CV Premier emploi') || data.modeles[0];
+  const nomsMetiers = Object.values(METIERS).map((m) => m.nom);
+  const idMetier = Object.keys(METIERS).find((k) => METIERS[k].nom === metier);
+  const liste = type === 'lettre' ? LETTRES : DESIGNS.filter((d) => metier === 'Tous' || d.metier === idMetier);
+  const nbMes = mes.data?.documents.length || 0;
 
   return (
     <>
       <PageHeader
         eyebrow="Porte 1 et 2"
-        title="Modèles et guides"
-        subtitle="Choisissez un modèle, puis téléchargez-le ou remplissez-le en ligne."
-        actions={
-          <label className="search">
-            <span className="sr-only">Rechercher un modèle</span>
-            <Icon name="search" size={18} />
-            <input type="search" placeholder="Comptable, stage, vente…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-          </label>
-        }
+        title="Modèles de CV et de lettres"
+        subtitle="Choisissez un modèle, modifiez-le ici, puis téléchargez-le en PDF ou en Word."
+        actions={<Button to="/app/documents" variant="secondary" icon="docLines">Mes CV et lettres{nbMes ? ` (${nbMes})` : ''}</Button>}
       />
 
       <div className="row" style={{ '--gap': '12px' }}>
-        <Segmented
-          label="Type de document"
-          value={type}
-          onChange={setType}
-          options={[
-            { value: 'cv', label: 'CV' },
-            { value: 'lettre', label: 'Lettres de motivation' },
-          ]}
-        />
-        <Chips label="Secteur" options={data.secteurs} value={secteur} onChange={setSecteur} />
+        <Segmented label="Type de document" value={type} onChange={setType} options={[{ value: 'cv', label: 'CV' }, { value: 'lettre', label: 'Lettres de motivation' }]} />
+        {type === 'cv' && <Chips label="Métier" options={['Tous', ...nomsMetiers]} value={metier} onChange={setMetier} />}
       </div>
 
-      <Card as="button" type="button" interactive tone="tint" className="guide-banner" onClick={() => guide && setApercu(guide.id)}>
-        <Icon name="book" size={26} />
-        <span><strong>Pas sûr de quoi écrire ?</strong> Le guide pas à pas vous indique quoi mettre, dans quel ordre, avec un exemple à chaque étape.</span>
-        <Icon name="chevRight" size={20} />
+      {creation.erreur && !agrandi && <Notice tone="danger" icon="alert">{creation.erreur}</Notice>}
+      {mes.error && <ErreurChargement error={mes.error} onRetry={mes.recharger} />}
+
+      <p className="muted" aria-live="polite">{liste.length} modèle{liste.length > 1 ? 's' : ''}{type === 'cv' && metier === 'Tous' ? ' · 5 métiers, 3 designs chacun' : ''}</p>
+
+      <div className="galerie">
+        {liste.map((d, i) => (
+          <Card key={d.id} className="galerie-carte rise" style={{ '--i': i % 8 }}>
+            <button type="button" className="galerie-carte__vignette" onClick={() => setAgrandi(d)} aria-label={`Agrandir le modèle ${d.nom}`}>
+              <ApercuCv donnees={exemple(d, profil)} design={d} label={`Modèle ${d.nom}`} />
+              {d.mise === 'mosaique' && <span className="galerie-carte__badge">Structure complexe</span>}
+            </button>
+            <div className="stack" style={{ '--gap': '2px' }}>
+              <strong>{d.nom}</strong>
+              <span className="muted" style={{ fontSize: 13 }}>{sousTitre(d)}</span>
+            </div>
+            <div className="galerie-carte__actions">
+              <Button variant="secondary" size="sm" icon="eye" onClick={() => setAgrandi(d)}>Aperçu</Button>
+              <Button size="sm" onClick={() => creation.creer(d)} disabled={!!creation.enCours}>{creation.enCours === d.id ? 'Ouverture…' : 'Modifier'}</Button>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <Card tone="tint" className="row" style={{ '--gap': '12px', justifyContent: 'space-between' }}>
+        <span className="row" style={{ '--gap': '12px' }}>
+          <Icon name="chart" size={24} />
+          <span>Vous avez déjà un CV ? <strong>Déposez-le pour une analyse</strong> : note sur 100 et propositions de correction.</span>
+        </span>
+        <Link to="/app/analyse/nouvelle" className="link-arrow">Déposer un fichier <Icon name="chevRight" size={16} /></Link>
       </Card>
 
-      <p className="muted" aria-live="polite">{liste.length} {liste.length > 1 ? 'modèles' : 'modèle'}</p>
+      <ModelesEquipe type={type} />
 
-      {liste.length === 0 ? (
-        <Card className="empty">
-          <strong>Aucun modèle pour cette recherche.</strong>
-          <Button variant="secondary" onClick={() => { setRecherche(''); setSecteur('Tous'); }}>Effacer les filtres</Button>
-        </Card>
-      ) : (
-        <div className="grid-auto" style={{ '--min': '190px' }}>
-          {liste.map((m, i) => (
-            <Card key={m.id} interactive className="template-card rise" style={{ '--i': i }}>
-              <Vignette style={m.style} accent={ACCENTS[i % ACCENTS.length]} />
-              <div className="stack" style={{ '--gap': '2px' }}>
-                <strong>{m.nom}</strong>
-                <span className="muted" style={{ fontSize: 13 }}>{m.secteur} · Word</span>
-              </div>
-              <div className="template-card__actions">
-                <Button variant="secondary" aria-label={`Aperçu de ${m.nom}`} onClick={() => setApercu(m.id)}>Aperçu</Button>
-                <Button href={api.lienModele(m.id)} download aria-label={`Télécharger ${m.nom}`}>Utiliser</Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {apercu && <Apercu id={apercu} onClose={() => setApercu(null)} />}
+      {agrandi && <Agrandi design={agrandi} profil={profil} onChoisir={setAgrandi} onClose={() => setAgrandi(null)} creation={creation} />}
     </>
   );
 }

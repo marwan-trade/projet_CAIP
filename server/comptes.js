@@ -11,7 +11,9 @@ export async function supprimerUtilisateur(db, uid) {
     await t.run('DELETE FROM demande_accompagnement WHERE candidat_id = ?', [uid]);
     await t.run(`DELETE FROM recommandation WHERE analyse_id IN (${analyses})`, [uid]);
     await t.run(`DELETE FROM proposition WHERE analyse_id IN (${analyses})`, [uid]);
+    await t.run('DELETE FROM version_cv WHERE document_id IN (SELECT id FROM document_cv WHERE utilisateur_id = ?)', [uid]);
     for (const [table, colonne] of [
+      ['document_cv', 'utilisateur_id'],
       ['analyse', 'utilisateur_id'],
       ['document', 'utilisateur_id'],
       ['demande_ia', 'utilisateur_id'],

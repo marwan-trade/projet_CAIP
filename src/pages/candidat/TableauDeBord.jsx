@@ -6,6 +6,37 @@ import { DoorSteps, VersionBars } from '../../components/Progressions.jsx';
 import { Swoosh } from '../../components/Brand.jsx';
 import Icon from '../../components/Icon.jsx';
 import { dateCourte } from '../../format.js';
+import ApercuCv from '../../components/ApercuCv.jsx';
+import { designParId } from '../../cv/catalogue.js';
+
+// Carte « Mes CV et lettres » : le dernier document modifié et l'accès à l'historique.
+function CarteMesCv() {
+  const { data } = useAsync(api.mesCv);
+  const docs = data?.documents || [];
+  const dernier = docs[0];
+  return (
+    <Card className="rise mes-cv-carte" style={{ '--i': 6 }}>
+      <h2 className="card__label">Mes CV et lettres</h2>
+      {!data ? <div className="skeleton" style={{ height: 90 }} /> : dernier ? (
+        <div className="row" style={{ '--gap': '12px', alignItems: 'flex-start' }}>
+          <Link to={`/app/cv/${dernier.id}`} aria-label={`Modifier ${dernier.titre}`}>
+            <ApercuCv donnees={dernier.donnees} design={designParId(dernier.design)} palette={dernier.couleur} largeur={64} />
+          </Link>
+          <div className="stack" style={{ '--gap': '4px', minWidth: 0 }}>
+            <strong>{dernier.titre}</strong>
+            <span className="muted" style={{ fontSize: 13 }}>Modifié le {dateCourte(dernier.majLe)} · {dernier.nbVersions} version{dernier.nbVersions > 1 ? 's' : ''}</span>
+            {dernier.crochets > 0 ? <Badge tone="warn">{dernier.crochets} [ ] à compléter</Badge> : <Badge tone="success">Complet</Badge>}
+          </div>
+        </div>
+      ) : (
+        <span className="muted">Créez votre CV à partir d’un modèle : vos coordonnées sont déjà placées.</span>
+      )}
+      <Link to={docs.length ? '/app/documents' : '/app/modeles'} className="link-arrow">
+        {docs.length ? `Voir mes ${docs.length} document${docs.length > 1 ? 's' : ''} et l’historique` : 'Choisir un modèle'} <Icon name="chevRight" size={16} />
+      </Link>
+    </Card>
+  );
+}
 
 export default function TableauDeBord() {
   const { data, loading, error } = useAsync(api.tableauDeBord);
@@ -116,6 +147,8 @@ export default function TableauDeBord() {
             {accompagnement ? 'Ouvrir la conversation' : 'Demander un accompagnement'} <Icon name="chevRight" size={16} />
           </Link>
         </Card>
+
+        <CarteMesCv />
       </div>
 
       {analyses.length > 0 && (

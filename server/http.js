@@ -28,6 +28,7 @@ export function creerRouteur() {
     get: ajouter('GET'),
     post: ajouter('POST'),
     patch: ajouter('PATCH'),
+    put: ajouter('PUT'),
     delete: ajouter('DELETE'),
     trouver(methode, chemin) {
       let cheminConnu = false;

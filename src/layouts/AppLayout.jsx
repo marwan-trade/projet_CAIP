@@ -12,6 +12,7 @@ const NAV = {
   candidat: [
     { to: '/app', end: true, key: 'nav.home', icon: 'home' },
     { to: '/app/modeles', key: 'nav.templates', icon: 'doc' },
+    { to: '/app/documents', key: 'nav.myDocs', icon: 'docLines', match: '/app/cv/', mobile: false },
     { to: '/app/analyse/rapport', key: 'nav.analyses', icon: 'chart', match: '/app/analyse' },
     { to: '/app/entretiens', key: 'nav.interviews', icon: 'chat', mobile: false },
     { to: '/app/formation', key: 'nav.training', icon: 'cap' },
