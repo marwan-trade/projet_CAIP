@@ -5,7 +5,7 @@ import { Badge, Button, Card, Checkbox, ErreurChargement, Field, Modal, Notice, 
 import Icon from '../../components/Icon.jsx';
 import ApercuCv from '../../components/ApercuCv.jsx';
 import ChoixFormat from '../../components/ChoixFormat.jsx';
-import { DESIGNS, LETTRES, METIERS, PALETTES, compterCrochets, designParId } from '../../cv/catalogue.js';
+import { MODELES_CV, LETTRES, METIERS, PALETTES, compterCrochets, designParId } from '../../cv/catalogue.js';
 
 const DELAI_AUTO = 1500;
 const heure = (d) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -145,9 +145,9 @@ function FormulaireLettre({ d, maj }) {
 
 // ---------- Choix du design et des couleurs ----------
 function ChoixDesign({ doc, design, couleur, donnees, onDesign, onCouleur }) {
-  const liste = doc.type === 'lettre' ? LETTRES : [...DESIGNS.filter((x) => x.metier === doc.metier), ...DESIGNS.filter((x) => x.metier !== doc.metier)];
+  const liste = doc.type === 'lettre' ? LETTRES : [...MODELES_CV.filter((x) => x.metier === doc.metier), ...MODELES_CV.filter((x) => x.metier !== doc.metier)];
   const [tous, setTous] = useState(false);
-  const visibles = tous || doc.type === 'lettre' ? liste : liste.slice(0, 3);
+  const visibles = tous || doc.type === 'lettre' ? liste : liste.filter((x) => x.metier === doc.metier);
   return (
     <div className="stack" style={{ '--gap': '12px' }}>
       <div>
@@ -160,7 +160,7 @@ function ChoixDesign({ doc, design, couleur, donnees, onDesign, onCouleur }) {
             </button>
           ))}
         </div>
-        {doc.type === 'cv' && <button type="button" className="link-arrow" onClick={() => setTous(!tous)}>{tous ? 'Voir les designs du métier' : 'Voir les 15 designs'} <Icon name="chevRight" size={14} /></button>}
+        {doc.type === 'cv' && <button type="button" className="link-arrow" onClick={() => setTous(!tous)}>{tous ? 'Voir les designs du métier' : `Voir les ${MODELES_CV.length} designs`} <Icon name="chevRight" size={14} /></button>}
       </div>
       <div>
         <span className="eyebrow">Couleurs</span>

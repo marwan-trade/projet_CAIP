@@ -30,7 +30,7 @@ const S = (t) => ({ t, style: 'petit' });
 const L = (t) => ({ t });
 
 const CV_AMINA_V1 = [
-  N('Amina Hassan'),
+  N('Amina Djama'),
   S('Quartier 7, Djibouti · amina77@mail.dj · +253 77 00 00 00'),
   R('Expérience'),
   G('Stage – Cabinet comptable Al-Baraka, Djibouti'),
@@ -47,9 +47,9 @@ const CV_AMINA_V1 = [
 ];
 
 const CV_AMINA_V2 = [
-  N('Amina Hassan'),
+  N('Amina Djama'),
   T('Assistante comptable'),
-  S('Quartier 7, Djibouti · amina.hassan@mail.dj · +253 77 00 00 00'),
+  S('Quartier 7, Djibouti · amina.djama@mail.dj · +253 77 00 00 00'),
   R('Profil'),
   L('Jeune diplômée en comptabilité, à l’aise avec la saisie, les rapprochements bancaires et les déclarations fiscales. Disponible immédiatement.'),
   R('Expérience professionnelle'),
@@ -71,7 +71,7 @@ const CV_AMINA_V2 = [
 ];
 
 const LETTRE_AMINA = [
-  L('Amina Hassan · amina.hassan@mail.dj · +253 77 00 00 00'),
+  L('Amina Djama · amina.djama@mail.dj · +253 77 00 00 00'),
   L('Djibouti, le 2 décembre 2026'),
   L('Objet : candidature au poste d’assistante comptable'),
   L('Madame, Monsieur,'),
@@ -79,13 +79,13 @@ const LETTRE_AMINA = [
   L('Diplômée d’une licence en comptabilité et gestion, j’ai effectué un stage de six mois au cabinet Al-Baraka. J’y ai saisi environ 300 factures par mois dans Sage, préparé les déclarations de TVA et rapproché les relevés bancaires de quatre comptes. Cette expérience m’a appris à travailler avec méthode et à respecter les échéances.'),
   L('Votre entreprise accompagne de nombreuses PME de la place : je souhaite mettre ma rigueur au service de vos clients et continuer à progresser auprès de votre équipe comptable.'),
   L('Je serais heureuse de vous présenter mon parcours lors d’un entretien. Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.'),
-  L('Amina Hassan'),
+  L('Amina Djama'),
 ];
 
-const CV_HASSAN = [
-  N('Hassan Omar'),
+const CV_OMAR = [
+  N('Omar Bouh'),
   T('Agent logistique'),
-  S('Balbala, Djibouti · hassan.omar@mail.dj · +253 77 12 34 56'),
+  S('Balbala, Djibouti · omar.bouh@mail.dj · +253 77 12 34 56'),
   R('Expérience'),
   G('Responsable de rayon – Supermarché Al-Nour, Djibouti (2015 – 2025)'),
   P('- Gestion des stocks du rayon épicerie'),
@@ -103,7 +103,7 @@ const CV_HASSAN = [
   L('Français, somali, arabe'),
 ];
 
-const OFFRE_HASSAN = `Société de transit Horizon Logistique recrute un agent logistique (H/F) pour sa plateforme de Djibouti.
+const OFFRE_OMAR = `Société de transit Horizon Logistique recrute un agent logistique (H/F) pour sa plateforme de Djibouti.
 Missions : réception et contrôle des conteneurs, préparation des commandes, gestion des stocks dans le logiciel WMS, suivi des documents de transit, inventaires mensuels, chargement des camions.
 Profil : expérience en entrepôt ou en gestion de stocks, maîtrise d'Excel, CACES apprécié, rigueur et sens de l'organisation. Permis B exigé.`;
 
@@ -140,9 +140,9 @@ const CV_IBRAHIM = [
   L('Français courant, anglais technique, somali, afar'),
 ];
 
-// Le CV d'Abdi est un PDF : les corrections s'affichent, mais le fichier
+// Le CV d'Ilyas est un PDF : les corrections s'affichent, mais le fichier
 // corrigé ne peut pas être produit automatiquement.
-const CV_ABDI_PDF = path.join(ICI, 'exemples', 'cv-abdi-youssouf.pdf');
+const CV_ILYAS_PDF = path.join(ICI, 'exemples', 'cv-ilyas-youssouf.pdf');
 
 // ---------------------------------------------------------------------------
 // Propositions préparées (ce qu'aurait proposé l'IA), par phrase d'origine
@@ -154,7 +154,7 @@ const REECRITURES = {
   '- Responsable de la caisse et de l’accueil des clients': ['- Tenu la caisse et accueilli en moyenne [nombre] clients par jour', 'acceptee', '- Tenu la caisse et accueilli en moyenne 60 clients par jour'],
   'Je me permets de vous écrire pour vous proposer ma candidature au poste d’assistante comptable. Je suis très motivée et rigoureuse, et je pense avoir le profil que vous recherchez.':
     ['Je vous propose ma candidature au poste d’assistante comptable : mon stage au cabinet Al-Baraka m’a appris la rigueur qu’exige la saisie et la déclaration de TVA.', 'proposee'],
-  // Hassan
+  // Omar
   '- Gestion des stocks du rayon épicerie': ['- Géré les stocks du rayon épicerie ([nombre] références)', 'proposee'],
   '- Réception des livraisons et contrôle des marchandises': ['- Réceptionné et contrôlé [nombre] livraisons par semaine', 'proposee'],
   '- Participation aux inventaires': ['- Réalisé les inventaires [mensuels] du rayon, avec un écart inférieur à [nombre] %', 'proposee'],
@@ -164,7 +164,7 @@ const REECRITURES = {
     ['Je vous adresse ma candidature au poste de responsable de magasin. Depuis quatre ans, j’ouvre et je gère une boutique du centre-ville, et je forme les nouvelles vendeuses : je suis prête à diriger une équipe.', 'proposee'],
   // Ibrahim
   '- Saisie des interventions dans la GMAO': ['- Saisi et suivi [nombre] interventions par mois dans la GMAO', 'acceptee', '- Saisi et suivi 50 interventions par mois dans la GMAO'],
-  // Abdi (PDF)
+  // Ilyas (PDF)
   '- Installation des postes informatiques': ['- Installé et configuré [nombre] postes informatiques', 'proposee'],
   '- Assistance aux utilisateurs par téléphone': ['- Assisté [nombre] utilisateurs par jour par téléphone', 'proposee'],
   '- Gestion du parc informatique': ['- Tenu à jour l’inventaire du parc de [nombre] postes', 'proposee'],
@@ -212,31 +212,39 @@ export async function migrationAnalyseHybride(db) {
   // Les anciennes analyses gardent leur note globale comme note du CV.
   await db.run('UPDATE analyse SET score_cv = score WHERE cv_id IS NOT NULL');
 
-  // ---------- Démonstration : on remplace les analyses fictives ----------
+  await exemplesAnalyses(db);
+}
+
+// Analyses et fichiers d'exemple des comptes de démonstration (remplacés à chaque appel).
+export async function exemplesAnalyses(db) {
   const id = async (email) => (await db.get('SELECT id FROM utilisateur WHERE email = ?', [email]))?.id;
   const demo = {
     amina: await id('amina@exemple.com'),
-    hassan: await id('hassan@exemple.com'),
+    omar: await id('omar@exemple.com'),
     fatouma: await id('fatouma@exemple.com'),
     ibrahim: await id('ibrahim@exemple.com'),
-    abdi: await id('abdi@exemple.com'),
+    ilyas: await id('ilyas@exemple.com'),
   };
   const ids = Object.values(demo).filter(Boolean);
   if (!ids.length) return;
   const place = ids.map(() => '?').join(', ');
+  const sous = `SELECT id FROM analyse WHERE utilisateur_id IN (${place})`;
+  for (const table of ['recommandation', 'proposition', 'demande_ia']) {
+    await db.run(`DELETE FROM ${table} WHERE analyse_id IN (${sous})`, ids);
+  }
   await db.run(`DELETE FROM analyse WHERE utilisateur_id IN (${place})`, ids);
   await db.run(`DELETE FROM document WHERE utilisateur_id IN (${place})`, ids);
 
   if (demo.amina) {
-    await ajouterAnalyse(db, { u: demo.amina, poste: 'Assistante comptable', jours: 11, exemples: false, cv: fichierDocx('CV_Amina_Hassan_v1.docx', CV_AMINA_V1) });
+    await ajouterAnalyse(db, { u: demo.amina, poste: 'Assistante comptable', jours: 11, exemples: false, cv: fichierDocx('CV_Amina_Djama_v1.docx', CV_AMINA_V1) });
     await ajouterAnalyse(db, {
       u: demo.amina, poste: 'Assistante comptable', jours: 7,
-      cv: fichierDocx('CV_Amina_Hassan.docx', CV_AMINA_V2),
-      lettre: fichierDocx('Lettre_Amina_Hassan.docx', LETTRE_AMINA),
+      cv: fichierDocx('CV_Amina_Djama.docx', CV_AMINA_V2),
+      lettre: fichierDocx('Lettre_Amina_Djama.docx', LETTRE_AMINA),
     });
   }
-  if (demo.hassan) {
-    await ajouterAnalyse(db, { u: demo.hassan, poste: 'Agent logistique', jours: 5, offre: OFFRE_HASSAN, cv: fichierDocx('CV_Hassan_Omar.docx', CV_HASSAN) });
+  if (demo.omar) {
+    await ajouterAnalyse(db, { u: demo.omar, poste: 'Agent logistique', jours: 5, offre: OFFRE_OMAR, cv: fichierDocx('CV_Omar_Bouh.docx', CV_OMAR) });
   }
   if (demo.fatouma) {
     await ajouterAnalyse(db, { u: demo.fatouma, poste: 'Responsable de magasin', jours: 4, lettre: fichierDocx('Lettre_Fatouma_Ali.docx', LETTRE_FATOUMA) });
@@ -244,11 +252,11 @@ export async function migrationAnalyseHybride(db) {
   if (demo.ibrahim) {
     await ajouterAnalyse(db, { u: demo.ibrahim, poste: 'Technicien de maintenance', jours: 6, cv: fichierDocx('CV_Ibrahim_Moussa.docx', CV_IBRAHIM) });
   }
-  if (demo.abdi) {
-    const buf = readFileSync(CV_ABDI_PDF);
-    await ajouterAnalyse(db, { u: demo.abdi, poste: 'Technicien support informatique', jours: 1, partage: 0, cv: { nom: 'CV_Abdi_Youssouf.pdf', mime: 'application/pdf', buf, texte: extraireTexte(buf, 'x.pdf') } });
+  if (demo.ilyas) {
+    const buf = readFileSync(CV_ILYAS_PDF);
+    await ajouterAnalyse(db, { u: demo.ilyas, poste: 'Technicien support informatique', jours: 1, partage: 0, cv: { nom: 'CV_Ilyas_Youssouf.pdf', mime: 'application/pdf', buf, texte: extraireTexte(buf, 'x.pdf') } });
   }
 }
 
 // Pour vérifier les exemples à la main : node server/contenus/analyses-demo.js
-export const EXEMPLES = { CV_AMINA_V1, CV_AMINA_V2, LETTRE_AMINA, CV_HASSAN, OFFRE_HASSAN, LETTRE_FATOUMA, CV_IBRAHIM, REECRITURES, CV_ABDI_PDF, fichierDocx };
+export const EXEMPLES = { CV_AMINA_V1, CV_AMINA_V2, LETTRE_AMINA, CV_OMAR, OFFRE_OMAR, LETTRE_FATOUMA, CV_IBRAHIM, REECRITURES, CV_ILYAS_PDF, fichierDocx };

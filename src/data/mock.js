@@ -4,9 +4,9 @@
 export const candidat = {
   id: 'u-001',
   prenom: 'Amina',
-  nom: 'Hassan',
-  initiales: 'AH',
-  email: 'amina.hassan@exemple.com',
+  nom: 'Djama',
+  initiales: 'AD',
+  email: 'amina.djama@exemple.com',
   telephone: '+253 77 00 00 00',
   secteur: 'Comptabilité',
   posteVise: 'Assistante comptable',
@@ -150,7 +150,7 @@ export const accompagnement = {
     { label: 'En cours', quand: 'depuis le 11 nov.', etat: 'en-cours' },
     { label: 'Clôturée', quand: '', etat: 'a-venir' },
   ],
-  documents: [{ nom: 'CV_Amina_Hassan.pdf', partage: true }],
+  documents: [{ nom: 'CV_Amina_Djama.pdf', partage: true }],
   messages: [
     { de: 'conseiller', texte: "Bonjour Amina, j'ai lu votre CV. Votre stage est un vrai atout. Pouvons-nous en parler jeudi à 10 h ?", heure: '10:02' },
     { de: 'moi', texte: 'Oui, jeudi 10 h me convient. Merci beaucoup !', heure: '10:20' },
@@ -159,14 +159,14 @@ export const accompagnement = {
 };
 
 export const mesDocuments = [
-  { nom: 'CV_Amina_Hassan.pdf', date: '12 nov. 2026', partage: true },
+  { nom: 'CV_Amina_Djama.pdf', date: '12 nov. 2026', partage: true },
   { nom: 'CV_Amina_v1.pdf', date: '8 nov. 2026', partage: false },
   { nom: 'Lettre_comptable.docx', date: '12 nov. 2026', partage: false },
 ];
 
 export const demandesConseiller = [
-  { id: 1, initiales: 'HO', nom: 'Hassan Omar', statut: 'Assignée', date: '7 nov. 2026', age: 'Sans réponse depuis 3 jours', enRetard: true, situation: '10 ans dans le commerce, en reconversion', objectif: 'Se reconvertir dans la logistique', dispo: 'Après-midi', document: 'CV_Hassan_Omar.pdf', score: 58 },
-  { id: 2, initiales: 'AH', nom: 'Amina Hassan', statut: 'En cours', date: '10 nov. 2026', age: 'Dernier message il y a 1 jour', situation: 'Jeune diplômée en comptabilité', objectif: 'Obtenir un premier poste en comptabilité', dispo: 'Matinées en semaine', document: 'CV_Amina_Hassan.pdf', score: 64 },
+  { id: 1, initiales: 'OB', nom: 'Omar Bouh', statut: 'Assignée', date: '7 nov. 2026', age: 'Sans réponse depuis 3 jours', enRetard: true, situation: '10 ans dans le commerce, en reconversion', objectif: 'Se reconvertir dans la logistique', dispo: 'Après-midi', document: 'CV_Omar_Bouh.pdf', score: 58 },
+  { id: 2, initiales: 'AD', nom: 'Amina Djama', statut: 'En cours', date: '10 nov. 2026', age: 'Dernier message il y a 1 jour', situation: 'Jeune diplômée en comptabilité', objectif: 'Obtenir un premier poste en comptabilité', dispo: 'Matinées en semaine', document: 'CV_Amina_Djama.pdf', score: 64 },
   { id: 3, initiales: 'FA', nom: 'Fatouma Ali', statut: 'En cours', date: '9 nov. 2026', age: 'Dernier message il y a 2 jours', situation: 'En poste depuis 4 ans', objectif: 'Évoluer vers un poste de responsable', dispo: 'Le soir' },
   { id: 4, initiales: 'IM', nom: 'Ibrahim Moussa', statut: 'Assignée', date: '11 nov. 2026', age: 'Reçue hier', situation: 'Technicien, recherche active', objectif: 'Préparer un entretien la semaine prochaine', dispo: 'Toute la journée', document: 'CV_Ibrahim.pdf', score: 71 },
   { id: 5, initiales: 'SA', nom: 'Safia Ahmed', statut: 'Clôturée', date: '28 oct. 2026', age: 'Clôturée le 6 nov.', situation: 'Jeune diplômée', objectif: 'Relecture de lettre', dispo: 'Matin' },
@@ -194,7 +194,7 @@ export const indicateurs = {
   },
   aAssigner: [
     { nom: 'Nasra Djama', besoin: 'Préparer un entretien', recue: "Aujourd'hui" },
-    { nom: 'Abdi Youssouf', besoin: 'Relecture de CV', recue: 'Hier' },
+    { nom: 'Ilyas Youssouf', besoin: 'Relecture de CV', recue: 'Hier' },
   ],
   conseillers: [
     { nom: 'Mme Deka', charge: 3 },

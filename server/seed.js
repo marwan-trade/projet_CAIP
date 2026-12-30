@@ -133,13 +133,13 @@ export async function remplir(db) {
   const admin = await user('Administration CAIP', 'admin@caip.dj', 'administrateur', {}, 60);
   const ali = await user('M. Ali', 'ali@caip.dj', 'conseiller', { specialite: 'Premier emploi' }, 60);
   const deka = await user('Mme Deka', 'deka@caip.dj', 'conseiller', { specialite: 'Reconversion' }, 60);
-  const amina = await user('Amina Hassan', 'amina@exemple.com', 'candidat', { telephone: '+253 77 00 00 00', secteur: 'Comptabilité', poste: 'Assistante comptable' }, 12);
-  const hassan = await user('Hassan Omar', 'hassan@exemple.com', 'candidat', { secteur: 'Logistique', poste: 'Agent logistique' }, 14);
+  const amina = await user('Amina Djama', 'amina@exemple.com', 'candidat', { telephone: '+253 77 00 00 00', secteur: 'Comptabilité', poste: 'Assistante comptable' }, 12);
+  const omar = await user('Omar Bouh', 'omar@exemple.com', 'candidat', { secteur: 'Logistique', poste: 'Agent logistique' }, 14);
   const fatouma = await user('Fatouma Ali', 'fatouma@exemple.com', 'candidat', { secteur: 'Commerce', poste: 'Responsable de magasin' }, 11);
   const ibrahim = await user('Ibrahim Moussa', 'ibrahim@exemple.com', 'candidat', { secteur: 'Maintenance', poste: 'Technicien de maintenance' }, 9);
   const safia = await user('Safia Ahmed', 'safia@exemple.com', 'candidat', { secteur: 'Administration', poste: 'Assistante administrative' }, 25);
   const nasra = await user('Nasra Djama', 'nasra@exemple.com', 'candidat', { secteur: 'Santé', poste: 'Aide-soignante' }, 1);
-  const abdi = await user('Abdi Youssouf', 'abdi@exemple.com', 'candidat', { secteur: 'Informatique', poste: 'Technicien support' }, 2);
+  const ilyas = await user('Ilyas Youssouf', 'ilyas@exemple.com', 'candidat', { secteur: 'Informatique', poste: 'Technicien support' }, 2);
 
   for (let i = 1; i <= 4; i++) {
     await db.run('INSERT INTO centre_partenaire (nom, ordre) VALUES (?, ?)', [`[Partenaire ${i}]`, i]);
@@ -189,7 +189,7 @@ export async function remplir(db) {
   };
 
   const cv1 = await doc(amina, 'cv', 'CV_Amina_v1.pdf', 11);
-  const cv2 = await doc(amina, 'cv', 'CV_Amina_Hassan.pdf', 7, 1);
+  const cv2 = await doc(amina, 'cv', 'CV_Amina_Djama.pdf', 7, 1);
   const l1 = await doc(amina, 'lettre', 'Lettre_comptable.docx', 7);
   await analyseDemo(amina, cv1, null, 'Assistante comptable', 52, 'Bonne base, à affiner',
     ['Formation clairement présentée, avec diplôme et année.', 'Langues indiquées avec le niveau.'],
@@ -205,8 +205,8 @@ export async function remplir(db) {
       ['moyenne', 'Mise en page', 'Réduisez à une seule page', 'Pour un premier emploi, une page suffit. Regroupez les formations secondaires.'],
       ['basse', 'Coordonnées', 'Utilisez une adresse e-mail professionnelle', 'Préférez une adresse de la forme prenom.nom@…']], 7);
 
-  const cvH = await doc(hassan, 'cv', 'CV_Hassan_Omar.pdf', 12, 1);
-  await analyseDemo(hassan, cvH, null, 'Agent logistique', 58, 'Bonne base, à affiner', ['Expérience longue et stable.'], ['Compétences logistiques peu détaillées.'],
+  const cvH = await doc(omar, 'cv', 'CV_Omar_Bouh.pdf', 12, 1);
+  await analyseDemo(omar, cvH, null, 'Agent logistique', 58, 'Bonne base, à affiner', ['Expérience longue et stable.'], ['Compétences logistiques peu détaillées.'],
     [['haute', 'Compétences', 'Mettez en avant vos compétences transférables', 'Gestion de stock, relation client, organisation : reliez-les à la logistique.']], 12);
   const cvI = await doc(ibrahim, 'cv', 'CV_Ibrahim.pdf', 8, 1);
   await analyseDemo(ibrahim, cvI, null, 'Technicien de maintenance', 71, 'Bonne candidature, quelques détails', ['Outils et habilitations cités.'], ['Peu de résultats chiffrés.'],
@@ -221,12 +221,12 @@ export async function remplir(db) {
     )).insertId;
 
   const dAmina = await demande(amina, ali, 'en_cours', 'Obtenir un premier poste en comptabilité', 'Jeune diplômée en comptabilité', 'Matinées en semaine', 9, { enCours: il_y_a(8) });
-  await demande(hassan, ali, 'assignee', 'Se reconvertir dans la logistique', '10 ans dans le commerce, en reconversion', 'Après-midi', 12, { assignee: il_y_a(4) });
+  await demande(omar, ali, 'assignee', 'Se reconvertir dans la logistique', '10 ans dans le commerce, en reconversion', 'Après-midi', 12, { assignee: il_y_a(4) });
   const dFat = await demande(fatouma, ali, 'en_cours', 'Évoluer vers un poste de responsable', 'En poste depuis 4 ans', 'Le soir', 10, { enCours: il_y_a(9) });
   await demande(ibrahim, ali, 'assignee', 'Préparer un entretien la semaine prochaine', 'Technicien, recherche active', 'Toute la journée', 1, { assignee: il_y_a(1) });
   await demande(safia, deka, 'cloturee', 'Relecture de lettre', 'Jeune diplômée', 'Matin', 22, { enCours: il_y_a(21), cloturee: il_y_a(13) });
   await demande(nasra, null, 'recue', 'Préparer un entretien', 'Diplômée aide-soignante', 'Matin', 0);
-  await demande(abdi, null, 'recue', 'Relecture de CV', 'Technicien support en recherche', 'Après-midi', 1);
+  await demande(ilyas, null, 'recue', 'Relecture de CV', 'Technicien support en recherche', 'Après-midi', 1);
 
   const msg = async (d, auteur, texte, jours, heures) => db.run('INSERT INTO message (demande_id, auteur_id, texte, cree_le, lu_le) VALUES (?, ?, ?, ?, ?)', [d, auteur, texte, il_y_a(jours, heures), il_y_a(jours, heures - 1)]);
   await msg(dAmina, ali, "Bonjour Amina, j'ai lu votre CV. Votre stage est un vrai atout. Pouvons-nous en parler jeudi à 10 h ?", 8, 2);
@@ -237,8 +237,8 @@ export async function remplir(db) {
 
   // Utilisations de modèles pour l'indicateur
   for (let i = 0; i < 6; i++) {
-    await db.run("INSERT INTO utilisation_modele (modele_id, utilisateur_id, action, cree_le) VALUES (1, ?, 'apercu', ?)", [[amina, hassan, fatouma, ibrahim, safia, abdi][i], il_y_a(i + 1)]);
-    if (i < 4) await db.run("INSERT INTO utilisation_modele (modele_id, utilisateur_id, action, cree_le) VALUES (1, ?, 'telecharge', ?)", [[amina, hassan, fatouma, ibrahim][i], il_y_a(i + 1)]);
+    await db.run("INSERT INTO utilisation_modele (modele_id, utilisateur_id, action, cree_le) VALUES (1, ?, 'apercu', ?)", [[amina, omar, fatouma, ibrahim, safia, ilyas][i], il_y_a(i + 1)]);
+    if (i < 4) await db.run("INSERT INTO utilisation_modele (modele_id, utilisateur_id, action, cree_le) VALUES (1, ?, 'telecharge', ?)", [[amina, omar, fatouma, ibrahim][i], il_y_a(i + 1)]);
   }
 
   await db.run('INSERT INTO journal_audit (utilisateur_id, action, detail, cree_le) VALUES (?, ?, ?, ?)', [admin, 'base.initialisee', 'Données de démonstration ajoutées', maintenant()]);

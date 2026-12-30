@@ -7,11 +7,11 @@ import { Button, Card, Chips, ErreurChargement, Modal, Notice, PageHeader, Segme
 import Icon from '../../components/Icon.jsx';
 import ApercuCv from '../../components/ApercuCv.jsx';
 import ChoixFormat from '../../components/ChoixFormat.jsx';
-import { DESIGNS, LETTRES, METIERS, MISES, designsDuMetier, nouveauCV, nouvelleLettre } from '../../cv/catalogue.js';
+import { MODELES_CV, LETTRES, METIERS, MISES, designsDuMetier, estVitrine, nouveauCV, nouvelleLettre } from '../../cv/catalogue.js';
 
 const profilDe = (u) => ({ nom: u?.nom, email: u?.email, telephone: u?.telephone, poste: u?.posteVise });
 const exemple = (design, profil) => (design.metier ? nouveauCV(design.metier, profil) : nouvelleLettre(profil));
-const sousTitre = (d) => (d.metier ? `${METIERS[d.metier].nom} · ${MISES[d.mise]}` : d.detail);
+const sousTitre = (d) => (d.metier ? `${METIERS[d.metier].nom} · ${d.accroche || MISES[d.mise]}` : d.detail);
 
 // Créer un document à partir d'un modèle, puis ouvrir l'éditeur.
 function useCreer() {
@@ -36,7 +36,7 @@ function useCreer() {
 function Agrandi({ design, profil, onChoisir, onClose, creation }) {
   const [telecharger, setTelecharger] = useState(false);
   const memeMetier = design.metier ? designsDuMetier(design.metier) : LETTRES;
-  const autres = design.metier ? DESIGNS.filter((d) => d.metier !== design.metier) : [];
+  const autres = design.metier ? MODELES_CV.filter((d) => d.metier !== design.metier) : [];
   const donnees = useMemo(() => exemple(design, profil), [design, profil]);
   return (
     <Modal
@@ -140,7 +140,7 @@ export default function Modeles() {
 
   const nomsMetiers = Object.values(METIERS).map((m) => m.nom);
   const idMetier = Object.keys(METIERS).find((k) => METIERS[k].nom === metier);
-  const liste = type === 'lettre' ? LETTRES : DESIGNS.filter((d) => metier === 'Tous' || d.metier === idMetier);
+  const liste = type === 'lettre' ? LETTRES : MODELES_CV.filter((d) => metier === 'Tous' || d.metier === idMetier);
   const nbMes = mes.data?.documents.length || 0;
 
   return (
@@ -160,14 +160,14 @@ export default function Modeles() {
       {creation.erreur && !agrandi && <Notice tone="danger" icon="alert">{creation.erreur}</Notice>}
       {mes.error && <ErreurChargement error={mes.error} onRetry={mes.recharger} />}
 
-      <p className="muted" aria-live="polite">{liste.length} modèle{liste.length > 1 ? 's' : ''}{type === 'cv' && metier === 'Tous' ? ' · 5 métiers, 3 designs chacun' : ''}</p>
+      <p className="muted" aria-live="polite">{liste.length} modèle{liste.length > 1 ? 's' : ''}{type === 'cv' && metier === 'Tous' ? ` · 5 métiers, dont ${MODELES_CV.length - 15} modèles premium` : ''}</p>
 
       <div className="galerie">
         {liste.map((d, i) => (
           <Card key={d.id} className="galerie-carte rise" style={{ '--i': i % 8 }}>
             <button type="button" className="galerie-carte__vignette" onClick={() => setAgrandi(d)} aria-label={`Agrandir le modèle ${d.nom}`}>
               <ApercuCv donnees={exemple(d, profil)} design={d} label={`Modèle ${d.nom}`} />
-              {d.mise === 'mosaique' && <span className="galerie-carte__badge">Structure complexe</span>}
+              {estVitrine(d) ? <span className="galerie-carte__badge galerie-carte__badge--premium">Premium</span> : d.mise === 'mosaique' && <span className="galerie-carte__badge">Structure complexe</span>}
             </button>
             <div className="stack" style={{ '--gap': '2px' }}>
               <strong>{d.nom}</strong>

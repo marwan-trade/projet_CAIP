@@ -171,7 +171,7 @@ export default function Connexion() {
             <h2 className="auth__form-title">{mode === 'inscription' ? 'Créer mon compte' : 'Bon retour parmi nous'}</h2>
 
             {mode === 'inscription' && (
-              <Field label="Nom complet" name="nom" placeholder="Ex. Amina Hassan" autoComplete="name" error={erreurs.nom} />
+              <Field label="Nom complet" name="nom" placeholder="Ex. Amina Djama" autoComplete="name" error={erreurs.nom} />
             )}
             <Field label="Adresse e-mail" name="email" type="email" placeholder="vous@exemple.com" autoComplete="email" error={erreurs.email} />
             <Field

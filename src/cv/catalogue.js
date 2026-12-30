@@ -115,7 +115,7 @@ export const PALETTES = {
 };
 
 export const designParId = (id) => DESIGNS.find((d) => d.id === id) || LETTRES.find((d) => d.id === id) || VITRINE.find((d) => d.id === id) || null;
-export const designsDuMetier = (metier) => DESIGNS.filter((d) => d.metier === metier);
+export const designsDuMetier = (metier) => MODELES_CV.filter((d) => d.metier === metier);
 
 // Couleurs effectives : celles du design, ou la palette choisie par le candidat.
 export const couleursDe = (design, palette) => (palette && PALETTES[palette] ? PALETTES[palette].couleurs : design.couleurs);
@@ -251,7 +251,7 @@ export const EXEMPLES_VITRINE = {
     rubriques: [],
   },
   vente: {
-    nom: 'Kadra Mohamed Hassan', poste: 'Responsable de boutique', tel: '+253 77 34 56 78', email: 'kadra.mh@mail.dj', ville: 'Centre-ville, Djibouti',
+    nom: 'Kadra Mohamed Ismaïl', poste: 'Responsable de boutique', tel: '+253 77 34 56 78', email: 'kadra.mh@mail.dj', ville: 'Centre-ville, Djibouti',
     profil: 'Responsable de boutique prêt-à-porter. Je fais grandir le chiffre d’affaires par le conseil, la vitrine et une équipe motivée.',
     experiences: [
       { titre: 'Responsable de boutique — Maison Bab el Mandeb', dates: '2022 – 2026', missions: ['Fait progresser le chiffre d’affaires de 18 % en 2 ans', 'Recrute et anime une équipe de 6 vendeuses', 'Renouvelle la vitrine chaque mois'] },
@@ -265,3 +265,7 @@ export const EXEMPLES_VITRINE = {
     rubriques: [],
   },
 };
+
+// Tous les modèles de CV proposés aux candidats : les 15 de base et les 6 de la vitrine.
+export const MODELES_CV = [...VITRINE, ...DESIGNS];
+export const estVitrine = (d) => VITRINE.includes(d);

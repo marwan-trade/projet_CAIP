@@ -7,7 +7,7 @@ import VitrineCv from '../../components/VitrineCv.jsx';
 import PartnerLogos from '../../components/PartnerLogos.jsx';
 
 const PORTES = [
-  { n: '01', titre: 'Votre CV', texte: '15 modèles de CV et 4 lettres à modifier en ligne, puis à télécharger en PDF ou en Word.', icon: 'docLines' },
+  { n: '01', titre: 'Votre CV', texte: '21 modèles de CV et 4 lettres à modifier en ligne, puis à télécharger en PDF ou en Word.', icon: 'docLines' },
   { n: '02', titre: 'Votre lettre', texte: 'Cinq modèles de lettre, de la réponse à une offre à la candidature spontanée.', icon: 'mail' },
   { n: '03', titre: "L'analyse", texte: 'Déposez votre candidature : en moins d’une minute, vos points forts, vos points faibles et quoi corriger en premier.', icon: 'chart' },
   { n: '04', titre: "L'entretien", texte: 'Les questions qu’on vous posera, classées par thème, avec ce que le recruteur cherche vraiment.', icon: 'chat' },

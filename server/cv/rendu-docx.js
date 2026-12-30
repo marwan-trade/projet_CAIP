@@ -24,6 +24,7 @@ export function pageDocx(page) {
       o.couleur ? `<w:color w:val="${col(o.couleur)}"/>` : '',
       o.taille ? `<w:sz w:val="${Math.round(o.taille * 2)}"/><w:szCs w:val="${Math.round(o.taille * 2)}"/>` : '',
       o.espace ? `<w:spacing w:val="${o.espace}"/>` : '',
+      o.fondTexte ? `<w:shd w:val="clear" w:color="auto" w:fill="${col(o.fondTexte)}"/>` : '',
     ].join('');
     // Retours à la ligne saisis : <w:br/>.
     const morceaux = String(t ?? '').split('\n').map((m) => `<w:t xml:space="preserve">${enc(m)}</w:t>`).join('<w:br/>');
@@ -53,7 +54,7 @@ export function pageDocx(page) {
       const contenu = c.contenu && c.contenu.trim() ? c.contenu : '';
       // Une cellule Word doit finir par un paragraphe.
       const fin = !contenu || contenu.endsWith('</w:tbl>') ? petitPara() : '';
-      return `<w:tc><w:tcPr><w:tcW w:w="${c.w}" w:type="dxa"/>${c.fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${col(c.fond)}"/>` : ''}${c.bord ? `<w:tcBorders><w:top w:val="single" w:sz="6" w:color="${col(c.bord)}"/><w:left w:val="single" w:sz="6" w:color="${col(c.bord)}"/><w:bottom w:val="single" w:sz="6" w:color="${col(c.bord)}"/><w:right w:val="single" w:sz="6" w:color="${col(c.bord)}"/></w:tcBorders>` : ''}<w:tcMar><w:top w:w="${tw(h)}" w:type="dxa"/><w:left w:w="${tw(g)}" w:type="dxa"/><w:bottom w:w="${tw(b)}" w:type="dxa"/><w:right w:w="${tw(d)}" w:type="dxa"/></w:tcMar>${o.vAlign ? `<w:vAlign w:val="${o.vAlign}"/>` : ''}</w:tcPr>${contenu}${fin}</w:tc>`;
+      return `<w:tc><w:tcPr><w:tcW w:w="${c.w}" w:type="dxa"/>${c.fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${col(c.fond)}"/>` : ''}${!c.bord && (c.bordG || c.bordD) ? `<w:tcBorders>${c.bordG ? `<w:left w:val="single" w:sz="${c.bordG.sz}" w:color="${col(c.bordG.couleur)}"/>` : ''}${c.bordD ? `<w:right w:val="single" w:sz="${c.bordD.sz}" w:color="${col(c.bordD.couleur)}"/>` : ''}</w:tcBorders>` : ''}${c.bord ? `<w:tcBorders><w:top w:val="single" w:sz="6" w:color="${col(c.bord)}"/><w:left w:val="single" w:sz="6" w:color="${col(c.bord)}"/><w:bottom w:val="single" w:sz="6" w:color="${col(c.bord)}"/><w:right w:val="single" w:sz="6" w:color="${col(c.bord)}"/></w:tcBorders>` : ''}<w:tcMar><w:top w:w="${tw(h)}" w:type="dxa"/><w:left w:w="${tw(g)}" w:type="dxa"/><w:bottom w:w="${tw(b)}" w:type="dxa"/><w:right w:w="${tw(d)}" w:type="dxa"/></w:tcMar>${o.vAlign ? `<w:vAlign w:val="${o.vAlign}"/>` : ''}</w:tcPr>${contenu}${fin}</w:tc>`;
     }).join('');
     const hauteur = o.hauteur ? `<w:trPr><w:trHeight w:val="${Math.round(o.hauteur)}" w:hRule="atLeast"/><w:cantSplit w:val="0"/></w:trPr>` : '';
     return `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/>${o.centre ? '<w:jc w:val="center"/>' : ''}${sansBord}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cellules.map((c) => `<w:gridCol w:w="${c.w}"/>`).join('')}</w:tblGrid><w:tr>${hauteur}${cells}</w:tr></w:tbl>`;
@@ -65,7 +66,7 @@ export function pageDocx(page) {
     switch (el.t) {
       case 'texte':
         if (!String(el.texte).trim()) return '';
-        return para(run(el.texte, { font, gras: el.gras, ital: el.italique, couleur: el.couleur, taille: el.taille }), { avant: el.avant, apres: el.apres, align: el.align, interligne: el.interligne || 1.15 });
+        return para(run(el.texte, { font, gras: el.gras, ital: el.italique, couleur: el.couleur, taille: el.taille, espace: el.espacement ? tw(el.espacement) : 0 }), { avant: el.avant, apres: el.apres, align: el.align, interligne: el.interligne || 1.15 });
       case 'titre': {
         const r = run(el.texte, { font, gras: true, couleur: el.couleur || '#1B2033', taille: el.taille, espace: 16 });
         const ligne = (cote, ep) => `<w:${cote} w:val="single" w:sz="${ep}" w:space="3" w:color="${col(el.couleurLigne)}"/>`;
@@ -73,6 +74,7 @@ export function pageDocx(page) {
         if (el.style === 'ligne') return para(r, { ...o, bordure: ligne('bottom', 4) });
         if (el.style === 'souligne') return para(r || run(' '), { ...o, bordure: ligne('bottom', 12) });
         if (el.style === 'centre') return para(r, { ...o, align: 'centre', bordure: ligne('top', 4) + ligne('bottom', 4) });
+        if (el.style === 'pilule') return para(run(`  ${el.texte}  `, { font, gras: true, couleur: el.couleur, taille: el.taille, fondTexte: el.couleurLigne }), o);
         if (el.style === 'barre') return para(run('▬ ', { couleur: el.couleurLigne, taille: el.taille, gras: true }) + r, o);
         return para(r, o);
       }
@@ -94,7 +96,7 @@ export function pageDocx(page) {
       case 'encadre': {
         const pad = el.padding || 0;
         const interieur = w - tw(pad) * 2;
-        return tableau([{ w, fond: el.fond, bord: el.bord, marges: [pad, pad, pad, pad], contenu: el.elements.map((e) => bloc(e, interieur)).join('') }]) + para('', { apres: el.apres || 0, interligne: 0.3 });
+        return (el.avant ? para('', { apres: el.avant, interligne: 0.3 }) : '') + tableau([{ w, fond: el.fond, bord: el.bord, bordG: el.bordGauche ? { couleur: el.bordGauche, sz: 24 } : null, marges: [pad, pad, pad, pad], contenu: el.elements.map((e) => bloc(e, interieur)).join('') }]) + para('', { apres: el.apres || 0, interligne: 0.3 });
       }
       case 'pastille': {
         const t = tw(el.taille);
@@ -102,10 +104,19 @@ export function pageDocx(page) {
         return tableau([{ w: t, fond: el.fond, marges: [0, 0, 0, 0], contenu: p }], { hauteur: t, centre: el.align === 'centre', vAlign: 'center' }) + para('', { apres: 4, interligne: 0.3 });
       }
       case 'niveaux':
-        return el.items.map((it) => para(run(it.label, { font, taille: el.taille }) + tab + [0, 1, 2, 3, 4].map((i) => run('●', { couleur: i < it.n ? el.couleur : el.couleurVide, taille: el.taille })).join(''),
+        return el.items.map((it) => para(run(it.label, { font, taille: el.taille, couleur: el.couleurTexte }) + tab + [0, 1, 2, 3, 4].map((i) => run('●', { couleur: i < it.n ? el.couleur : el.couleurVide, taille: el.taille })).join(''),
           { apres: 3, tabs: `<w:tab w:val="right" w:pos="${Math.max(400, w - 40)}"/>` })).join('');
       case 'espace':
         return para('', { apres: el.h });
+      case 'filet':
+        return para('', { apres: el.avant || 0, interligne: 0.3 }) + tableau([{ w: tw(el.largeur), fond: el.couleur, marges: [0, 0, 0, 0], contenu: '' }], { hauteur: Math.max(20, tw(el.epaisseur)) }) + para('', { apres: el.apres || 0, interligne: 0.3 });
+      case 'barres':
+        return el.items.map((it) => {
+          const plein = Math.max(1, Math.round((w * it.n) / 100));
+          return para(run(it.label, { font, taille: el.taille, couleur: el.couleurTexte }), { apres: 1.5 })
+            + tableau([{ w: plein, fond: el.couleur, marges: [0, 0, 0, 0], contenu: '' }, { w: Math.max(1, w - plein), fond: el.couleurVide, marges: [0, 0, 0, 0], contenu: '' }], { hauteur: 80 })
+            + para('', { apres: 4, interligne: 0.3 });
+        }).join('');
       default:
         return '';
     }
@@ -142,7 +153,9 @@ export function pageDocx(page) {
     cellules.unshift({ w: tw(bg), fond: b.fond, marges: [0, 0, 0, 0], contenu: '' });
     cellules.push({ w: tw(bd), fond: b.fond, marges: [0, 0, 0, 0], contenu: '' });
     morceaux.push(tableau(cellules, { vAlign: 'center' }));
-    hautUtilise += 2400;
+    // Hauteur du bandeau, estimée, pour que la page tienne en une seule.
+    const haut = (els) => els.reduce((t, e) => t + (e.t === 'pastille' ? e.taille + 4 : e.t === 'texte' ? (e.avant || 0) + (e.apres || 0) + e.taille * (e.interligne || 1.3) * Math.max(1, Math.ceil((String(e.texte).length * e.taille * 0.55) / 330)) : 14), 0);
+    hautUtilise += tw(bt + bb + Math.max(...b.colonnes.map((c) => haut(c.elements)))) + 300;
     if (b.bordBas) morceaux.push(tableau([{ w: LARGEUR, fond: b.bordBas.couleur, marges: [0, 0, 0, 0], contenu: '' }], { hauteur: tw(b.bordBas.epaisseur) }));
     if (b.filet) morceaux.push(tableau(b.filet.map(([c, part]) => ({ w: Math.round(LARGEUR * part), fond: c, marges: [0, 0, 0, 0], contenu: '' })), { hauteur: 100 }));
   }
@@ -172,7 +185,7 @@ export function pageDocx(page) {
   page.corps.colonnes.forEach((c, i) => {
     const w = Math.round((libre * c.part) / total);
     const [h, d, b, gg] = P(c.padding);
-    cellules.push({ w, fond: c.fond, marges: [h + (premier ? ct : 0), d, b + cb, gg], contenu: c.elements.map((e) => bloc(e, w - tw(d) - tw(gg))).join('') });
+    cellules.push({ w, fond: c.fond, bordG: c.bordGauche ? { couleur: c.bordGauche.couleur, sz: Math.round(c.bordGauche.epaisseur * 8) } : null, bordD: c.bordDroit ? { couleur: c.bordDroit.couleur, sz: Math.round(c.bordDroit.epaisseur * 8) } : null, marges: [h + (premier ? ct : 0), d, b + cb, gg], contenu: c.elements.map((e) => bloc(e, w - tw(d) - tw(gg))).join('') });
     if (i < page.corps.colonnes.length - 1 && g) cellules.push({ w: g, marges: [0, 0, 0, 0], contenu: '' });
   });
   if (cd) cellules.push({ w: tw(cd), marges: [0, 0, 0, 0], contenu: '' });
@@ -180,22 +193,66 @@ export function pageDocx(page) {
   if (page.pied) morceaux.push(tableau([{ w: LARGEUR, fond: page.pied.fond, marges: [5, 32, 5, 32], contenu: para(run(page.pied.texte, { couleur: page.pied.couleur, taille: 8.5 })) }]));
 
   const corps = morceaux.join('') + petitPara();
+
+  // Formes, bandes verticales et filigrane : dessinés dans l'en-tête de page
+  // (comme le filigrane de Word), placés par rapport à la page.
+  const pos = (x, y, w, h, z, extra = '') => `position:absolute;margin-left:${x.toFixed(1)}pt;margin-top:${y.toFixed(1)}pt;width:${w.toFixed(1)}pt;height:${h.toFixed(1)}pt;z-index:${z};mso-position-horizontal-relative:page;mso-position-vertical-relative:page${extra}`;
+  let n = 0;
+  const formes = [];
+  for (const x of page.decor || []) {
+    n += 1;
+    const z = x.dessus ? 251660000 + n : -251660000 + n;
+    const op = x.opacite ?? 1;
+    if (x.forme === 'rect') {
+      formes.push(`<v:rect id="d${n}" style="${pos(x.x, x.y, x.w, x.h, z)}" fillcolor="#${col(x.couleur)}" stroked="f"><v:fill opacity="${op}"/></v:rect>`);
+    } else if (x.forme === 'anneau') {
+      formes.push(`<v:oval id="d${n}" style="${pos(x.cx - x.r, x.cy - x.r, 2 * x.r, 2 * x.r, z)}" filled="f" strokecolor="#${col(x.couleur)}" strokeweight="${x.epaisseur}pt"><v:stroke opacity="${op}"/></v:oval>`);
+    } else {
+      formes.push(`<v:oval id="d${n}" style="${pos(x.cx - x.r, x.cy - x.r, 2 * x.r, 2 * x.r, z)}" fillcolor="#${col(x.couleur)}" stroked="f"><v:fill opacity="${op}"/></v:oval>`);
+    }
+  }
+  for (const bd of page.bandes || []) {
+    n += 1;
+    formes.push(`<v:rect id="d${n}" style="${pos(bd.x, 0, bd.largeur, HAUTEUR / TW, 251660000 + n)}" fillcolor="#${col(bd.couleur)}" stroked="f"/>`);
+  }
+  const fg = page.filigrane;
+  if (fg) {
+    const l = fg.taille * 0.68 * String(fg.texte).length;
+    const h = fg.taille;
+    const cx = (fg.cx ?? 0.5) * (LARGEUR / TW);
+    const cy = (fg.cy ?? 0.5) * (HAUTEUR / TW);
+    const rot = ((-(fg.angle || 0)) % 360 + 360) % 360;
+    formes.push(`<v:shape id="filigrane" type="#_x0000_t136" style="${pos(cx - l / 2, cy - h / 2, l, h, 251661000, rot ? `;rotation:${rot}` : '')}" fillcolor="#${col(fg.couleur)}" stroked="f"><v:fill opacity="${fg.opacite}"/><v:textpath style="font-family:&quot;${fg.police === 'serif' ? 'Times New Roman' : 'Arial'}&quot;;font-size:1pt;font-weight:bold" string="${enc(fg.texte)}"/></v:shape>`);
+  }
+  const avecEntete = false;
+  const typeTexte = '<v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e"><v:formulas><v:f eqn="sum #0 0 10800"/><v:f eqn="prod #0 2 1"/><v:f eqn="sum 21600 0 @1"/><v:f eqn="sum 0 0 @2"/><v:f eqn="sum 21600 0 @3"/><v:f eqn="if @0 @3 0"/><v:f eqn="if @0 21600 @1"/><v:f eqn="if @0 0 @2"/><v:f eqn="if @0 @4 21600"/><v:f eqn="mid @5 @6"/><v:f eqn="mid @8 @5"/><v:f eqn="mid @7 @8"/><v:f eqn="mid @6 @7"/><v:f eqn="sum @6 0 @5"/></v:formulas><v:path textpathok="t" o:connecttype="custom" o:connectlocs="@9,0;@10,10800;@11,21600;@12,10800" o:connectangles="270,180,90,0"/><v:textpath on="t" fitshape="t"/><o:lock v:ext="edit" text="t" shapetype="t"/></v:shapetype>';
+  const formesCorps = formes.length ? `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${(fg ? [typeTexte + formes.pop()] : []).concat(formes).map((f) => `<w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:pict>${f}</w:pict></w:r>`).join('')}</w:p>` : '';
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w10="urn:schemas-microsoft-com:office:word"';
+  const entete = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr ${NS}><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${(fg ? [typeTexte + formes.pop()] : []).concat(formes).map((f) => `<w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:pict>${f}</w:pict></w:r>`).join('')}</w:p></w:hdr>`;
+
+  const fondPage = page.fond ? `<w:background w:color="${col(page.fond)}"/>` : '';
   const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${corps}<w:sectPr><w:pgSz w:w="${LARGEUR}" w:h="${HAUTEUR}"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+<w:document ${NS}>${fondPage}<w:body>${formesCorps}${corps}<w:sectPr>${avecEntete ? '<w:headerReference w:type="default" r:id="rId3"/>' : ''}<w:pgSz w:w="${LARGEUR}" w:h="${HAUTEUR}"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="1B2033"/><w:sz w:val="20"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`;
+  // Le fond de page n'est affiché par Word que si ce réglage est présent.
+  const reglages = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${page.fond ? '<w:displayBackgroundShape/>' : ''}<w:defaultTabStop w:val="708"/></w:settings>`;
   const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>${avecEntete ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : ''}</Types>`;
   const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
   const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>${avecEntete ? '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' : ''}</Relationships>`;
   return ecrireZip([
     { nom: '[Content_Types].xml', data: Buffer.from(types) },
     { nom: '_rels/.rels', data: Buffer.from(rels) },
     { nom: 'word/document.xml', data: Buffer.from(document) },
     { nom: 'word/_rels/document.xml.rels', data: Buffer.from(docRels) },
     { nom: 'word/styles.xml', data: Buffer.from(styles) },
+    { nom: 'word/settings.xml', data: Buffer.from(reglages) },
+    ...(avecEntete ? [{ nom: 'word/header1.xml', data: Buffer.from(entete) }] : []),
   ]);
 }
 

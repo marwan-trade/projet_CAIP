@@ -1,6 +1,6 @@
 // CV et lettres de l'éditeur : contrôle des données saisies, résumé des
 // changements entre deux versions, exemples de démonstration.
-import { DESIGNS, LETTRES, designParId, nouveauCV, nouvelleLettre, compterCrochets, PALETTES } from '../../src/cv/catalogue.js';
+import { MODELES_CV, LETTRES, designParId, nouveauCV, nouvelleLettre, compterCrochets, PALETTES } from '../../src/cv/catalogue.js';
 import { maintenant } from '../db.js';
 
 const MAX_TEXTE = 3000;
@@ -71,7 +71,7 @@ export function resumerChangements(avant, apres) {
   return out.length > 3 ? `${out.slice(0, 3).join(' · ')} · et ${out.length - 3} autre(s)` : out.join(' · ');
 }
 
-export const designValide = (type, id) => (type === 'lettre' ? LETTRES : DESIGNS).some((d) => d.id === id);
+export const designValide = (type, id) => (type === 'lettre' ? LETTRES : MODELES_CV).some((d) => d.id === id);
 export const couleurValide = (c) => !c || Object.prototype.hasOwnProperty.call(PALETTES, c);
 
 // Données de départ pré-remplies avec le profil du candidat.

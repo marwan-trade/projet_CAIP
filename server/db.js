@@ -199,6 +199,27 @@ const MIGRATIONS = [
     const { exemplesEditeur } = await import('./cv/documents.js');
     await exemplesEditeur(db);
   }],
+  // Version 9 : nouveaux noms fictifs pour les comptes de démonstration,
+  // et leurs fichiers d'exemple refaits avec ces noms.
+  [9, async (db) => {
+    const renommer = async (ancien, nouveau, nom) => {
+      const u = await db.get('SELECT id FROM utilisateur WHERE email = ?', [ancien]);
+      const pris = ancien !== nouveau && await db.get('SELECT id FROM utilisateur WHERE email = ?', [nouveau]);
+      if (u && !pris) await db.run('UPDATE utilisateur SET email = ?, nom_complet = ? WHERE id = ?', [nouveau, nom, u.id]);
+    };
+    await renommer('amina@exemple.com', 'amina@exemple.com', 'Amina Djama');
+    await renommer('hassan@exemple.com', 'omar@exemple.com', 'Omar Bouh');
+    await renommer('abdi@exemple.com', 'ilyas@exemple.com', 'Ilyas Youssouf');
+    const { exemplesAnalyses } = await import('./contenus/analyses-demo.js');
+    await exemplesAnalyses(db);
+    const amina = await db.get("SELECT id FROM utilisateur WHERE email = 'amina@exemple.com'");
+    if (amina) {
+      await db.run('DELETE FROM version_cv WHERE document_id IN (SELECT id FROM document_cv WHERE utilisateur_id = ?)', [amina.id]);
+      await db.run('DELETE FROM document_cv WHERE utilisateur_id = ?', [amina.id]);
+      const { exemplesEditeur } = await import('./cv/documents.js');
+      await exemplesEditeur(db);
+    }
+  }],
 ];
 
 export async function ouvrirBase() {

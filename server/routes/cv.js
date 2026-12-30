@@ -2,7 +2,7 @@
 import { maintenant } from '../db.js';
 import { echec, iso, texte } from '../http.js';
 import { role } from '../gardes.js';
-import { DESIGNS, LETTRES, METIERS, PALETTES, designParId, compterCrochets } from '../../src/cv/catalogue.js';
+import { MODELES_CV, LETTRES, METIERS, PALETTES, designParId, compterCrochets } from '../../src/cv/catalogue.js';
 import { documentPdf } from '../cv/rendu-pdf.js';
 import { documentDocx } from '../cv/rendu-docx.js';
 import { nettoyer, resumerChangements, designValide, couleurValide, donneesDepart, ajouterVersion } from '../cv/documents.js';
@@ -57,7 +57,7 @@ export default function routesCv(routeur, ctx) {
   // Catalogue (les mêmes données que dans le navigateur, pour vérification côté client).
   routeur.get('/api/cv/catalogue', candidat, () => ({
     metiers: Object.entries(METIERS).map(([id, m]) => ({ id, nom: m.nom, poste: m.poste })),
-    designs: DESIGNS.map(({ id, nom, metier, mise }) => ({ id, nom, metier, mise })),
+    designs: MODELES_CV.map(({ id, nom, metier, mise }) => ({ id, nom, metier, mise })),
     lettres: LETTRES.map(({ id, nom, detail }) => ({ id, nom, detail })),
     palettes: Object.entries(PALETTES).map(([id, p]) => ({ id, nom: p.nom })),
   }));

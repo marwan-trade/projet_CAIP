@@ -124,8 +124,8 @@ export async function migrationFormations(db) {
     if (uid) await db.run('INSERT INTO inscription (session_id, candidat_id, statut, message, cree_le, modifie_le) VALUES (?, ?, ?, ?, ?, ?)', [sid, uid, statut, message, now, now]);
   };
   await inscrire(sExcel, 'amina@exemple.com', 'demandee', 'Je vise un poste d’assistante comptable.');
-  await inscrire(sExcel, 'hassan@exemple.com', 'demandee', 'Je me reconvertis dans la logistique.');
-  await inscrire(sMaint, 'abdi@exemple.com', 'confirmee', 'Technicien support, je veux me perfectionner.');
+  await inscrire(sExcel, 'omar@exemple.com', 'demandee', 'Je me reconvertis dans la logistique.');
+  await inscrire(sMaint, 'ilyas@exemple.com', 'confirmee', 'Technicien support, je veux me perfectionner.');
   await inscrire(sMaint, 'ibrahim@exemple.com', 'confirmee', null);
   const amina = await id('amina@exemple.com');
   if (amina) {

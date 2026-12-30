@@ -49,7 +49,7 @@ Variables d'environnement :
 | `IA_MODELE` | Modèle utilisé (par défaut `claude-haiku-4-5`). |
 | `IA_MAX_PAR_JOUR` | Demandes de réécriture par candidat et par jour (par défaut 5). |
 
-Exemples de démonstration : Amina (CV + lettre, deux versions), Hassan (CV + offre d'emploi), Fatouma (lettre seule), Ibrahim (CV très bon), Abdi (CV en PDF).
+Exemples de démonstration : Amina (CV + lettre, deux versions), Omar (CV + offre d'emploi), Fatouma (lettre seule), Ibrahim (CV très bon), Ilyas (CV en PDF).
 
 ## Modèles de CV et de lettres, éditeur
 
