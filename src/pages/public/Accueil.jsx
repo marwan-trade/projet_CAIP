@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../../i18n.jsx';
 import { Doorway, Logo, Swoosh } from '../../components/Brand.jsx';
-import { Badge, Button, Card } from '../../components/ui.jsx';
+import { Badge, Button, Card, Modal } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import VitrineCv from '../../components/VitrineCv.jsx';
 import PartnerLogos from '../../components/PartnerLogos.jsx';
@@ -35,7 +36,59 @@ const AVANTAGES = [
   },
 ];
 
-const CONSEILS = ['Les 5 rubriques d’un CV efficace', 'Se présenter en 2 minutes en entretien', 'Les erreurs courantes dans une lettre'];
+// Conseils publics : de courts guides lisibles sans compte.
+const CONSEILS = [
+  {
+    titre: 'Les 5 rubriques d’un CV efficace',
+    intro: 'Un recruteur lit un CV en moins de deux minutes. Ces cinq rubriques, dans cet ordre, lui donnent l’essentiel.',
+    points: [
+      ['En-tête', 'Nom, poste visé, téléphone, e-mail professionnel et quartier. Le poste visé doit être le même que celui de l’annonce.'],
+      ['Profil', 'Deux ou trois lignes : votre métier, vos années d’expérience et votre point fort. Pas de phrase générale du type « dynamique et motivé ».'],
+      ['Expérience', 'De la plus récente à la plus ancienne. Pour chaque poste, trois lignes qui commencent par un verbe et donnent un chiffre : « Saisi 300 factures par mois ».'],
+      ['Formation', 'Diplôme, établissement, année. Les formations courtes et les certificats comptent aussi.'],
+      ['Compétences et langues', 'Les outils et savoir-faire demandés dans l’annonce, puis vos langues avec un niveau : courant, intermédiaire, notions.'],
+    ],
+  },
+  {
+    titre: 'Se présenter en 2 minutes en entretien',
+    intro: '« Parlez-moi de vous » ouvre presque tous les entretiens. Préparez une réponse courte en trois temps.',
+    points: [
+      ['Aujourd’hui (30 secondes)', 'Votre métier ou votre formation, en une phrase : « Je suis assistante comptable, diplômée en 2024. »'],
+      ['Votre parcours (1 minute)', 'Deux expériences qui ont un lien avec le poste, chacune avec un résultat concret et chiffré.'],
+      ['Ce poste (30 secondes)', 'Pourquoi cette entreprise et ce que vous allez lui apporter. Terminez par une phrase tournée vers l’avenir.'],
+      ['À éviter', 'Réciter le CV ligne par ligne, parler de sa vie privée, dépasser trois minutes.'],
+      ['Pour s’entraîner', 'Dites-la à voix haute trois fois, chronomètre en main, puis devant un proche.'],
+    ],
+  },
+  {
+    titre: 'Les erreurs courantes dans une lettre',
+    intro: 'Une lettre de motivation se lit en trente secondes. Ces erreurs la font souvent mettre de côté.',
+    points: [
+      ['La lettre passe-partout', 'Le nom de l’entreprise et le poste doivent apparaître. Une lettre qui pourrait être envoyée partout ne convainc personne.'],
+      ['Répéter le CV', 'La lettre explique pourquoi vous et pourquoi eux, avec un exemple. Le CV liste déjà votre parcours.'],
+      ['Trop long', 'Trois paragraphes suffisent : vous, eux, nous. Une seule page.'],
+      ['Les fautes', 'Relisez à voix haute et faites relire. Une faute dans le nom de l’entreprise est éliminatoire.'],
+      ['Oublier de demander un entretien', 'Terminez par votre disponibilité et une demande de rencontre claire.'],
+    ],
+  },
+];
+
+function Conseil({ conseil, onClose }) {
+  return (
+    <Modal
+      titre={conseil.titre}
+      onClose={onClose}
+      actions={<><Button variant="secondary" onClick={onClose}>Fermer</Button><Button to="/connexion?mode=inscription">Créer mon compte gratuitement</Button></>}
+    >
+      <p style={{ marginTop: 0 }}>{conseil.intro}</p>
+      <ol className="conseil-liste">
+        {conseil.points.map(([t, x]) => (
+          <li key={t}><strong>{t}</strong><span>{x}</span></li>
+        ))}
+      </ol>
+    </Modal>
+  );
+}
 
 function SiteHeader() {
   const { t, lang, toggle } = useLang();
@@ -63,6 +116,7 @@ function SiteHeader() {
 }
 
 export default function Accueil() {
+  const [conseil, setConseil] = useState(null);
   const { t } = useLang();
   return (
     <div className="landing">
@@ -153,8 +207,8 @@ export default function Accueil() {
           <div className="stack" style={{ flex: '1 1 380px' }}>
             <h2 className="card__title">Conseils publics</h2>
             {CONSEILS.map((c) => (
-              <Card key={c} as="a" href="#" interactive className="tip-link">
-                <span>{c}</span>
+              <Card key={c.titre} as="button" type="button" interactive className="tip-link" onClick={() => setConseil(c)}>
+                <span>{c.titre}</span>
                 <Icon name="chevRight" size={18} />
               </Card>
             ))}
@@ -218,6 +272,7 @@ export default function Accueil() {
             <Button to="/connexion?mode=inscription" variant="light" size="lg">{t('cta.signup')}</Button>
           </div>
         </section>
+        {conseil && <Conseil conseil={conseil} onClose={() => setConseil(null)} />}
       </main>
 
       <footer className="site-footer">
@@ -225,7 +280,7 @@ export default function Accueil() {
           <Logo size={28} />
           <nav className="row" style={{ '--gap': '20px' }} aria-label="Liens légaux">
             <a href="#">Mentions légales</a>
-            <a href="#">Confidentialité</a>
+            <a href="#confidentialite">Confidentialité</a>
             <a href="#">Contact</a>
           </nav>
         </div>

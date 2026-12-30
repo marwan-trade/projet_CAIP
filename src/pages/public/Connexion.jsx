@@ -209,7 +209,7 @@ export default function Connexion() {
               <button type="button" className="auth__forgot" onClick={() => setMode('oubli')}>Mot de passe oublié ?</button>
             ) : (
               <div className="stack" style={{ '--gap': '4px' }}>
-                <Checkbox name="cgu" label={<>J’accepte la <a href="#">politique de confidentialité</a>.</>} />
+                <Checkbox name="cgu" label={<>J’accepte la <a href="/#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</>} />
                 {erreurs.cgu && <span className="field__hint field__hint--error">{erreurs.cgu}</span>}
               </div>
             )}

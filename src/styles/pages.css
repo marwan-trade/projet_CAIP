@@ -1954,3 +1954,9 @@ button.link-arrow { background: none; border: 0; padding: 0; cursor: pointer; fo
 @media (min-width: 1024px) {
   .app-main__inner:has(.editeur--mixte) { padding: 18px 20px 40px; }
 }
+button.tip-link { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.conseil-liste { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+.conseil-liste li { padding-left: 4px; }
+.conseil-liste li::marker { color: var(--c-electric); font-weight: 700; }
+.conseil-liste strong { display: block; color: var(--c-ink); }
+.conseil-liste span { color: var(--c-ink-2); line-height: 1.55; }
