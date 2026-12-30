@@ -1641,3 +1641,20 @@
 .icon-btn--danger { color: var(--c-danger, #c0262d); }
 .icon-btn--danger:hover { background: #fdecec; color: #a11b21; }
 .cellule-action { width: 48px; text-align: right; }
+.cellule-case { width: 36px; }
+.case { width: 18px; height: 18px; accent-color: var(--c-electric); cursor: pointer; }
+.table tr.is-selected td { background: #f3f6ff; }
+.barre-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff4f4;
+  border: 1px solid #f3c7c9;
+}
+.barre-selection .lien-discret { margin-top: 0; }
+.barre-selection .btn { margin-left: auto; }
+.liste-suppression { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.table tr.is-selected .icon-btn { background: transparent; }

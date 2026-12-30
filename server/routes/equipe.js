@@ -270,6 +270,38 @@ export default function routesEquipe(routeur, ctx) {
     return { ok: true };
   });
 
+  // Suppression de plusieurs comptes à la fois. Mêmes règles qu'à l'unité ;
+  // la confirmation est le mot SUPPRIMER. Les comptes refusés sont expliqués.
+  routeur.post('/api/admin/comptes/suppression', admin, async (r) => {
+    const ids = [...new Set((Array.isArray(r.corps.ids) ? r.corps.ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+    if (!ids.length) echec(400, 'Sélectionnez au moins un compte.');
+    if (ids.length > 100) echec(400, 'Vous pouvez supprimer 100 comptes au plus à la fois.');
+    if (String(r.corps.confirmation || '').trim().toUpperCase() !== 'SUPPRIMER') {
+      echec(400, 'Tapez SUPPRIMER pour confirmer.', { confirmation: 'Tapez SUPPRIMER.' });
+    }
+    const supprimes = [];
+    const refuses = [];
+    for (const id of ids) {
+      const u = await db.get('SELECT * FROM utilisateur WHERE id = ?', [id]);
+      if (!u) continue;
+      if (!peutGerer(r.utilisateur, u)) {
+        refuses.push({ id, nom: u.nom_complet, raison: u.id === r.utilisateur.id ? 'C’est votre propre compte.' : 'Compte administrateur.' });
+        continue;
+      }
+      if (u.role === 'conseiller') {
+        const suivies = await db.get('SELECT COUNT(*) AS n FROM demande_accompagnement WHERE conseiller_id = ?', [u.id]);
+        if (Number(suivies.n) > 0) {
+          refuses.push({ id, nom: u.nom_complet, raison: `A suivi ${suivies.n} demande${Number(suivies.n) > 1 ? 's' : ''} : désactivez plutôt ce compte.` });
+          continue;
+        }
+      }
+      await ctx.journal(r.utilisateur.id, 'compte.supprime', `${u.role} : ${u.email}`);
+      await supprimerUtilisateur(db, u.id);
+      supprimes.push({ id, nom: u.nom_complet });
+    }
+    return { supprimes, refuses };
+  });
+
   // ---------- Administrateur : contenus ----------
   routeur.get('/api/admin/contenus', admin, async () => {
     const modeles = await db.all('SELECT id, type, nom, secteur, style, publie FROM modele ORDER BY type, id');

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../services/api.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useSession } from '../../session.jsx';
@@ -119,6 +119,48 @@ function SupprimerCompte({ compte, onClose, onSupprime }) {
   );
 }
 
+// Confirmation de suppression groupée : le mot SUPPRIMER doit être tapé.
+function SupprimerSelection({ comptes, onClose, onTermine }) {
+  const [saisie, setSaisie] = useState('');
+  const [erreur, setErreur] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const ok = saisie.trim().toUpperCase() === 'SUPPRIMER';
+  const visibles = comptes.slice(0, 8);
+
+  const supprimer = async () => {
+    setErreur('');
+    setEnvoi(true);
+    try {
+      const r = await api.supprimerComptes(comptes.map((c) => c.id), saisie.trim());
+      onTermine(r);
+    } catch (e) {
+      setErreur(e.message);
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <Modal
+      titre={`Supprimer ${comptes.length} compte${comptes.length > 1 ? 's' : ''} ?`}
+      onClose={onClose}
+      actions={
+        <>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button variant="danger" icon="trash" onClick={supprimer} disabled={!ok || envoi}>{envoi ? 'Suppression…' : `Supprimer ${comptes.length} compte${comptes.length > 1 ? 's' : ''}`}</Button>
+        </>
+      }
+    >
+      <ul className="liste-suppression">
+        {visibles.map((c) => <li key={c.id}><strong>{c.nom}</strong> <span className="muted">· {ROLES[c.role].toLowerCase()} · {c.email}</span></li>)}
+        {comptes.length > visibles.length && <li className="muted">et {comptes.length - visibles.length} autre{comptes.length - visibles.length > 1 ? 's' : ''}…</li>}
+      </ul>
+      <Notice tone="danger" icon="alert">Ces comptes et toutes leurs données seront effacés définitivement. Un conseiller qui a déjà suivi des candidats ne sera pas supprimé.</Notice>
+      <Field label="Pour confirmer, tapez SUPPRIMER" value={saisie} onChange={(e) => setSaisie(e.target.value)} autoComplete="off" placeholder="SUPPRIMER" />
+      {erreur && <Notice tone="danger" icon="alert">{erreur}</Notice>}
+    </Modal>
+  );
+}
+
 export default function Comptes() {
   const { utilisateur } = useSession();
   const [q, setQ] = useState('');
@@ -128,8 +170,19 @@ export default function Comptes() {
   const [erreur, setErreur] = useState('');
   const [aSupprimer, setASupprimer] = useState(null);
   const [info, setInfo] = useState('');
+  const [refus, setRefus] = useState([]);
+  const [selection, setSelection] = useState(() => new Set());
+  const [groupe, setGroupe] = useState(false);
+
+  useEffect(() => { setSelection(new Set()); }, [recherche, role]);
 
   if (error && !data) return <ErreurChargement error={error} onRetry={recharger} />;
+
+  const gerables = (data || []).filter((u) => u.gerable);
+  const choisis = gerables.filter((u) => selection.has(u.id));
+  const toutCoche = gerables.length > 0 && choisis.length === gerables.length;
+  const cocher = (id) => setSelection((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toutCocher = () => setSelection(toutCoche ? new Set() : new Set(gerables.map((u) => u.id)));
 
   const basculer = async (u) => {
     setErreur('');
@@ -164,6 +217,18 @@ export default function Comptes() {
           <Chips label="Filtrer par rôle" value={role} onChange={setRole} options={FILTRES} />
           {erreur && <Notice tone="danger" icon="alert">{erreur}</Notice>}
           {info && <Notice tone="success" icon="check">{info}</Notice>}
+          {refus.length > 0 && (
+            <Notice tone="warn" icon="alert" title="Comptes non supprimés">
+              <ul className="liste-suppression">{refus.map((x) => <li key={x.id}><strong>{x.nom}</strong> : {x.raison}</li>)}</ul>
+            </Notice>
+          )}
+          {choisis.length > 0 && (
+            <div className="barre-selection" role="region" aria-label="Comptes sélectionnés">
+              <strong>{choisis.length} compte{choisis.length > 1 ? 's' : ''} sélectionné{choisis.length > 1 ? 's' : ''}</strong>
+              <button type="button" className="lien-discret" onClick={() => setSelection(new Set())}>Tout désélectionner</button>
+              <Button variant="danger" icon="trash" onClick={() => { setInfo(''); setRefus([]); setGroupe(true); }}>Supprimer la sélection</Button>
+            </div>
+          )}
           {loading && !data ? (
             <PageSkeleton />
           ) : data.length === 0 ? (
@@ -172,11 +237,14 @@ export default function Comptes() {
             <div className="table-wrap">
               <table className="table">
                 <thead>
-                  <tr><th scope="col">Personne</th><th scope="col">Rôle</th><th scope="col">Dernière connexion</th><th scope="col">Accès</th><th scope="col"><span className="sr-only">Actions</span></th></tr>
+                  <tr><th scope="col" className="cellule-case">{gerables.length > 0 && <input type="checkbox" className="case" checked={toutCoche} onChange={toutCocher} aria-label="Tout sélectionner" />}</th><th scope="col">Personne</th><th scope="col">Rôle</th><th scope="col">Dernière connexion</th><th scope="col">Accès</th><th scope="col"><span className="sr-only">Actions</span></th></tr>
                 </thead>
                 <tbody>
                   {data.map((u) => (
-                    <tr key={u.id} className={u.actif ? '' : 'is-muted'}>
+                    <tr key={u.id} className={`${u.actif ? '' : 'is-muted'}${selection.has(u.id) ? ' is-selected' : ''}`}>
+                      <td className="cellule-case">
+                        {u.gerable && <input type="checkbox" className="case" checked={selection.has(u.id)} onChange={() => cocher(u.id)} aria-label={`Sélectionner ${u.nom}`} />}
+                      </td>
                       <td>
                         <span className="row" style={{ '--gap': '10px', flexWrap: 'nowrap' }}>
                           <Avatar initials={u.initiales} size={34} tone={u.role === 'candidat' ? 'electric' : 'navy'} />
@@ -219,6 +287,19 @@ export default function Comptes() {
         </Card>
         <NouveauCompte onCree={recharger} />
       </div>
+      {groupe && (
+        <SupprimerSelection
+          comptes={choisis}
+          onClose={() => setGroupe(false)}
+          onTermine={async (r) => {
+            setGroupe(false);
+            setSelection(new Set());
+            setRefus(r.refuses);
+            setInfo(r.supprimes.length ? `${r.supprimes.length} compte${r.supprimes.length > 1 ? 's' : ''} supprimé${r.supprimes.length > 1 ? 's' : ''}.` : '');
+            await recharger();
+          }}
+        />
+      )}
       {aSupprimer && (
         <SupprimerCompte
           compte={aSupprimer}

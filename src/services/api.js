@@ -117,6 +117,7 @@ export const api = {
   creerCompte: (donnees) => post('/api/admin/comptes', donnees),
   majCompte: (id, champs) => patch(`/api/admin/comptes/${id}`, champs),
   supprimerCompteAdmin: (id, confirmation) => del(`/api/admin/comptes/${id}`, { confirmation }),
+  supprimerComptes: (ids, confirmation) => post('/api/admin/comptes/suppression', { ids, confirmation }),
   contenus: () => get('/api/admin/contenus'),
   creerModele: (donnees) => post('/api/admin/modeles', donnees),
   publierModele: (id, publie) => patch(`/api/admin/modeles/${id}`, { publie }),
