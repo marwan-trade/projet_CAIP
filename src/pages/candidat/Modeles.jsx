@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api.js';
 import { useAsync } from '../../hooks/useAsync.js';
-import { useSession } from '../../session.jsx';
 import { Button, Card, Chips, ErreurChargement, Modal, Notice, PageHeader, Segmented } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import ApercuCv from '../../components/ApercuCv.jsx';
 import ChoixFormat from '../../components/ChoixFormat.jsx';
 import { MODELES_CV, LETTRES, METIERS, MISES, designsDuMetier, estVitrine, nouveauCV, nouvelleLettre } from '../../cv/catalogue.js';
 
-const profilDe = (u) => ({ nom: u?.nom, email: u?.email, telephone: u?.telephone, poste: u?.posteVise });
+// Les aperçus de la galerie sont neutres : « Prénom Nom » et coordonnées entre crochets.
+const PROFIL_NEUTRE = {};
 const exemple = (design, profil) => (design.metier ? nouveauCV(design.metier, profil) : nouvelleLettre(profil));
 const sousTitre = (d) => (d.metier ? `${METIERS[d.metier].nom} · ${d.accroche || MISES[d.mise]}` : d.detail);
 
@@ -67,7 +67,7 @@ function Agrandi({ design, profil, onChoisir, onClose, creation }) {
           <ApercuCv donnees={donnees} design={design} label={`Aperçu du modèle ${design.nom}`} />
         </div>
         <p className="muted galerie-agrandi__note">
-          Vos nom et coordonnées sont déjà placés. Le texte entre [crochets] est à remplacer : cliquez sur « Modifier ce modèle » pour le faire ici, sur la plateforme.
+          Le texte entre [crochets] est à remplacer. Cliquez sur « Modifier ce modèle » : vos nom et coordonnées y seront déjà placés.
         </p>
         {autres.length > 0 && (
           <div className="galerie-agrandi__autres">
@@ -83,7 +83,7 @@ function Agrandi({ design, profil, onChoisir, onClose, creation }) {
           </div>
         )}
       </div>
-      {telecharger && <ChoixFormat nom={`Modèle ${design.nom}, avec vos coordonnées`} lien={(f) => api.lienModeleCv(design.id, f)} onClose={() => setTelecharger(false)} />}
+      {telecharger && <ChoixFormat nom={`Modèle ${design.nom}, à compléter`} lien={(f) => api.lienModeleCv(design.id, f)} onClose={() => setTelecharger(false)} />}
     </Modal>
   );
 }
@@ -130,8 +130,7 @@ function ModelesEquipe({ type }) {
 }
 
 export default function Modeles() {
-  const { utilisateur } = useSession();
-  const profil = useMemo(() => profilDe(utilisateur), [utilisateur]);
+  const profil = PROFIL_NEUTRE;
   const [type, setType] = useState('cv');
   const [metier, setMetier] = useState('Tous');
   const [agrandi, setAgrandi] = useState(null);

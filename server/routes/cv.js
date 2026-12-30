@@ -188,13 +188,13 @@ export default function routesCv(routeur, ctx) {
     envoyer(r, buf, format, `${donnees.nom || ''} ${d.titre}`);
   });
 
-  // Modèle téléchargé tel quel, avec le nom et les coordonnées du profil.
+  // Modèle téléchargé tel quel : « Prénom Nom » et coordonnées entre crochets.
   routeur.get('/api/cv/modeles/:design/telecharger', candidat, async (r) => {
     const d = designParId(String(r.params.design));
     if (!d) echec(404, 'Modèle introuvable.');
     const format = formatDe(r);
     const type = d.metier ? 'cv' : 'lettre';
-    const donnees = nettoyer(type, donneesDepart(type, d.metier, r.utilisateur));
+    const donnees = nettoyer(type, donneesDepart(type, d.metier, {}));
     const buf = await fabriquer(donnees, d, null, format, d.nom);
     envoyer(r, buf, format, `${type === 'cv' ? 'CV' : 'Lettre'}_${d.nom}`);
   });

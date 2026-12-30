@@ -126,7 +126,7 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
 export function nouveauCV(metier, profil = {}) {
   const m = METIERS[metier] || METIERS.compta;
   return {
-    nom: profil.nom || 'Prénom NOM',
+    nom: profil.nom || 'Prénom Nom',
     poste: m.poste,
     tel: profil.telephone || '[Téléphone]',
     email: profil.email || '[Adresse e-mail]',
@@ -144,7 +144,7 @@ export function nouveauCV(metier, profil = {}) {
 
 export function nouvelleLettre(profil = {}, poste = '') {
   return {
-    nom: profil.nom || 'Prénom NOM',
+    nom: profil.nom || 'Prénom Nom',
     tel: profil.telephone || '[Téléphone]',
     email: profil.email || '[Adresse e-mail]',
     ville: '[Quartier], Djibouti',
