@@ -43,22 +43,44 @@ async function mysqlDb() {
     charset: 'utf8mb4',
     supportBigNumbers: true,
   };
+  // Paramètres de connexion, depuis MYSQL_URL ou les variables MYSQL*.
+  let cible;
+  if (url) {
+    const u = new URL(url);
+    cible = {
+      host: u.hostname,
+      port: Number(u.port || 3306),
+      user: decodeURIComponent(u.username),
+      password: decodeURIComponent(u.password),
+      database: decodeURIComponent(u.pathname.replace(/^\//, '')),
+    };
+  } else {
+    cible = {
+      host: process.env.MYSQLHOST || '127.0.0.1',
+      port: Number(process.env.MYSQLPORT || 3306),
+      user: process.env.MYSQLUSER || 'root',
+      password: process.env.MYSQLPASSWORD || '',
+      database: process.env.MYSQLDATABASE || 'caip',
+    };
+  }
   // Connexion chiffrée (TLS), exigée par les bases hébergées comme TiDB Cloud.
   // Activée avec DB_SSL=true, ou automatiquement pour une adresse TiDB Cloud.
-  const hote = url ? (() => { try { return new URL(url).hostname; } catch { return ''; } })() : process.env.MYSQLHOST || '';
-  if (process.env.DB_SSL === 'true' || /tidbcloud\.com$/i.test(hote)) {
+  if (process.env.DB_SSL === 'true' || /tidbcloud\.com$/i.test(cible.host)) {
     options.ssl = { minVersion: 'TLSv1.2', rejectUnauthorized: true };
   }
-  const pool = url
-    ? mysql.createPool({ uri: url, ...options })
-    : mysql.createPool({
-        host: process.env.MYSQLHOST || '127.0.0.1',
-        port: Number(process.env.MYSQLPORT || 3306),
-        user: process.env.MYSQLUSER || 'root',
-        password: process.env.MYSQLPASSWORD || '',
-        database: process.env.MYSQLDATABASE || 'caip',
-        ...options,
-      });
+  // Les bases système (sys, mysql…) sont en lecture seule : la plateforme crée
+  // alors sa propre base, « caip » par défaut (ou DB_NAME).
+  const SYSTEME = ['', 'sys', 'mysql', 'information_schema', 'performance_schema', 'metrics_schema'];
+  if (process.env.DB_NAME || SYSTEME.includes(cible.database.toLowerCase())) {
+    cible.database = process.env.DB_NAME || 'caip';
+    const { database, ...sansBase } = cible;
+    const { waitForConnections, connectionLimit, ...optionsConnexion } = options;
+    const c = await mysql.createConnection({ ...sansBase, ...optionsConnexion });
+    await c.query(`CREATE DATABASE IF NOT EXISTS \`${database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    await c.end();
+    console.log(`[caip] Base de données utilisée : ${database}`);
+  }
+  const pool = mysql.createPool({ ...cible, ...options });
 
   const sur = (conn) => ({
     async all(sql, params = []) {
