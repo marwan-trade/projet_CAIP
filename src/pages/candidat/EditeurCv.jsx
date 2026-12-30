@@ -231,6 +231,8 @@ export default function EditeurCv() {
   const [titre, setTitre] = useState('');
   const [statut, setStatut] = useState({ texte: 'Tout est enregistré' });
   const [vue, setVue] = useState('modifier');
+  // Ordinateur : le panneau de gauche (formulaire) se replie pour agrandir l'aperçu.
+  const [formReplie, setFormReplie] = useState(false);
   const [surligner, setSurligner] = useState(true);
   const [fenetre, setFenetre] = useState(null);
   const sale = useRef(false);
@@ -312,8 +314,17 @@ export default function EditeurCv() {
         <Segmented stretch label="Affichage" value={vue} onChange={setVue} options={[{ value: 'modifier', label: 'Modifier' }, { value: 'design', label: 'Design' }, { value: 'apercu', label: 'Aperçu' }]} />
       </div>
 
-      <div className={`editeur-corps vue-${vue}`}>
+      <div className={`editeur-corps vue-${vue}${formReplie ? ' form-replie' : ''}`}>
+        {formReplie && (
+          <button type="button" className="editeur-deplier" onClick={() => setFormReplie(false)} aria-expanded="false" aria-label="Déplier le panneau de modification">
+            <Icon name="chevRight" size={18} />
+            <span>Modifier</span>
+          </button>
+        )}
         <div className="editeur-form">
+          <button type="button" className="editeur-plier" onClick={() => setFormReplie(true)} aria-expanded="true">
+            <Icon name="chevLeft" size={16} /> Replier le panneau
+          </button>
           <Card className="editeur-design-carte">
             <ChoixDesign doc={doc} design={design} couleur={couleur} donnees={donnees} onDesign={(v) => { setDesignId(v); programmer(); }} onCouleur={(v) => { setCouleur(v); programmer(); }} />
           </Card>

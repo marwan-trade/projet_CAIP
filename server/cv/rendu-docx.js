@@ -74,6 +74,8 @@ export function pageDocx(page) {
         if (el.style === 'ligne') return para(r, { ...o, bordure: ligne('bottom', 4) });
         if (el.style === 'souligne') return para(r || run(' '), { ...o, bordure: ligne('bottom', 12) });
         if (el.style === 'centre') return para(r, { ...o, align: 'centre', bordure: ligne('top', 4) + ligne('bottom', 4) });
+        if (el.style === 'bloc') return para(run(el.texte, { font, gras: true, couleur: '#FFFFFF', taille: el.taille, espace: 16 }), { ...o, fond: el.couleurLigne });
+        if (el.style === 'double') return para(r, { ...o, bordure: ligne('top', 4) + ligne('bottom', 16) });
         if (el.style === 'pilule') return para(run(`  ${el.texte}  `, { font, gras: true, couleur: el.couleur, taille: el.taille, fondTexte: el.couleurLigne }), o);
         if (el.style === 'barre') return para(run('▬ ', { couleur: el.couleurLigne, taille: el.taille, gras: true }) + r, o);
         return para(r, o);
@@ -108,6 +110,8 @@ export function pageDocx(page) {
           { apres: 3, tabs: `<w:tab w:val="right" w:pos="${Math.max(400, w - 40)}"/>` })).join('');
       case 'espace':
         return para('', { apres: el.h });
+      case 'tags':
+        return para(el.items.map((it) => run(` ${it} `, { font, taille: el.taille, couleur: el.couleur, fondTexte: el.fond })).join(run('  ', { taille: el.taille })), { apres: 4, interligne: 1.6 });
       case 'filet':
         return para('', { apres: el.avant || 0, interligne: 0.3 }) + tableau([{ w: tw(el.largeur), fond: el.couleur, marges: [0, 0, 0, 0], contenu: '' }], { hauteur: Math.max(20, tw(el.epaisseur)) }) + para('', { apres: el.apres || 0, interligne: 0.3 });
       case 'barres':

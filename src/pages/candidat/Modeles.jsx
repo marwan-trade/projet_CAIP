@@ -6,7 +6,7 @@ import { Button, Card, Chips, ErreurChargement, Modal, Notice, PageHeader, Segme
 import Icon from '../../components/Icon.jsx';
 import ApercuCv from '../../components/ApercuCv.jsx';
 import ChoixFormat from '../../components/ChoixFormat.jsx';
-import { MODELES_CV, LETTRES, METIERS, MISES, designsDuMetier, estVitrine, nouveauCV, nouvelleLettre } from '../../cv/catalogue.js';
+import { MODELES_CV, LETTRES, METIERS, MISES, designsDuMetier, estNouveau, estVitrine, nouveauCV, nouvelleLettre } from '../../cv/catalogue.js';
 
 // Les aperçus de la galerie sont neutres : « Prénom Nom » et coordonnées entre crochets.
 const PROFIL_NEUTRE = {};
@@ -159,14 +159,14 @@ export default function Modeles() {
       {creation.erreur && !agrandi && <Notice tone="danger" icon="alert">{creation.erreur}</Notice>}
       {mes.error && <ErreurChargement error={mes.error} onRetry={mes.recharger} />}
 
-      <p className="muted" aria-live="polite">{liste.length} modèle{liste.length > 1 ? 's' : ''}{type === 'cv' && metier === 'Tous' ? ` · 5 métiers, dont ${MODELES_CV.length - 15} modèles premium` : ''}</p>
+      <p className="muted" aria-live="polite">{liste.length} modèle{liste.length > 1 ? 's' : ''}{type === 'cv' && metier === 'Tous' ? ' · 5 métiers' : ''}</p>
 
       <div className="galerie">
         {liste.map((d, i) => (
           <Card key={d.id} className="galerie-carte rise" style={{ '--i': i % 8 }}>
             <button type="button" className="galerie-carte__vignette" onClick={() => setAgrandi(d)} aria-label={`Agrandir le modèle ${d.nom}`}>
               <ApercuCv donnees={exemple(d, profil)} design={d} label={`Modèle ${d.nom}`} />
-              {estVitrine(d) ? <span className="galerie-carte__badge galerie-carte__badge--premium">Premium</span> : d.mise === 'mosaique' && <span className="galerie-carte__badge">Structure complexe</span>}
+              {estVitrine(d) ? <span className="galerie-carte__badge galerie-carte__badge--premium">Premium</span> : estNouveau(d) ? <span className="galerie-carte__badge galerie-carte__badge--nouveau">Nouveau</span> : d.mise === 'mosaique' && <span className="galerie-carte__badge">Structure complexe</span>}
             </button>
             <div className="stack" style={{ '--gap': '2px' }}>
               <strong>{d.nom}</strong>

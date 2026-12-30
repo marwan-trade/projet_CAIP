@@ -58,6 +58,8 @@ Exemples de démonstration : Amina (CV + lettre, deux versions), Omar (CV + offr
 - **Mes CV et lettres** (`/app/documents`) : documents, historique filtrable de chaque document (rien n’est effacé, « Restaurer » crée une nouvelle version), copie, suppression, fichiers déposés pour analyse.
 - **Téléchargement en PDF ou en Word** : `src/cv/mise-en-page.js` décrit chaque design en zones (bandeau, colonnes, encadrés, frise, pied de page). Trois rendus la dessinent : l’aperçu (`src/cv/rendu-html.js`), le PDF vectoriel avec pdf-lib (`server/cv/rendu-pdf.js`, texte sélectionnable, page suivante si le contenu dépasse) et le Word (`server/cv/rendu-docx.js`, tableaux sans bordure modifiables).
 - **Vitrine de la page d’accueil** : 6 CV très travaillés (`VITRINE` et `EXEMPLES_VITRINE` dans `src/cv/catalogue.js`, mises en page `v-…`) avec filigranes, formes décoratives, bandes verticales, en-têtes en biseau, titres en pastille et barres de compétences. Exemples fictifs. Ils ne sont pas dans la galerie des candidats.
+- **50 designs générés** (`src/cv/generes.js`) : 30 CV (6 par métier) et 20 lettres, dessinés par les mises en page réglables `g-cv` et `g-lettre` (structure, en-tête, style des titres, compétences en barres, points, étiquettes ou liste, police, formes, filigrane, bandes verticales). Total : 51 CV et 24 lettres.
+- Menu latéral et panneau de l’éditeur repliables sur ordinateur.
 - Ajouter un design : une entrée dans `DESIGNS` (`src/cv/catalogue.js`) avec une mise en page existante, ou une nouvelle fonction dans `MISES` (`src/cv/mise-en-page.js`).
 - Base : migration 8 (`database/mysql/008_cv_editeur.sql`), tables `document_cv` et `version_cv`. Exemples : Amina a deux CV et une lettre avec un historique.
 

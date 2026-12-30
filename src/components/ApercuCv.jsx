@@ -12,7 +12,15 @@ export default function ApercuCv({ donnees, design, palette = null, surligner = 
   const page = useRef(null);
   const [l, setL] = useState(largeur || 0);
   const [h, setH] = useState(A4.hauteur * PX);
-  const html = useMemo(() => (design ? documentHtml(donnees, design, palette, { surligner }) : ''), [donnees, design, palette, surligner]);
+  // Dans une longue galerie, la page n'est dessinée qu'à l'approche de l'écran.
+  const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
+  useLayoutEffect(() => {
+    if (visible || !boite.current) return undefined;
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setVisible(true); io.disconnect(); } }, { rootMargin: '600px' });
+    io.observe(boite.current);
+    return () => io.disconnect();
+  }, [visible]);
+  const html = useMemo(() => (design && visible ? documentHtml(donnees, design, palette, { surligner }) : ''), [donnees, design, palette, surligner, visible]);
 
   useLayoutEffect(() => {
     if (largeur) { setL(largeur); return undefined; }
@@ -33,7 +41,7 @@ export default function ApercuCv({ donnees, design, palette = null, surligner = 
   const hauteurVisible = pageEntiere ? h : A4.hauteur * PX;
   return (
     <div ref={boite} className={`cv-apercu ${className}`} style={{ width: largeur || '100%', height: echelle ? hauteurVisible * echelle : undefined, aspectRatio: echelle ? undefined : '595 / 842' }} role="img" aria-label={label || 'Aperçu du document'}>
-      {echelle > 0 && (
+      {echelle > 0 && visible && (
         <div ref={page} className="cv-apercu__page" style={{ width: LARGEUR_PAGE, transform: `scale(${echelle})` }} dangerouslySetInnerHTML={{ __html: html }} />
       )}
     </div>

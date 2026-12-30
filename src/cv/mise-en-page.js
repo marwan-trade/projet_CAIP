@@ -482,13 +482,207 @@ Object.assign(MISES, {
     };
   },
 });
+
+// ---------------------------------------------------------------------------
+// Designs générés : une mise en page CV et une mise en page lettre, réglables
+// (structure, en-tête, titres, compétences, police, décor, filigrane).
+// Les options sont décrites dans src/cv/generes.js.
+// ---------------------------------------------------------------------------
+
+// Mélange de deux couleurs (#rrggbb) : t = part de la seconde.
+function melange(a, b, t) {
+  const v = (h) => { const n = parseInt(String(h).replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const [x, y] = [v(a), v(b)];
+  return '#' + x.map((c, i) => Math.round(c + (y[i] - c) * t).toString(16).padStart(2, '0')).join('');
+}
+
+function titreGen(o, k, x, cote = false) {
+  const style = cote ? (o.titreCote || 'simple') : (o.titres || 'ligne');
+  const taille = cote ? 9.4 : 10.4;
+  const couleurTexte = style === 'pilule' || style === 'bloc' ? '#FFFFFF' : cote && o.cote === 'fonce' ? k.clair : (o.couleurTitres === 'accent' ? k.accent : k.fonce);
+  const ligne = cote && o.cote === 'fonce' ? k.accent : (style === 'ligne' || style === 'double' ? k.doux : k.accent);
+  const t = o.majuscules === false ? x : x.toUpperCase();
+  return titre(t, { style, couleur: couleurTexte, couleurLigne: ligne, taille, avant: cote ? 14 : 13, police: o.police === 'serif' || o.police === 'mixte' ? 'serif' : undefined });
+}
+
+function competencesGen(d, k, o, sombre) {
+  const txt = sombre ? '#FFFFFF' : ENCRE;
+  const vide = sombre ? k.doux : '#E3E6EE';
+  if (o.comp === 'barres') return [barres(barresComp(d), k.accent, sombre ? melange(k.fonce, '#FFFFFF', 0.18) : (o.videDoux ? k.doux : vide), { couleurTexte: txt })];
+  if (o.comp === 'niveaux') return [{ t: 'niveaux', items: barresComp(d).map((x, i) => ({ label: x.label, n: Math.max(2, 5 - Math.floor(i / 2)) })), couleur: k.accent, couleurVide: sombre ? melange(k.fonce, '#FFFFFF', 0.25) : k.doux, taille: 9, couleurTexte: txt }];
+  if (o.comp === 'tags') return [{ t: 'tags', items: decouper(d.competences), fond: sombre ? melange(k.fonce, '#FFFFFF', 0.14) : k.clair, couleur: sombre ? '#FFFFFF' : k.fonce, bord: sombre ? null : k.doux, taille: 8.8, carre: o.tagsCarres }];
+  return [puces(decouper(d.competences), { couleurPuce: k.accent, taille: 9.4, couleur: txt })];
+}
+
+function decorGen(o, k) {
+  const L = A4.largeur;
+  const H = A4.hauteur;
+  const dessus = o.entete === 'bande' || o.entete === 'biseau' || o.structure === 'gauche' || o.structure === 'droite';
+  const lateral = o.structure === 'gauche' || o.structure === 'droite';
+  // Avec une colonne latérale, le nom est en haut de la page : les formes vont dans le coin, sans le toucher.
+  if (lateral && o.decor === 'cercles') return [{ forme: 'cercle', cx: L + 6, cy: -6, r: 50, couleur: k.accent, opacite: 0.85, dessus }, { forme: 'cercle', cx: L - 26, cy: 62, r: 8, couleur: k.doux, opacite: 0.9, dessus }];
+  if (lateral && o.decor === 'points') return Array.from({ length: 16 }, (_, i) => ({ forme: 'cercle', cx: (o.structure === 'gauche' ? L - 70 : 40) + (i % 4) * 14, cy: H - 70 + Math.floor(i / 4) * 14, r: 2.2, couleur: k.accent, opacite: 0.7, dessus }));
+  switch (o.decor) {
+    case 'cercles': return [{ forme: 'cercle', cx: L - 20, cy: 20, r: 80, couleur: k.accent, opacite: 0.85, dessus }, { forme: 'cercle', cx: L - 105, cy: 78, r: 14, couleur: k.doux, opacite: 0.9, dessus }];
+    case 'anneaux': return [{ forme: 'anneau', cx: L - 40, cy: 44, r: 54, couleur: k.accent, epaisseur: 1.6, opacite: 0.6, dessus }, { forme: 'anneau', cx: L - 40, cy: 44, r: 34, couleur: k.accent, epaisseur: 1, opacite: 0.4, dessus }];
+    case 'bulles': return [{ forme: 'cercle', cx: L - 10, cy: 10, r: 130, couleur: k.doux, opacite: 0.55 }, { forme: 'cercle', cx: 30, cy: H - 30, r: 90, couleur: k.doux, opacite: 0.45 }, { forme: 'anneau', cx: 100, cy: H - 70, r: 34, couleur: k.accent, epaisseur: 1.3, opacite: 0.35 }];
+    case 'coin': return [{ forme: 'rect', x: L - 120, y: 0, w: 120, h: 8, couleur: k.accent }, { forme: 'rect', x: L - 8, y: 0, w: 8, h: 120, couleur: k.accent }, { forme: 'rect', x: 0, y: H - 8, w: 120, h: 8, couleur: k.doux }];
+    case 'filets': return [{ forme: 'rect', x: 28, y: 22, w: L - 56, h: 1.2, couleur: k.accent }, { forme: 'rect', x: 28, y: H - 24, w: L - 56, h: 1.2, couleur: k.accent }];
+    case 'points': return Array.from({ length: 16 }, (_, i) => ({ forme: 'cercle', cx: L - 70 + (i % 4) * 14, cy: 26 + Math.floor(i / 4) * 14, r: 2.2, couleur: k.accent, opacite: 0.7, dessus }));
+    default: return [];
+  }
+}
+
+const filigraneGen = (o, k, d, sombreCote) => {
+  if (o.filigrane === 'initiales') return { texte: initialesDe(d), couleur: k.fonce, taille: 210, angle: 0, opacite: 0.045, cx: o.structure === 'gauche' ? 0.67 : 0.6, cy: 0.8, police: o.police === 'sans' ? 'sans' : 'serif' };
+  if (o.filigrane === 'metier') return { texte: METIER_MOT[d.__metier] || 'CARRIÈRE', couleur: sombreCote ? '#FFFFFF' : k.fonce, taille: 62, angle: o.filigraneAngle ?? 32, opacite: sombreCote ? 0.06 : 0.04, cx: o.filigraneCx ?? 0.5, cy: o.filigraneCy ?? 0.6 };
+  return undefined;
+};
+
+Object.assign(MISES, {
+  'g-cv'(d, k) {
+    const o = d.__options || {};
+    const sombre = o.cote === 'fonce';
+    const tm = (x) => titreGen(o, k, x);
+    const ts = (x) => titreGen(o, k, x, true);
+    const blanc = { couleur: sombre ? '#E9ECF4' : ENCRE, taille: 9.3, interligne: 1.5 };
+    const nomStyle = { taille: o.tailleNom || 26, gras: o.police !== 'serif', couleur: k.fonce, police: o.police === 'sans' ? 'titre' : 'serif' };
+    const posteStyle = { taille: 11, gras: true, couleur: k.accent, avant: 3, espacement: o.posteEspace ? 1.8 : 0 };
+    const poste = o.posteEspace ? String(d.poste || '').toUpperCase() : d.poste;
+
+    // Parcours
+    const parcours = o.parcours === 'frise'
+      ? [{ t: 'frise', items: (d.experiences || []).filter((e) => !vide(e.titre)).map((e) => ({ titre: e.titre, sous: e.dates, puces: e.missions || [] })), couleur: k.accent, couleurLigne: k.doux, taille: 9.8, carre: o.friseCarree }]
+      : experiences(d, k, { datesDessous: o.parcours === 'dessous', symbole: o.symbole || '•' });
+    const main = [];
+    if (!vide(d.profil) && o.profil !== 'entete') {
+      main.push(o.profil === 'encadre'
+        ? { t: 'encadre', fond: k.clair, padding: 10, apres: 4, bordGauche: k.accent, elements: [T(d.profil, { taille: 10, couleur: ENCRE, interligne: 1.5 })] }
+        : T(d.profil, { taille: 10, couleur: GRIS, interligne: 1.55, italique: o.profilItalique }));
+    }
+    main.push(tm('Expérience'), ...parcours, tm('Formation'), ...formations(d), ...rubriquesPerso(d, k, tm));
+
+    const cote = [];
+    const contactDansCote = o.structure === 'gauche' || o.structure === 'droite';
+    if (contactDansCote) {
+      if (o.photo !== false) cote.push({ t: 'pastille', texte: initialesDe(d), fond: sombre ? k.accent : k.fonce, couleur: '#FFFFFF', taille: 78, forme: o.photoCarree ? 'carre' : 'rond', align: 'centre', bord: sombre ? k.doux : k.clair });
+      cote.push(ts('Contact'), ...coord(d).map((x) => T(x, blanc)));
+    }
+    cote.push(ts('Compétences'), ...competencesGen(d, k, o, sombre));
+    if (!vide(d.outils)) cote.push(ts('Outils'), o.outilsTags ? { t: 'tags', items: decouper(d.outils), fond: sombre ? melange(k.fonce, '#FFFFFF', 0.14) : '#FFFFFF', couleur: sombre ? '#FFFFFF' : ENCRE, bord: sombre ? null : k.doux, taille: 8.6, carre: true } : T(d.outils, blanc));
+    if (d.extra && !vide(d.extra.texte)) cote.push(ts(d.extra.titre || 'Informations'), ...lignes(d.extra.texte).map((x) => T('› ' + x, blanc)));
+    if (!vide(d.langues)) cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: sombre ? melange(k.fonce, '#FFFFFF', 0.25) : k.doux, taille: 9, couleurTexte: sombre ? '#FFFFFF' : ENCRE });
+
+    const fondCote = o.cote === 'fonce' ? k.fonce : o.cote === 'clair' ? k.clair : null;
+    const page = { fond: o.fondPage ? k.clair : undefined, decor: decorGen(o, k), filigrane: filigraneGen(o, k, d, sombre && o.filigrane === 'metier' && o.filigraneCote) };
+    if (o.police === 'serif') page.police = 'serif';
+    else if (o.police === 'mixte') page.police = 'serif-titres';
+    if (o.bandes) page.bandes = o.bandes === 'double' ? [{ x: 0, largeur: 10, couleur: k.accent }, { x: 13, largeur: 3, couleur: k.fonce }] : [{ x: 0, largeur: 8, couleur: k.accent }];
+
+    // Structures avec colonne latérale pleine hauteur
+    if (contactDansCote) {
+      const tete = [T(d.nom, { ...nomStyle, couleur: k.fonce }), T(poste, posteStyle), { t: 'filet', couleur: k.accent, epaisseur: 2, largeur: 46, avant: 8, apres: 2 }];
+      if (!vide(d.profil) && o.profil === 'entete') tete.push(T(d.profil, { taille: 10, couleur: GRIS, interligne: 1.55, avant: 6 }));
+      const colCote = { part: o.largeurCote || 0.34, fond: fondCote, padding: [40, 20, 30, 22], elements: cote, ...(o.filetCote ? (o.structure === 'gauche' ? { bordDroit: { couleur: k.accent, epaisseur: 3 } } : { bordGauche: { couleur: k.accent, epaisseur: 3 } }) : {}) };
+      const colMain = { part: 1 - (o.largeurCote || 0.34), padding: [44, 30, 30, 28], elements: [...tete, ...main] };
+      return { ...page, lateralPleinePage: true, corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: o.structure === 'gauche' ? [colCote, colMain] : [colMain, colCote] } };
+    }
+
+    // En-tête
+    const surFond = o.entete === 'bande' || o.entete === 'biseau';
+    const couleurEntete = surFond ? '#FFFFFF' : k.fonce;
+    const centre = o.entete === 'centre';
+    const enteteTexte = [
+      T(d.nom, { ...nomStyle, couleur: couleurEntete, align: centre ? 'centre' : undefined }),
+      T(poste, { ...posteStyle, couleur: surFond ? (o.posteClair ? k.clair : k.accent) : k.accent, align: centre ? 'centre' : undefined }),
+      T(coord(d).join(o.separateur || '  ·  '), { taille: 9.2, couleur: surFond ? melange(k.fonce, '#FFFFFF', 0.85) : GRIS, avant: 7, align: centre ? 'centre' : undefined }),
+    ];
+    if (!vide(d.profil) && o.profil === 'entete') enteteTexte.push(T(d.profil, { taille: 9.8, couleur: surFond ? melange(k.fonce, '#FFFFFF', 0.9) : GRIS, interligne: 1.5, avant: 8, align: centre ? 'centre' : undefined }));
+    const colsEntete = o.photo === false || centre
+      ? [{ part: 1, elements: centre && o.photo !== false ? [{ t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: '#FFFFFF', taille: 54, forme: 'rond', align: 'centre' }, ...enteteTexte] : enteteTexte }]
+      : [{ part: 0.17, elements: [{ t: 'pastille', texte: initialesDe(d), fond: surFond ? k.accent : k.fonce, couleur: '#FFFFFF', taille: 70, forme: o.photoCarree ? 'carre' : 'rond', bord: surFond ? null : k.doux }] }, { part: 0.83, elements: enteteTexte }];
+    const bandeau = {
+      fond: o.entete === 'bande' || o.entete === 'biseau' ? k.fonce : o.entete === 'clair' ? k.clair : null,
+      forme: o.entete === 'biseau' ? 'biseau' : undefined,
+      biseau: 26,
+      padding: [o.bandes ? 34 : 36, 40, o.entete === 'biseau' ? 40 : 20, o.bandes ? 46 : 40],
+      bordBas: o.entete === 'clair' || o.entete === 'texte' ? { couleur: k.accent, epaisseur: o.entete === 'texte' ? 2 : 4 } : undefined,
+      filet: o.filet3 ? [[k.accent, 0.5], [k.doux, 0.3], [k.clair, 0.2]] : undefined,
+      colonnes: colsEntete,
+    };
+    if (o.structure === 'simple' || o.structure === 'cartes') {
+      const els = o.structure === 'cartes'
+        ? [
+          ...main.slice(0, main.indexOf(main.find((e) => e.t === 'titre'))),
+          { t: 'encadre', fond: '#FFFFFF', bord: k.doux, padding: 10, apres: 8, elements: [tm('Expérience'), ...parcours] },
+          { t: 'encadre', fond: '#FFFFFF', bord: k.doux, padding: 10, apres: 8, elements: [tm('Formation'), ...formations(d)] },
+          { t: 'encadre', fond: k.clair, padding: 10, apres: 8, elements: [tm('Compétences et outils'), ...competencesGen(d, k, o, false), T(d.outils, { taille: 9.4, avant: 4 })] },
+          ...extra(d, k, tm), ...rubriquesPerso(d, k, tm),
+          ...(vide(d.langues) ? [] : [tm('Langues'), T(d.langues, { taille: 9.8 })]),
+        ]
+        : [...main, tm('Compétences'), ...competencesGen(d, k, o, false), ...(vide(d.outils) ? [] : [tm('Outils'), T(d.outils, { taille: 9.8 })]), ...extra(d, k, tm), ...(vide(d.langues) ? [] : [tm('Langues'), T(d.langues, { taille: 9.8 })])];
+      return { ...page, fond: o.structure === 'cartes' ? (page.fond || '#F6F7FB') : page.fond, bandeau, corps: { padding: [12, 44, 32, o.bandes ? 50 : 44], colonnes: [{ part: 1, elements: els }] } };
+    }
+    // Bandeau + deux colonnes
+    const colCote = { part: 0.36, fond: fondCote, padding: fondCote ? [14, 16, 20, 16] : [0, 0, 0, 0], elements: cote };
+    const colMain = { part: 0.64, elements: main };
+    return { ...page, bandeau, corps: { padding: [10, 36, 30, o.bandes ? 48 : 40], gouttiere: 22, separateur: o.separateurCols ? k.doux : null, colonnes: o.coteAGauche ? [colCote, colMain] : [colMain, colCote] } };
+  },
+
+  'g-lettre'(d, k) {
+    const o = d.__options || {};
+    const serif = o.police === 'serif';
+    const pol = serif ? 'serif' : undefined;
+    const surFond = o.entete === 'bande';
+    const objetStyle = o.objet || 'simple';
+    const corps = [];
+    if (!vide(d.objet)) {
+      corps.push(objetStyle === 'simple'
+        ? T('Objet : ' + d.objet, { taille: 10.6, gras: true, couleur: k.fonce, police: pol, avant: 4, apres: 10 })
+        : { ...titre(d.objet, { style: objetStyle, couleur: objetStyle === 'pilule' || objetStyle === 'bloc' ? '#FFFFFF' : k.fonce, couleurLigne: k.accent, taille: 10.2, avant: 4, police: pol }), apresEspace: true }, { t: 'espace', h: 6 });
+    }
+    if (!vide(d.appel)) corps.push(T(d.appel, { taille: 10.4, apres: 8, police: pol }));
+    for (const p of d.paragraphes || []) if (!vide(p)) corps.push(T(p, { taille: 10.4, interligne: 1.58, apres: 9, police: pol, align: 'justifie' }));
+    if (!vide(d.politesse)) corps.push(T(d.politesse, { taille: 10.4, interligne: 1.5, avant: 2, police: pol }));
+    corps.push(T(d.nom, { taille: 12, gras: !serif, italique: serif, couleur: k.accent, align: o.signature || 'droite', avant: 18, police: serif ? 'serif' : 'titre' }));
+    const dest = [d.destinataire, d.entreprise, d.adresse].filter((x) => !vide(x)).map((x) => T(x, { taille: 9.8, interligne: 1.45, align: o.destGauche ? 'gauche' : 'droite', police: pol }));
+    const date = T(d.lieuDate, { taille: 9.8, align: o.destGauche ? 'gauche' : 'droite', avant: 8, apres: 8, police: pol, couleur: GRIS });
+    const page = { decor: decorGen({ ...o, entete: o.entete }, k), filigrane: filigraneGen(o, k, d, false), fond: o.fondPage ? k.clair : undefined, police: serif ? 'serif' : undefined };
+    if (o.bandes) page.bandes = o.bandes === 'double' ? [{ x: 0, largeur: 10, couleur: k.accent }, { x: 13, largeur: 3, couleur: k.fonce }] : [{ x: 0, largeur: 8, couleur: k.accent }];
+
+    if (o.entete === 'gauche') {
+      const cote = [
+        { t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: '#FFFFFF', taille: 64, forme: 'rond', align: 'centre' },
+        T(d.nom, { taille: 15, gras: true, couleur: '#FFFFFF', align: 'centre', avant: 10, police: serif ? 'serif' : 'titre' }),
+        titre('CONTACT', { style: 'simple', couleur: k.clair, taille: 9, avant: 18 }),
+        ...coord(d).map((x) => T(x, { taille: 9, couleur: '#E9ECF4', interligne: 1.5 })),
+      ];
+      return { ...page, lateralPleinePage: true, corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: [
+        { part: 0.3, fond: k.fonce, padding: [44, 18, 30, 18], elements: cote },
+        { part: 0.7, padding: [48, 40, 30, 30], elements: [...dest, date, ...corps] },
+      ] } };
+    }
+    const centre = o.entete === 'centre';
+    const tete = [
+      ...(o.monogramme ? [{ t: 'pastille', texte: initialesDe(d), fond: k.fonce, couleur: k.clair, taille: 48, forme: 'rond', align: centre ? 'centre' : undefined, bord: k.accent }] : []),
+      T(d.nom, { taille: 23, gras: !serif, couleur: surFond ? '#FFFFFF' : k.fonce, align: centre ? 'centre' : undefined, police: serif ? 'serif' : 'titre', avant: o.monogramme ? 6 : 0 }),
+      T(coord(d).join('  ·  '), { taille: 9.2, couleur: surFond ? melange(k.fonce, '#FFFFFF', 0.85) : GRIS, align: centre ? 'centre' : undefined, avant: 4 }),
+    ];
+    return {
+      ...page,
+      bandeau: { fond: surFond ? k.fonce : o.entete === 'clair' ? k.clair : null, forme: o.biseau ? 'biseau' : undefined, biseau: 22, padding: [36, 48, o.biseau ? 34 : 20, o.bandes ? 52 : 48], bordBas: o.entete === 'texte' || o.entete === 'clair' ? { couleur: k.accent, epaisseur: 2 } : undefined, colonnes: [{ part: 1, elements: tete }] },
+      corps: { padding: [18, 52, 36, o.bandes ? 56 : 52], colonnes: [{ part: 1, elements: [...dest, date, ...corps] }] },
+    };
+  },
+});
+
 const METIER_MOT = { compta: 'COMPTABILITÉ', logis: 'LOGISTIQUE', sante: 'SANTÉ', maint: 'MAINTENANCE', vente: 'COMMERCE' };
 
 // Page complète pour un document et un design.
 export function composerPage(donnees, design, palette = null) {
   const k = couleursDe(design, palette);
   const fabrique = MISES[design.mise] || MISES.classique;
-  const page = fabrique({ ...(donnees || {}), __metier: design.metier }, k);
+  const page = fabrique({ ...(donnees || {}), __metier: design.metier, __options: design.options }, k);
   // Lettre sobre : en-tête en deux colonnes, puis le corps sur toute la largeur.
   if (page.lettre) {
     page.corps.colonnes = [{ part: 1, elements: [] }];

@@ -272,3 +272,28 @@
   padding-block: var(--sp-6);
   font-size: var(--fs-sm);
 }
+
+/* Menu latéral repliable (ordinateur) */
+.app-side__haut { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.app-side__plier {
+  display: none; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px;
+  border: 1px solid var(--c-line); background: #fff; color: var(--c-ink-2); cursor: pointer;
+  align-items: center; justify-content: center;
+}
+.app-side__plier:hover { background: var(--c-tint); color: var(--c-electric); }
+@media (min-width: 1024px) {
+  .app { transition: grid-template-columns 0.25s var(--ease-out, ease); }
+  .app-side__plier { display: inline-flex; }
+  .app--replie { grid-template-columns: 76px minmax(0, 1fr); }
+  .app--replie .app-side { padding: 22px 10px; align-items: stretch; }
+  .app--replie .app-side__haut { flex-direction: column; gap: 12px; }
+  .app--replie .app-side .logo { padding: 0; justify-content: center; }
+  .app--replie .nav-item--side { justify-content: center; padding: 0; }
+  .app--replie .nav-item__label,
+  .app--replie .me-card__text,
+  .app--replie .ghost-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .app--replie .me-card { justify-content: center; padding: 8px 0; }
+  .app--replie .app-side__foot .row { flex-direction: column; align-items: center; }
+  .app--replie .nav-item--side.is-active { box-shadow: inset 0 -3px 0 var(--c-electric); }
+}
+@media (prefers-reduced-motion: reduce) { .app { transition: none; } }

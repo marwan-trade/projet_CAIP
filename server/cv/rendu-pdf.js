@@ -153,6 +153,15 @@ export async function pagePdf(page, meta = {}) {
           dessinerTexte(cur, s, x + (w - tw) / 2, cur.y + 3, font, t, el.couleur);
           trait(cur, x, cur.y + t * INTERLIGNE + 6, x + w, cur.y + t * INTERLIGNE + 6, 0.8, el.couleurLigne);
           cur.y += 6;
+        } else if (el.style === 'bloc') {
+          rect(cur, 2, x, cur.y - 2, w, t * INTERLIGNE + 6, el.couleurLigne, 2);
+          dessinerTexte(cur, s, x + 8, cur.y + 1.5, font, t, '#FFFFFF');
+          cur.y += 3;
+        } else if (el.style === 'double') {
+          trait(cur, x, cur.y - 1, x + w, cur.y - 1, 0.6, el.couleurLigne);
+          dessinerTexte(cur, s, x, cur.y + 2, font, t, el.couleur);
+          trait(cur, x, cur.y + t * INTERLIGNE + 4, x + w, cur.y + t * INTERLIGNE + 4, 2, el.couleurLigne);
+          cur.y += 5;
         } else if (el.style === 'pilule') {
           rect(cur, 2, x, cur.y - 2, tw + 20, t * INTERLIGNE + 5, el.couleurLigne, 9);
           dessinerTexte(cur, s, x + 10, cur.y + 1, font, t, el.couleur);
@@ -290,6 +299,27 @@ export async function pagePdf(page, meta = {}) {
       case 'espace':
         cur.y += el.h || 0;
         return;
+      case 'tags': {
+        const font = fontDe(el, false);
+        const t = el.taille;
+        const h = t * 1.2 + 5;
+        let xx = x;
+        besoin(cur, h + 4);
+        for (const it of el.items) {
+          const s = propre(it);
+          const lw = font.widthOfTextAtSize(s, t) + 14;
+          if (xx > x && xx + lw > x + w) { xx = x; cur.y += h + 4; besoin(cur, h + 4); }
+          if (!cur.sec) {
+            const c = { ...cur };
+            if (el.bord) rect(c, 2, xx - 0.7, cur.y - 0.7, lw + 1.4, h + 1.4, el.bord, el.carre ? 2 : 9);
+            rect(c, 2, xx, cur.y, lw, h, el.fond, el.carre ? 2 : 9);
+            dessinerTexte(cur, s, xx + 7, cur.y + 2.6, font, t, el.couleur);
+          }
+          xx += lw + 4;
+        }
+        cur.y += h + 6;
+        return;
+      }
       case 'filet':
         cur.y += el.avant || 0;
         rect(cur, 2, x, cur.y, el.largeur, el.epaisseur, el.couleur);

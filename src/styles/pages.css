@@ -1818,3 +1818,24 @@ button.link-arrow { background: none; border: 0; padding: 0; cursor: pointer; fo
 .cellule-action { white-space: nowrap; }
 .cellule-action .icon-btn { display: inline-grid; vertical-align: middle; }
 .cellule-action .icon-btn + .icon-btn { margin-left: 4px; }
+.galerie-carte__badge--nouveau { background: var(--c-electric); }
+
+/* Éditeur : panneau de gauche repliable (ordinateur) */
+.editeur-plier, .editeur-deplier { display: none; }
+@media (min-width: 1024px) {
+  .editeur-plier {
+    display: inline-flex; align-self: flex-start; align-items: center; gap: 4px;
+    border: 0; background: none; color: var(--c-ink-2); font: 600 13px var(--f-body, inherit); cursor: pointer; padding: 4px 6px; border-radius: 8px;
+  }
+  .editeur-plier:hover { background: var(--c-tint); color: var(--c-electric); }
+  .editeur-corps.form-replie { grid-template-columns: 52px minmax(0, 1fr); }
+  .editeur-corps.form-replie .editeur-form { display: none; }
+  .editeur-corps.form-replie .editeur-apercu__page { max-width: 780px; margin: 0 auto; width: 100%; }
+  .editeur-deplier {
+    position: sticky; top: 76px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 14px 0; border: 1px solid var(--c-line); border-radius: var(--r-lg); background: #fff; color: var(--c-electric); cursor: pointer;
+    font: 700 13px var(--f-body, inherit);
+  }
+  .editeur-deplier span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .editeur-deplier:hover { background: var(--c-tint); }
+}

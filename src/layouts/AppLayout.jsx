@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n.jsx';
 import { ESPACE, useSession } from '../session.jsx';
@@ -54,6 +54,7 @@ function NavItems({ role, variant }) {
     <NavLink
       key={i.to}
       to={i.to}
+      title={variant === 'side' ? t(i.key) : undefined}
       end={i.end}
       className={({ isActive }) => {
         const active = isActive || (i.match && pathname.startsWith(i.match));
@@ -61,7 +62,7 @@ function NavItems({ role, variant }) {
       }}
     >
       <Icon name={i.icon} size={variant === 'bottom' ? 22 : 20} />
-      <span>{t(i.key)}</span>
+      <span className="nav-item__label">{t(i.key)}</span>
     </NavLink>
   ));
 }
@@ -71,6 +72,14 @@ export default function AppLayout({ role = 'candidat' }) {
   const { utilisateur, deconnecter } = useSession();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  // Menu latéral repliable (ordinateur) : le choix est gardé dans ce navigateur.
+  const [replie, setReplie] = useState(() => {
+    try { return localStorage.getItem('caip-menu-replie') === '1'; } catch { return false; }
+  });
+  const basculerMenu = () => setReplie((v) => {
+    try { localStorage.setItem('caip-menu-replie', v ? '0' : '1'); } catch { /* navigation privée */ }
+    return !v;
+  });
 
   // Accès réservé : sans session, retour à la connexion ; mauvais rôle, retour à son espace.
   if (utilisateur === undefined) return <PageLoader />;
@@ -86,17 +95,22 @@ export default function AppLayout({ role = 'candidat' }) {
   };
 
   return (
-    <div className={`app app--${role}`}>
+    <div className={`app app--${role}${replie ? ' app--replie' : ''}`}>
       <a href="#contenu" className="skip-link">{t('skip')}</a>
 
       {/* Ordinateur : barre latérale */}
-      <aside className="app-side">
-        <Logo to={role === 'candidat' ? '/app' : `/${role}`} />
+      <aside className="app-side" aria-label={replie ? 'Menu replié' : undefined}>
+        <div className="app-side__haut">
+          <Logo to={role === 'candidat' ? '/app' : `/${role}`} label={!replie} />
+          <button type="button" className="app-side__plier" onClick={basculerMenu} aria-expanded={!replie} aria-label={replie ? 'Déplier le menu' : 'Replier le menu'} title={replie ? 'Déplier le menu' : 'Replier le menu'}>
+            <Icon name={replie ? 'chevRight' : 'chevLeft'} size={18} />
+          </button>
+        </div>
         <nav aria-label={t('nav.main')} className="app-side__nav">
           <NavItems role={role} variant="side" />
         </nav>
         <div className="app-side__foot">
-          <Link to={me.to} className="me-card">
+          <Link to={me.to} className="me-card" title={replie ? `${me.name} · ${sub}` : undefined}>
             <Avatar initials={me.initials} tone={me.tone} size={38} />
             <span className="me-card__text">
               <strong>{me.name}</strong>
@@ -108,9 +122,9 @@ export default function AppLayout({ role = 'candidat' }) {
               <Icon name="globe" size={18} />
               {lang === 'fr' ? 'FR' : 'EN'}
             </button>
-            <button type="button" className="ghost-btn" onClick={sortir}>
+            <button type="button" className="ghost-btn" onClick={sortir} title={replie ? t('nav.logout') : undefined} aria-label={t('nav.logout')}>
               <Icon name="logout" size={18} />
-              {t('nav.logout')}
+              <span className="ghost-btn__label">{t('nav.logout')}</span>
             </button>
           </div>
         </div>

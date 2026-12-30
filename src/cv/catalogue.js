@@ -105,6 +105,10 @@ export const LETTRES = [
   { id: 'lettre-elegante', nom: 'Élégante', mise: 'l-elegante', couleurs: c('#3A1220', '#7A1F35', '#E5D3D8', '#FBF4F6'), detail: 'Assortie aux CV élégants' },
 ];
 
+import { CV_GENERES, LETTRES_GENEREES } from './generes.js';
+
+LETTRES.push(...LETTRES_GENEREES);
+
 // Couleurs que le candidat peut choisir à la place de celles du design.
 export const PALETTES = {
   bleu: { nom: 'Bleu', couleurs: c('#0A1550', '#1A4BFF', '#D5DCF0', '#EEF2FF') },
@@ -114,7 +118,7 @@ export const PALETTES = {
   violet: { nom: 'Violet', couleurs: c('#3B2A55', '#7C4DC4', '#E3D7F3', '#F6F1FC') },
 };
 
-export const designParId = (id) => DESIGNS.find((d) => d.id === id) || LETTRES.find((d) => d.id === id) || VITRINE.find((d) => d.id === id) || null;
+export const designParId = (id) => MODELES_CV.find((d) => d.id === id) || LETTRES.find((d) => d.id === id) || null;
 export const designsDuMetier = (metier) => MODELES_CV.filter((d) => d.metier === metier);
 
 // Couleurs effectives : celles du design, ou la palette choisie par le candidat.
@@ -266,6 +270,7 @@ export const EXEMPLES_VITRINE = {
   },
 };
 
-// Tous les modèles de CV proposés aux candidats : les 15 de base et les 6 de la vitrine.
-export const MODELES_CV = [...VITRINE, ...DESIGNS];
+// Tous les modèles de CV proposés aux candidats : 6 de la vitrine, 30 générés, 15 de base.
+export const MODELES_CV = [...VITRINE, ...CV_GENERES, ...DESIGNS];
 export const estVitrine = (d) => VITRINE.includes(d);
+export const estNouveau = (d) => CV_GENERES.includes(d) || LETTRES_GENEREES.includes(d);

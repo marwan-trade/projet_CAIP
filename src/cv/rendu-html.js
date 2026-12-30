@@ -35,6 +35,8 @@ function bloc(el, page, o) {
       if (el.style === 'ligne') return `<div style="${m};display:flex;align-items:center;gap:7pt"><span style="${base}">${texte(el.texte, o)}</span><span style="flex:1;height:0.8pt;background:${el.couleurLigne}"></span></div>`;
       if (el.style === 'souligne') return `<div style="${m};${base};border-bottom:1.4pt solid ${el.couleurLigne};padding-bottom:3pt;min-height:${el.texte ? 0 : 1}pt">${texte(el.texte, o)}</div>`;
       if (el.style === 'centre') return `<div style="${m};${base};text-align:center;border-top:0.8pt solid ${el.couleurLigne};border-bottom:0.8pt solid ${el.couleurLigne};padding:3pt 0">${texte(el.texte, o)}</div>`;
+      if (el.style === 'bloc') return `<div style="${m};${base};color:#FFFFFF;background:${el.couleurLigne};padding:4pt 8pt;border-radius:2pt">${texte(el.texte, o)}</div>`;
+      if (el.style === 'double') return `<div style="${m};${base};border-top:0.6pt solid ${el.couleurLigne};border-bottom:2pt solid ${el.couleurLigne};padding:3pt 0">${texte(el.texte, o)}</div>`;
       if (el.style === 'pilule') return `<div style="${m}"><span style="${base};display:inline-block;background:${el.couleurLigne};border-radius:20pt;padding:3pt 10pt">${texte(el.texte, o)}</span></div>`;
       if (el.style === 'barre') return `<div style="${m};display:flex;align-items:center;gap:6pt"><span style="width:14pt;height:3pt;border-radius:2pt;background:${el.couleurLigne}"></span><span style="${base}">${texte(el.texte, o)}</span></div>`;
       return `<div style="${m};${base}">${texte(el.texte, o)}</div>`;
@@ -57,6 +59,8 @@ ${(it.puces || []).filter((p) => String(p).trim()).map((p) => `<div style="displ
       return el.items.map((it) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6pt;margin:0 0 3pt;${f}font-size:${el.taille}pt;color:${el.couleurTexte || '#1B2033'}"><span>${texte(it.label, o)}</span><span style="display:flex;gap:2.5pt">${[0, 1, 2, 3, 4].map((i) => `<span style="width:6pt;height:6pt;border-radius:50%;background:${i < it.n ? el.couleur : el.couleurVide}"></span>`).join('')}</span></div>`).join('');
     case 'espace':
       return `<div style="height:${el.h}pt"></div>`;
+    case 'tags':
+      return `<div style="display:flex;flex-wrap:wrap;gap:4pt;margin:0 0 4pt">${el.items.map((it) => `<span style="${f}font-size:${el.taille}pt;line-height:1.2;padding:2.5pt 7pt;border-radius:${el.carre ? 2 : 10}pt;background:${el.fond};color:${el.couleur};${el.bord ? `border:0.7pt solid ${el.bord};` : ''}">${texte(it, o)}</span>`).join('')}</div>`;
     case 'filet':
       return `<div style="width:${el.largeur}pt;height:${el.epaisseur}pt;background:${el.couleur};margin:${el.avant || 0}pt 0 ${el.apres || 0}pt"></div>`;
     case 'barres':
