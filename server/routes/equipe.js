@@ -197,7 +197,9 @@ export default function routesEquipe(routeur, ctx) {
     return rows.map((u) => ({
       id: u.id, nom: u.nom_complet, email: u.email, role: u.role, specialite: u.specialite, capacite: Number(u.capacite),
       actif: bool(u.actif), derniereConnexion: iso(u.derniere_connexion), creeLe: iso(u.cree_le), initiales: initiales(u.nom_complet),
-      superAdmin: Number(u.super_admin) === 1, gerable: peutGerer(r.utilisateur, u),
+      // Le statut de super administrateur n'est visible que par lui-même.
+      superAdmin: Number(r.utilisateur.super_admin) === 1 && Number(u.super_admin) === 1,
+      gerable: peutGerer(r.utilisateur, u),
     }));
   });
 
@@ -228,7 +230,7 @@ export default function routesEquipe(routeur, ctx) {
     const c = r.corps;
     if (u.id === r.utilisateur.id && ('actif' in c || 'role' in c)) echec(400, 'Vous ne pouvez pas modifier votre propre accès.');
     if (!peutGerer(r.utilisateur, u)) {
-      echec(403, Number(u.super_admin) === 1 ? 'Le compte du super administrateur ne peut pas être modifié.' : 'Seul le super administrateur peut modifier un compte administrateur.');
+      echec(403, 'Vous ne pouvez pas modifier ce compte administrateur.');
     }
     const actif = 'actif' in c ? (c.actif ? 1 : 0) : Number(u.actif);
     const nouveauRole = ['candidat', 'conseiller', 'administrateur'].includes(c.role) ? c.role : u.role;
@@ -250,7 +252,7 @@ export default function routesEquipe(routeur, ctx) {
     if (!u) echec(404, 'Compte introuvable.');
     if (u.id === r.utilisateur.id) echec(400, 'Vous ne pouvez pas supprimer votre propre compte ici.');
     if (!peutGerer(r.utilisateur, u)) {
-      echec(403, Number(u.super_admin) === 1 ? 'Le compte du super administrateur ne peut pas être supprimé.' : 'Seul le super administrateur peut supprimer un compte administrateur.');
+      echec(403, 'Vous ne pouvez pas supprimer ce compte administrateur.');
     }
     // Confirmation : l'adresse e-mail du compte doit être retapée.
     if (String(r.corps.confirmation || '').trim().toLowerCase() !== String(u.email).toLowerCase()) {

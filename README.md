@@ -51,6 +51,20 @@ Variables d'environnement :
 
 Exemples de démonstration : Amina (CV + lettre, deux versions), Hassan (CV + offre d'emploi), Fatouma (lettre seule), Ibrahim (CV très bon), Abdi (CV en PDF).
 
+## Super administrateur
+
+Seul le super administrateur peut supprimer, désactiver ou changer le rôle d'un autre administrateur. Les autres administrateurs ne voient pas quel compte l'est.
+
+Pour rattacher ce rôle à une adresse personnelle (gardée hors du code), définissez sur l'hébergeur :
+
+| Variable | Rôle |
+|---|---|
+| `SUPER_ADMIN_EMAIL` | Adresse du compte super administrateur. S'il existe déjà, il devient administrateur et super administrateur. |
+| `SUPER_ADMIN_PASSWORD` | Seulement si le compte n'existe pas encore : mot de passe de départ (10 caractères minimum). Vous pouvez retirer la variable une fois le compte créé. |
+| `SUPER_ADMIN_NOM` | Nom affiché du compte créé (facultatif). |
+
+Sans ces variables, le super administrateur est `admin@caip.dj`.
+
 ## Hébergement gratuit : Render + TiDB Cloud
 
 Le site tourne sur **Render** (service web gratuit) et la base sur **TiDB Cloud Starter** (gratuit, compatible MySQL). Le fichier `render.yaml` décrit le service.

@@ -148,7 +148,7 @@ export default function Comptes() {
         title="Comptes"
         subtitle={utilisateur?.superAdmin
           ? 'Vous êtes super administrateur : vous pouvez aussi désactiver ou supprimer les autres administrateurs.'
-          : 'Candidats, conseillers, centres et administrateurs. Seul le super administrateur peut modifier ou supprimer un administrateur.'}
+          : 'Candidats, conseillers, centres et administrateurs de la plateforme.'}
       />
 
       <div className="split">

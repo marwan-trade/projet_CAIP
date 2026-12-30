@@ -5,6 +5,8 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ouvrirBase, maintenant } from './db.js';
+import { assurerSuperAdmin } from './comptes.js';
+import { hacherMotDePasse } from './securite.js';
 import { creerRouteur, ErreurHttp, json, lireCorps } from './http.js';
 import { cookie, empreinte, lireCookies } from './securite.js';
 import routesAuth from './routes/auth.js';
@@ -20,6 +22,7 @@ export const COOKIE = 'caip_session';
 export const DUREE_SESSION = 7 * 24 * 3600; // 7 jours
 
 const db = await ouvrirBase();
+await assurerSuperAdmin(db, { hacherMotDePasse, maintenant });
 const routeur = creerRouteur();
 
 const ctx = {
