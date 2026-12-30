@@ -424,6 +424,10 @@ export async function pagePdf(page, meta = {}) {
       const s = propre(page.pied.texte);
       const n = `Page ${p + 1} / ${nbPages}`;
       ops(p, 2).push((pg) => {
+        if (page.pied.sansNumero) {
+          pg.drawText(s, { x: (L - F.sans.r.widthOfTextAtSize(s, 8.5)) / 2, y: 7, size: 8.5, font: F.sans.r, color: hex(page.pied.couleur) });
+          return;
+        }
         pg.drawText(s, { x: 32, y: 7, size: 8.5, font: F.sans.r, color: hex(page.pied.couleur) });
         pg.drawText(n, { x: L - 32 - F.sans.r.widthOfTextAtSize(n, 8.5), y: 7, size: 8.5, font: F.sans.r, color: hex(page.pied.couleur) });
       });

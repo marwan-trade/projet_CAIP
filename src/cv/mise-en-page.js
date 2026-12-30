@@ -14,7 +14,7 @@
 //   pastille { texte, fond, couleur, taille, forme: rond|carre, align }
 //   niveaux  { items: [{ label, n }], couleur, couleurVide, taille }
 //   espace   { h }
-import { couleursDe, lignes } from './catalogue.js';
+import { appliquerMasques, couleursDe, lignes } from './catalogue.js';
 
 export const A4 = { largeur: 595.28, hauteur: 841.89 };
 const GRIS = '#4A5578';
@@ -662,6 +662,52 @@ Object.assign(MISES, {
         { part: 0.7, padding: [48, 40, 30, 30], elements: [...dest, date, ...corps] },
       ] } };
     }
+    // Accroche : le premier paragraphe mis en avant, avec une barre de couleur.
+    if (o.accroche) {
+      const i = corps.findIndex((e) => e.t === 'texte' && e.align === 'justifie');
+      if (i >= 0) corps.splice(i, 1, { t: 'encadre', fond: k.clair, bordGauche: k.accent, padding: 12, apres: 10, elements: [{ ...corps[i], taille: 11.2, italique: true, couleur: k.fonce, align: 'gauche', apres: 0 }] });
+    }
+    // Contact et destinataire dans une colonne à droite.
+    if (o.entete === 'droite') {
+      const cote = [
+        { t: 'pastille', texte: initialesDe(d), fond: k.fonce, couleur: '#FFFFFF', taille: 56, forme: 'rond', align: 'centre' },
+        T(d.nom, { taille: 14, gras: true, couleur: k.fonce, align: 'centre', avant: 8, police: serif ? 'serif' : 'titre' }),
+        titre('CONTACT', { style: 'simple', couleur: k.accent, taille: 8.8, avant: 16 }),
+        ...coord(d).map((x) => T(x, { taille: 8.8, interligne: 1.5 })),
+        titre('DESTINATAIRE', { style: 'simple', couleur: k.accent, taille: 8.8, avant: 16 }),
+        ...[d.destinataire, d.entreprise, d.adresse].filter((x) => !vide(x)).map((x) => T(x, { taille: 8.8, interligne: 1.45 })),
+        T(d.lieuDate, { taille: 8.8, couleur: GRIS, avant: 12 }),
+      ];
+      return { ...page, lateralPleinePage: true, corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: [
+        { part: 0.7, padding: [56, 30, 30, 48], elements: [T(d.nom, { taille: 24, gras: !serif, couleur: k.fonce, police: serif ? 'serif' : 'titre' }), { t: 'filet', couleur: k.accent, epaisseur: 3, largeur: 54, avant: 8, apres: 14 }, ...corps] },
+        { part: 0.3, fond: k.clair, padding: [48, 18, 30, 18], bordGauche: { couleur: k.accent, epaisseur: 3 }, elements: cote },
+      ] } };
+    }
+    // Lettre posée sur une carte blanche, sur un fond de couleur.
+    if (o.entete === 'carte') {
+      return { ...page, fond: k.doux, corps: { padding: [34, 34, 34, 34], colonnes: [{ part: 1, elements: [{ t: 'encadre', fond: '#FFFFFF', padding: 30, elements: [
+        T(d.nom, { taille: 22, gras: !serif, couleur: k.fonce, police: serif ? 'serif' : 'titre' }),
+        T(coord(d).join('  ·  '), { taille: 9, couleur: GRIS, avant: 4 }),
+        { t: 'filet', couleur: k.accent, epaisseur: 2, largeur: 40, avant: 10, apres: 12 },
+        ...dest, date, ...corps,
+      ] }] }] } };
+    }
+    // Bandeau en deux couleurs : le nom à gauche, le destinataire à droite.
+    if (o.entete === 'split') {
+      return { ...page, bandeau: { fond: k.fonce, padding: [0, 0, 0, 0], colonnes: [
+        { part: 0.58, elements: [{ t: 'encadre', fond: k.fonce, padding: 30, elements: [T(d.nom, { taille: 22, gras: true, couleur: '#FFFFFF', police: serif ? 'serif' : 'titre' }), T(coord(d).join('  ·  '), { taille: 8.8, couleur: melange(k.fonce, '#FFFFFF', 0.8), avant: 6, interligne: 1.5 })] }] },
+        { part: 0.42, elements: [{ t: 'encadre', fond: k.accent, padding: 30, elements: [titre('À L’ATTENTION DE', { style: 'simple', couleur: '#FFFFFF', taille: 8.6 }), ...[d.destinataire, d.entreprise, d.adresse].filter((x) => !vide(x)).map((x) => T(x, { taille: 9.2, couleur: '#FFFFFF', interligne: 1.45 }))] }] },
+      ] }, corps: { padding: [22, 52, 36, 52], colonnes: [{ part: 1, elements: [T(d.lieuDate, { taille: 9.8, align: 'droite', apres: 10, couleur: GRIS, police: pol }), ...corps] }] } };
+    }
+    // Coordonnées regroupées en pied de page.
+    if (o.entete === 'pied') {
+      return { ...page, pied: { fond: k.fonce, couleur: '#FFFFFF', texte: [d.nom, ...coord(d)].filter((x) => !vide(x)).join('   ·   '), sansNumero: true },
+        corps: { padding: [52, 56, 40, 56], colonnes: [{ part: 1, elements: [
+          T(d.nom, { taille: 30, gras: !serif, couleur: k.fonce, police: serif ? 'serif' : 'titre' }),
+          { t: 'filet', couleur: k.accent, epaisseur: 4, largeur: 70, avant: 10, apres: 18 },
+          ...dest, date, ...corps,
+        ] }] } };
+    }
     const centre = o.entete === 'centre';
     const tete = [
       ...(o.monogramme ? [{ t: 'pastille', texte: initialesDe(d), fond: k.fonce, couleur: k.clair, taille: 48, forme: 'rond', align: centre ? 'centre' : undefined, bord: k.accent }] : []),
@@ -682,7 +728,7 @@ const METIER_MOT = { compta: 'COMPTABILITÉ', logis: 'LOGISTIQUE', sante: 'SANT�
 export function composerPage(donnees, design, palette = null) {
   const k = couleursDe(design, palette);
   const fabrique = MISES[design.mise] || MISES.classique;
-  const page = fabrique({ ...(donnees || {}), __metier: design.metier, __options: design.options }, k);
+  const page = fabrique({ ...appliquerMasques(donnees || {}), __metier: design.metier, __options: design.options }, k);
   // Lettre sobre : en-tête en deux colonnes, puis le corps sur toute la largeur.
   if (page.lettre) {
     page.corps.colonnes = [{ part: 1, elements: [] }];

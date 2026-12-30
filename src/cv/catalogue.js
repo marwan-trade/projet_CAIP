@@ -167,9 +167,25 @@ export function nouvelleLettre(profil = {}, poste = '') {
   };
 }
 
+// Rubriques que le candidat peut masquer (l'œil dans l'éditeur) : le texte est
+// gardé, il n'apparaît simplement plus sur le CV.
+export const MASQUABLES = { profil: 'Profil', formations: 'Formation', competences: 'Compétences', outils: 'Outils', langues: 'Langues', extra: 'Rubrique du métier' };
+export function appliquerMasques(d) {
+  const m = Array.isArray(d?.masquer) ? d.masquer : [];
+  if (!m.length) return d;
+  const r = { ...d };
+  for (const cle of m) {
+    if (cle === 'formations') r.formations = [];
+    else if (cle === 'extra') r.extra = { ...(r.extra || {}), texte: '' };
+    else if (cle in MASQUABLES) r[cle] = '';
+  }
+  return r;
+}
+
 // Textes d'un document, pour compter les crochets restants ou analyser.
 export function textesDe(d) {
   const sortie = [];
+  if (d && typeof d === 'object' && 'masquer' in d) { d = { ...d }; delete d.masquer; }
   const ajoute = (x) => {
     if (Array.isArray(x)) x.forEach(ajoute);
     else if (x && typeof x === 'object') Object.values(x).forEach(ajoute);
@@ -178,7 +194,19 @@ export function textesDe(d) {
   ajoute(d);
   return sortie;
 }
-export const compterCrochets = (d) => textesDe(d).reduce((n, t) => n + (t.match(/\[[^\]]{1,80}\]/g) || []).length, 0);
+export const compterCrochets = (d) => textesDe(appliquerMasques(d)).reduce((n, t) => n + (t.match(/\[[^\]]{1,80}\]/g) || []).length, 0);
+
+// Liste des champs texte (chemin et valeur), pour rendre le CV cliquable.
+export function champsDe(d, prefixe = '') {
+  const out = [];
+  const voir = (v, chemin) => {
+    if (typeof v === 'string') { if (v.trim().length >= 2) out.push({ chemin, valeur: v.trim() }); }
+    else if (Array.isArray(v)) v.forEach((x, i) => voir(x, `${chemin}.${i}`));
+    else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { if (k !== 'masquer' && !k.startsWith('__')) voir(x, chemin ? `${chemin}.${k}` : k); });
+  };
+  voir(d, prefixe);
+  return out;
+}
 
 // Les lignes non vides d'un texte saisi (une ligne = une puce).
 export const lignes = (t) => String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);

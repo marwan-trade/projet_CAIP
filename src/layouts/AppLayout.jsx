@@ -73,13 +73,21 @@ export default function AppLayout({ role = 'candidat' }) {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   // Menu latéral repliable (ordinateur) : le choix est gardé dans ce navigateur.
-  const [replie, setReplie] = useState(() => {
+  const [replieChoisi, setReplie] = useState(() => {
     try { return localStorage.getItem('caip-menu-replie') === '1'; } catch { return false; }
   });
-  const basculerMenu = () => setReplie((v) => {
-    try { localStorage.setItem('caip-menu-replie', v ? '0' : '1'); } catch { /* navigation privée */ }
-    return !v;
-  });
+  // Dans l'éditeur de CV, le menu se replie de lui-même pour laisser la place
+  // à la page ; la flèche le rouvre le temps de l'édition.
+  const enEditeur = pathname.startsWith('/app/cv/');
+  const [ouvertEnEditeur, setOuvertEnEditeur] = useState(false);
+  const replie = enEditeur ? !ouvertEnEditeur : replieChoisi;
+  const basculerMenu = () => {
+    if (enEditeur) { setOuvertEnEditeur((v) => !v); return; }
+    setReplie((v) => {
+      try { localStorage.setItem('caip-menu-replie', v ? '0' : '1'); } catch { /* navigation privée */ }
+      return !v;
+    });
+  };
 
   // Accès réservé : sans session, retour à la connexion ; mauvais rôle, retour à son espace.
   if (utilisateur === undefined) return <PageLoader />;

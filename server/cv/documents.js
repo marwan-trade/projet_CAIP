@@ -1,6 +1,6 @@
 // CV et lettres de l'éditeur : contrôle des données saisies, résumé des
 // changements entre deux versions, exemples de démonstration.
-import { MODELES_CV, LETTRES, designParId, nouveauCV, nouvelleLettre, compterCrochets, PALETTES } from '../../src/cv/catalogue.js';
+import { MODELES_CV, LETTRES, MASQUABLES, designParId, nouveauCV, nouvelleLettre, compterCrochets, PALETTES } from '../../src/cv/catalogue.js';
 import { maintenant } from '../db.js';
 
 const MAX_TEXTE = 3000;
@@ -26,6 +26,7 @@ export function nettoyer(type, d = {}) {
     competences: ch(d.competences, 800), outils: ch(d.outils, 600), langues: ch(d.langues, 400),
     extra: { titre: ch(d.extra?.titre, 80), texte: ch(d.extra?.texte, 1000) },
     rubriques: liste(d.rubriques, 8, (r) => ({ titre: ch(r?.titre, 80), texte: ch(r?.texte, 1500) })),
+    masquer: (Array.isArray(d.masquer) ? d.masquer : []).filter((k) => Object.prototype.hasOwnProperty.call(MASQUABLES, k)),
   };
 }
 
@@ -59,6 +60,9 @@ export function resumerChangements(avant, apres) {
   }
   if (JSON.stringify(a.formations || []) !== JSON.stringify(b.formations || [])) out.push('Texte modifié : Formation');
   if (JSON.stringify(a.extra || {}) !== JSON.stringify(b.extra || {})) out.push(`Texte modifié : ${b.extra?.titre || 'rubrique du métier'}`);
+  const ma = (a.masquer || []).join(',');
+  const mb = (b.masquer || []).join(',');
+  if (ma !== mb) out.push('Rubriques affichées modifiées');
   const ra = a.rubriques || [];
   const rb = b.rubriques || [];
   if (rb.length > ra.length) out.push(`Rubrique ajoutée : ${rb.at(-1)?.titre || 'sans titre'}`);
