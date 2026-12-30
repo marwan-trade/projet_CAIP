@@ -7,7 +7,8 @@ import { creerAnalyse } from '../creation-analyse.js';
 import { iaActive, IA_MAX_PAR_JOUR, reecrire } from '../ia.js';
 import { remplacerParagraphes } from '../docx.js';
 import { supprimerUtilisateur } from '../comptes.js';
-import { extraireTexte, typeReel } from '../extraction.js';
+import { extraireTexte, FichierIllisible, typeReel } from '../extraction.js';
+import { compter } from '../limites.js';
 
 const candidat = role('candidat');
 const PRIORITE = { haute: 'Haute', moyenne: 'Moyenne', basse: 'Basse' };
@@ -182,6 +183,7 @@ export default function routesCandidat(routeur, ctx) {
     const poste = texte(r.corps.poste, 150);
     if (!poste) echec(400, 'Indiquez le poste visé.', { poste: 'Indiquez le poste visé.' });
     if (!r.corps.consentement) echec(400, 'Votre accord est nécessaire pour analyser vos documents.');
+    if (!compter(`analyse:${u.id}`, 20, 60 * 60 * 1000)) echec(429, 'Vous avez lancé beaucoup d’analyses : réessayez dans une heure.');
     const offre = texte(r.corps.offre, 6000);
 
     const lire = (f, label) => {
@@ -192,7 +194,15 @@ export default function routesCandidat(routeur, ctx) {
       if (buf.length > MAX_FICHIER) echec(400, `${label} : la taille maximale est de 5 Mo.`);
       const type = typeReel(buf);
       if (!type) echec(400, `${label} : format non accepté, déposez un PDF ou un DOCX.`);
-      return { nom: nom || `document.${type}`, buf, type, texte: extraireTexte(buf, `x.${type}`) };
+      let contenu;
+      try {
+        contenu = extraireTexte(buf, `x.${type}`);
+      } catch (e) {
+        if (e instanceof FichierIllisible) echec(400, `${label} : ce fichier ne peut pas être lu. Enregistrez-le à nouveau depuis Word ou en PDF.`);
+        throw e;
+      }
+      if (!contenu) echec(400, `${label} : aucun texte lisible dans ce fichier (document scanné ou image ?). Déposez un PDF ou un Word contenant du texte.`);
+      return { nom: nom || `document.${type}`, buf, type, texte: contenu };
     };
     const cv = lire(r.corps.cv, 'CV');
     const lettre = lire(r.corps.lettre, 'Lettre');

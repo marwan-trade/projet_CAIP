@@ -130,6 +130,7 @@ export const api = {
   comptes: (q = '', role = '') => get(`/api/admin/comptes?q=${encodeURIComponent(q)}&role=${role}`),
   creerCompte: (donnees) => post('/api/admin/comptes', donnees),
   majCompte: (id, champs) => patch(`/api/admin/comptes/${id}`, champs),
+  lienReinitialisation: (id) => post(`/api/admin/comptes/${id}/lien-reinitialisation`),
   supprimerCompteAdmin: (id, confirmation) => del(`/api/admin/comptes/${id}`, { confirmation }),
   supprimerComptes: (ids, confirmation) => post('/api/admin/comptes/suppression', { ids, confirmation }),
   contenus: () => get('/api/admin/contenus'),

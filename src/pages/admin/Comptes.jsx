@@ -74,6 +74,38 @@ const CE_QUI_PART = {
 };
 
 // Confirmation de suppression : l'adresse e-mail du compte doit être retapée.
+// Lien pour choisir un nouveau mot de passe, à transmettre à la personne.
+function LienReinitialisation({ compte, onClose }) {
+  const [etat, setEtat] = useState({});
+  const [copie, setCopie] = useState(false);
+  useEffect(() => {
+    api.lienReinitialisation(compte.id)
+      .then((r) => setEtat({ lien: `${window.location.origin}${r.lien}` }))
+      .catch((e) => setEtat({ erreur: e.message }));
+  }, [compte.id]);
+  const copier = async () => {
+    try { await navigator.clipboard.writeText(etat.lien); setCopie(true); } catch { setCopie(false); }
+  };
+  return (
+    <Modal titre="Lien de nouveau mot de passe" onClose={onClose} actions={<Button variant="secondary" onClick={onClose}>Fermer</Button>}>
+      <div className="stack" style={{ '--gap': '12px' }}>
+        <p style={{ margin: 0 }}>Transmettez ce lien à <strong>{compte.nom}</strong> ({compte.email}), par un moyen sûr : en main propre, par téléphone ou par son e-mail habituel.</p>
+        {etat.erreur && <Notice tone="danger" icon="alert">{etat.erreur}</Notice>}
+        {!etat.lien && !etat.erreur && <div className="skeleton" style={{ height: 44 }} />}
+        {etat.lien && (
+          <>
+            <input className="field__control" readOnly value={etat.lien} onFocus={(e) => e.target.select()} aria-label="Lien de réinitialisation" />
+            <div className="row" style={{ '--gap': '8px' }}>
+              <Button icon={copie ? 'check' : 'docLines'} onClick={copier}>{copie ? 'Copié' : 'Copier le lien'}</Button>
+              <span className="muted" style={{ fontSize: 13 }}>Valable 1 heure, une seule fois.</span>
+            </div>
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
 function SupprimerCompte({ compte, onClose, onSupprime }) {
   const [saisie, setSaisie] = useState('');
   const [erreur, setErreur] = useState('');
@@ -168,6 +200,7 @@ export default function Comptes() {
   const [role, setRole] = useState('');
   const { data, loading, error, recharger } = useAsync(() => api.comptes(recherche, role), [recherche, role]);
   const [erreur, setErreur] = useState('');
+  const [lienPour, setLienPour] = useState(null);
   const [aSupprimer, setASupprimer] = useState(null);
   const [info, setInfo] = useState('');
   const [refus, setRefus] = useState([]);
@@ -272,6 +305,11 @@ export default function Comptes() {
                         )}
                       </td>
                       <td className="cellule-action">
+                        {u.gerable && u.id !== utilisateur?.id && (
+                          <button type="button" className="icon-btn" onClick={() => setLienPour(u)} aria-label={`Créer un lien de nouveau mot de passe pour ${u.nom}`} title="Lien de nouveau mot de passe">
+                            <Icon name="lock" size={18} />
+                          </button>
+                        )}
                         {u.gerable && (
                           <button type="button" className="icon-btn icon-btn--danger" onClick={() => { setInfo(''); setASupprimer(u); }} aria-label={`Supprimer le compte de ${u.nom}`} title="Supprimer le compte">
                             <Icon name="trash" size={18} />
@@ -287,6 +325,7 @@ export default function Comptes() {
         </Card>
         <NouveauCompte onCree={recharger} />
       </div>
+      {lienPour && <LienReinitialisation compte={lienPour} onClose={() => setLienPour(null)} />}
       {groupe && (
         <SupprimerSelection
           comptes={choisis}

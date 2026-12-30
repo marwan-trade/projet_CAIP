@@ -107,7 +107,7 @@ server/
 
 - Sessions : cookie `HttpOnly`, `SameSite=Lax`, `Secure` en production ; 5 essais de connexion puis blocage 15 min.
 - Mot de passe oublié : tant qu'aucun service d'e-mail n'est branché, le lien s'affiche à l'écran
-  (`LIEN_REINITIALISATION_A_L_ECRAN=non` pour le désactiver) et apparaît dans les journaux du serveur.
+  (désactivé par défaut : `LIEN_REINITIALISATION_A_L_ECRAN=oui` ne sert qu'à une démonstration privée, et jamais pour les comptes de l'équipe). En attendant l'envoi d'e-mails, l'administrateur crée un lien depuis « Comptes » (icône cadenas) et le transmet à la personne.
 - Documents : PDF ou DOCX, 5 Mo max, type vérifié sur le contenu ; le conseiller ne voit que les documents partagés.
 
 | Adresse | Écran |
@@ -190,3 +190,11 @@ VITE_API_URL=http://localhost:3000
 - Comparaison détaillée de deux versions d'une analyse.
 - Messagerie conseiller, gestion des contenus et des comptes côté administrateur.
 - Traduire en anglais le contenu des pages (la navigation l'est déjà).
+
+## Sécurité
+
+- Connexion : 5 essais ratés par adresse internet et par compte, 20 par adresse internet (15 minutes de pause). Le compte n'est bloqué qu'après 30 échecs : un tiers ne peut plus bloquer votre compte en se trompant exprès.
+- Inscriptions : 5 par heure et par adresse internet. « Mot de passe oublié » : 5 par heure et par adresse, 3 par adresse e-mail. Analyses : 20 par heure et par candidat.
+- Fichiers déposés : décompression limitée (20 Mo par partie, 40 Mo au total) contre les fichiers piégés ; un fichier sans texte lisible est refusé avec un message clair.
+- Une adresse mal formée reçoit une erreur 400 au lieu d'arrêter le serveur.
+- En-têtes : Content-Security-Policy, Strict-Transport-Security (en production), Permissions-Policy, X-Frame-Options, X-Content-Type-Options.

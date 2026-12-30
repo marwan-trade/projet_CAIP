@@ -3,7 +3,7 @@ import { maintenant } from '../db.js';
 import { peutGerer, supprimerUtilisateur } from '../comptes.js';
 import { bool, echec, iso, texte } from '../http.js';
 import { initiales, role } from '../gardes.js';
-import { emailValide, hacherMotDePasse, jeton } from '../securite.js';
+import { emailValide, empreinte, hacherMotDePasse, jeton } from '../securite.js';
 import { etapesDemande, STATUT } from './candidat.js';
 
 const conseiller = role('conseiller');
@@ -245,6 +245,18 @@ export default function routesEquipe(routeur, ctx) {
     if (!actif) await db.run('DELETE FROM session_utilisateur WHERE utilisateur_id = ?', [u.id]);
     await ctx.journal(r.utilisateur.id, 'compte.modifie', `${u.email}${'actif' in c ? (actif ? ' réactivé' : ' désactivé') : ''}${nouveauRole !== u.role ? ` → ${nouveauRole}` : ''}`);
     return { ok: true };
+  });
+
+  // Lien de réinitialisation créé par l'administrateur, qui le transmet lui-même
+  // à la personne (en attendant l'envoi d'e-mails). Valable 1 heure, une fois.
+  routeur.post('/api/admin/comptes/:id/lien-reinitialisation', admin, async (r) => {
+    const u = await db.get('SELECT * FROM utilisateur WHERE id = ?', [Number(r.params.id)]);
+    if (!u) echec(404, 'Compte introuvable.');
+    if (u.id === r.utilisateur.id || !peutGerer(r.utilisateur, u)) echec(403, 'Vous ne pouvez pas créer de lien pour ce compte.');
+    const valeur = jeton();
+    await db.run('INSERT INTO reinitialisation_mot_de_passe (utilisateur_id, jeton_hash, expire_le, cree_le) VALUES (?, ?, ?, ?)', [u.id, empreinte(valeur), maintenant(3600 * 1000), maintenant()]);
+    await ctx.journal(r.utilisateur.id, 'mot_de_passe.lien_cree', `Lien de réinitialisation pour ${u.email}`);
+    return { lien: `/reinitialiser?jeton=${valeur}`, expireDans: 60 };
   });
 
   routeur.delete('/api/admin/comptes/:id', admin, async (r) => {

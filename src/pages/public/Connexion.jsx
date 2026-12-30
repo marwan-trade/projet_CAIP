@@ -20,6 +20,7 @@ function MotDePasseOublie({ onRetour }) {
   const [erreur, setErreur] = useState('');
   const [envoye, setEnvoye] = useState('');
   const [lienDemo, setLienDemo] = useState(null);
+  const [emailBranche, setEmailBranche] = useState(true);
   const [envoi, setEnvoi] = useState(false);
 
   const onSubmit = async (e) => {
@@ -34,6 +35,7 @@ function MotDePasseOublie({ onRetour }) {
     try {
       const r = await api.motDePasseOublie(email);
       setLienDemo(r.lienDemo);
+      setEmailBranche(r.emailBranche !== false);
       setEnvoye(email);
     } catch (err) {
       setErreur(err.champs?.email || err.message);
@@ -52,10 +54,17 @@ function MotDePasseOublie({ onRetour }) {
 
       {envoye ? (
         <>
-          <Notice tone="success" icon="mail" title="Vérifiez votre boîte e-mail">
-            Si un compte existe pour {envoye}, nous venons d’y envoyer un lien pour choisir un nouveau mot de passe.
-            Pensez à regarder dans les courriers indésirables.
-          </Notice>
+          {emailBranche ? (
+            <Notice tone="success" icon="mail" title="Vérifiez votre boîte e-mail">
+              Si un compte existe pour {envoye}, nous venons d’y envoyer un lien pour choisir un nouveau mot de passe.
+              Pensez à regarder dans les courriers indésirables.
+            </Notice>
+          ) : (
+            <Notice tone="info" icon="info" title="Demande enregistrée">
+              L’envoi d’e-mails n’est pas encore en service. Contactez l’équipe CAIP ou votre conseiller :
+              après vérification de votre identité, il vous transmettra un lien pour choisir un nouveau mot de passe.
+            </Notice>
+          )}
           {lienDemo && (
             <Notice tone="info" icon="info" title="Version de démonstration">
               L’envoi d’e-mails n’est pas encore branché. <Link to={lienDemo}>Choisir un nouveau mot de passe</Link>
@@ -126,7 +135,9 @@ export default function Connexion() {
   // Déjà connecté : direction son espace.
   if (utilisateur) {
     const espace = ESPACE[utilisateur.role];
-    return <Navigate to={suite && suite.startsWith(espace) ? suite : espace} replace />;
+    // On ne suit que des adresses internes de son propre espace (pas de « \\ », « // » ni de caractère de contrôle).
+    const sure = suite && (suite === espace || suite.startsWith(`${espace}/`) || suite.startsWith(`${espace}?`)) && !/[\\\s]|\/\//.test(suite);
+    return <Navigate to={sure ? suite : espace} replace />;
   }
 
   return (

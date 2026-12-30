@@ -9,6 +9,7 @@ import { assurerSuperAdmin } from './comptes.js';
 import { hacherMotDePasse } from './securite.js';
 import { creerRouteur, ErreurHttp, json, lireCorps } from './http.js';
 import { cookie, empreinte, lireCookies } from './securite.js';
+import { adresseIp } from './limites.js';
 import routesAuth from './routes/auth.js';
 import routesCandidat from './routes/candidat.js';
 import routesEquipe from './routes/equipe.js';
@@ -84,15 +85,51 @@ function servirFichier(req, res, chemin) {
   createReadStream(fichier).pipe(res);
 }
 
+// Politique de contenu : le navigateur n'exécute que les scripts du site et
+// ne charge les polices que chez Google Fonts.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "media-src 'self' https: blob:",
+  "connect-src 'self'",
+  "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 const serveur = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  const url = new URL(req.url, 'http://local');
+  res.setHeader('Content-Security-Policy', CSP);
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  if (PROD) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+  let url;
+  let chemin;
+  try {
+    url = new URL(req.url, 'http://local');
+    chemin = decodeURIComponent(url.pathname);
+  } catch {
+    // Adresse mal formée : on répond proprement au lieu de faire tomber le serveur.
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Adresse invalide.');
+  }
 
   if (!url.pathname.startsWith('/api/')) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { erreur: 'Méthode non autorisée.' });
-    return servirFichier(req, res, decodeURIComponent(url.pathname));
+    try {
+      return servirFichier(req, res, chemin);
+    } catch (e) {
+      console.error('[caip]', e);
+      if (!res.headersSent) res.writeHead(500);
+      return res.end();
+    }
   }
 
   try {
@@ -112,7 +149,7 @@ const serveur = createServer(async (req, res) => {
       query: Object.fromEntries(url.searchParams),
       corps: req.method === 'GET' ? {} : await lireCorps(req),
       utilisateur: await utilisateurCourant(req),
-      ip: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(),
+      ip: adresseIp(req),
     };
     for (const h of trouve.handlers) {
       const resultat = await h(r);
@@ -126,6 +163,9 @@ const serveur = createServer(async (req, res) => {
     json(res, 500, { erreur: 'Une erreur est survenue. Réessayez dans un instant.' });
   }
 });
+
+// Dernier filet : une erreur oubliée est écrite dans les journaux sans arrêter le site.
+process.on('unhandledRejection', (e) => console.error('[caip] erreur non gérée', e));
 
 serveur.listen(PORT, () => console.log(`[caip] Serveur prêt sur le port ${PORT} (base : ${db.client}).`));
 

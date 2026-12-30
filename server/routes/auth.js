@@ -3,9 +3,17 @@ import { maintenant } from '../db.js';
 import { echec, texte } from '../http.js';
 import { connecte, publicUtilisateur } from '../gardes.js';
 import { emailValide, empreinte, hacherMotDePasse, jeton, MOT_DE_PASSE_MIN, verifierMotDePasse } from '../securite.js';
+import { atteinte, compter, effacer, minutesRestantes } from '../limites.js';
 
 const DUREE = 7 * 24 * 3600;
-const ESSAIS_MAX = 5;
+const QUART_HEURE = 15 * 60 * 1000;
+const HEURE = 60 * 60 * 1000;
+// Essais ratés : 5 par adresse internet et par compte, 20 par adresse internet.
+// Le compte lui-même n'est bloqué qu'après 30 échecs (attaque venant de partout) :
+// quelqu'un d'autre ne peut donc plus bloquer votre compte en se trompant exprès.
+const ESSAIS_IP_COMPTE = 5;
+const ESSAIS_IP = 20;
+const ESSAIS_MAX = 30;
 const BLOCAGE_MIN = 15;
 
 export default function routesAuth(routeur, ctx) {
@@ -33,6 +41,7 @@ export default function routesAuth(routeur, ctx) {
   routeur.get('/api/auth/moi', connecte, (r) => publicUtilisateur(r.utilisateur));
 
   routeur.post('/api/auth/inscription', async (r) => {
+    if (!compter(`inscription:${r.ip}`, 5, HEURE)) echec(429, 'Trop de comptes créés depuis cette connexion. Réessayez dans une heure.');
     const nom = texte(r.corps.nom, 120);
     const email = texte(r.corps.email, 255).toLowerCase();
     const mdp = String(r.corps.password || '');
@@ -59,8 +68,18 @@ export default function routesAuth(routeur, ctx) {
   routeur.post('/api/auth/connexion', async (r) => {
     const email = texte(r.corps.email, 255).toLowerCase();
     const mdp = String(r.corps.password || '');
+    const cleIp = `connexion:${r.ip}`;
+    const cleIpCompte = `connexion:${r.ip}:${email}`;
+    if (atteinte(cleIp, ESSAIS_IP) || atteinte(cleIpCompte, ESSAIS_IP_COMPTE)) {
+      const cle = atteinte(cleIpCompte, ESSAIS_IP_COMPTE) ? cleIpCompte : cleIp;
+      echec(429, `Trop d’essais. Réessayez dans ${minutesRestantes(cle)} minutes ou choisissez « Mot de passe oublié ».`);
+    }
     const u = await db.get('SELECT * FROM utilisateur WHERE email = ?', [email]);
-    const refus = () => echec(401, 'E-mail ou mot de passe incorrect.');
+    const refus = () => {
+      compter(cleIp, ESSAIS_IP, QUART_HEURE);
+      compter(cleIpCompte, ESSAIS_IP_COMPTE, QUART_HEURE);
+      echec(401, 'E-mail ou mot de passe incorrect.');
+    };
     if (!u) {
       await hacherMotDePasse(mdp); // même durée de réponse, que le compte existe ou non
       refus();
@@ -76,6 +95,7 @@ export default function routesAuth(routeur, ctx) {
       refus();
     }
     if (!Number(u.actif)) echec(403, 'Ce compte est désactivé. Contactez l’administrateur.');
+    effacer(cleIpCompte);
     await ouvrirSession(r, u);
     if (u.role !== 'candidat') await ctx.journal(u.id, 'connexion', `Connexion ${u.role}`);
     return publicUtilisateur(u);
@@ -91,19 +111,23 @@ export default function routesAuth(routeur, ctx) {
   routeur.post('/api/auth/mot-de-passe-oublie', async (r) => {
     const email = texte(r.corps.email, 255).toLowerCase();
     if (!emailValide(email)) echec(400, 'Adresse e-mail invalide.', { email: 'Adresse e-mail invalide.' });
-    const u = await db.get('SELECT id FROM utilisateur WHERE email = ? AND actif = 1', [email]);
+    if (!compter(`oubli:${r.ip}`, 5, HEURE) || !compter(`oubli:${email}`, 3, HEURE)) echec(429, 'Trop de demandes. Réessayez dans une heure.');
+    const u = await db.get('SELECT id, role FROM utilisateur WHERE email = ? AND actif = 1', [email]);
     let lienDemo = null;
     if (u) {
       const valeur = jeton();
       await db.run('INSERT INTO reinitialisation_mot_de_passe (utilisateur_id, jeton_hash, expire_le, cree_le) VALUES (?, ?, ?, ?)', [u.id, empreinte(valeur), maintenant(3600 * 1000), maintenant()]);
       const lien = `/reinitialiser?jeton=${valeur}`;
-      // Pas encore de service d'envoi d'e-mails : le lien est écrit dans les journaux du serveur
-      // et, en démonstration, renvoyé à l'écran.
-      console.log(`[caip] Lien de réinitialisation pour ${email} : ${lien}`);
-      if (process.env.LIEN_REINITIALISATION_A_L_ECRAN !== 'non') lienDemo = lien;
+      // Pas encore de service d'envoi d'e-mails. Le lien n'est JAMAIS affiché à
+      // l'écran par défaut : sinon n'importe qui pourrait prendre un compte en
+      // connaissant seulement son adresse. L'administrateur peut créer un lien
+      // pour un utilisateur depuis « Comptes ». Pour une démonstration privée
+      // seulement, LIEN_REINITIALISATION_A_L_ECRAN=oui l'affiche, et jamais pour
+      // un compte de l'équipe (administrateur, conseiller, centre).
+      if (process.env.LIEN_REINITIALISATION_A_L_ECRAN === 'oui' && u.role === 'candidat') lienDemo = lien;
     }
     // Même réponse que le compte existe ou non.
-    return { ok: true, lienDemo };
+    return { ok: true, lienDemo, emailBranche: false };
   });
 
   routeur.post('/api/auth/reinitialiser', async (r) => {

@@ -37,7 +37,8 @@ export function lireZip(buf) {
     const nom = buf.toString('utf8', p + 46, p + 46 + lNom);
     const debut = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
     const brut = buf.subarray(debut, debut + taille);
-    entrees.push({ nom, data: methode === 0 ? Buffer.from(brut) : inflateRawSync(brut) });
+    // Limite contre les fichiers piégés (voir extraction.js).
+    entrees.push({ nom, data: methode === 0 ? Buffer.from(brut) : inflateRawSync(brut, { maxOutputLength: 40 * 1024 * 1024 }) });
     p += 46 + lNom + lExtra + lCom;
   }
   return entrees;

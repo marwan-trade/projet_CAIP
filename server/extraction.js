@@ -2,6 +2,21 @@
 // Suffisant pour l'analyse par règles ; un PDF scanné (image) ne donne pas de texte.
 import { inflateRawSync, inflateSync } from 'node:zlib';
 
+// Un fichier compressé piégé peut « gonfler » de 600 Ko à plusieurs Go et faire
+// tomber le serveur : on arrête la décompression au-delà de ces limites.
+const MAX_PARTIE = 20 * 1024 * 1024;
+const MAX_TOTAL = 40 * 1024 * 1024;
+
+export class FichierIllisible extends Error {}
+const gonfler = (fn, data) => {
+  try {
+    return fn(data, { maxOutputLength: MAX_PARTIE });
+  } catch (e) {
+    if (e.code === 'ERR_BUFFER_TOO_LARGE' || /larger than|maxOutputLength|buffer/i.test(e.message)) throw new FichierIllisible('Fichier trop volumineux une fois décompressé.');
+    throw e;
+  }
+};
+
 // ---------- DOCX : une archive ZIP qui contient word/document.xml ----------
 function lireZip(buf, cible) {
   // Fin du répertoire central : signature 0x06054b50, cherchée depuis la fin.
@@ -24,7 +39,8 @@ function lireZip(buf, cible) {
     if (nom === cible) {
       const debut = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
       const data = buf.subarray(debut, debut + taille);
-      return methode === 0 ? data : inflateRawSync(data);
+      if (taille > MAX_PARTIE) throw new FichierIllisible('Fichier trop volumineux une fois décompressé.');
+      return methode === 0 ? data : gonfler(inflateRawSync, data);
     }
     p += 46 + lNom + lExtra + lCom;
   }
@@ -119,6 +135,7 @@ function lireCarte(flux, carte) {
 function textePdf(buf) {
   const brut = buf.toString('latin1');
   const flux = [];
+  let total = 0;
   const re = /(?<!end)stream\r?\n/g;
   let m;
   while ((m = re.exec(brut))) {
@@ -130,10 +147,13 @@ function textePdf(buf) {
     re.lastIndex = fin + 9;
     if (/FlateDecode/.test(entete)) {
       try {
-        data = inflateSync(data);
-      } catch {
-        try { data = inflateSync(data.subarray(0, data.length - 1)); } catch { continue; }
+        data = gonfler(inflateSync, data);
+      } catch (e) {
+        if (e instanceof FichierIllisible) throw e;
+        try { data = gonfler(inflateSync, data.subarray(0, data.length - 1)); } catch (e2) { if (e2 instanceof FichierIllisible) throw e2; continue; }
       }
+      total += data.length;
+      if (total > MAX_TOTAL) throw new FichierIllisible('Fichier trop volumineux une fois décompressé.');
     } else if (/Filter/.test(entete)) {
       continue; // images et autres filtres : rien à lire
     }
@@ -153,7 +173,8 @@ export function extraireTexte(buf, nomFichier) {
   try {
     const texte = ext === 'docx' ? texteDocx(buf) : ext === 'pdf' ? textePdf(buf) : '';
     return texte.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
-  } catch {
+  } catch (e) {
+    if (e instanceof FichierIllisible) throw e;
     return '';
   }
 }

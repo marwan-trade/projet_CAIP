@@ -1815,3 +1815,6 @@ button.link-arrow { background: none; border: 0; padding: 0; cursor: pointer; fo
 }
 @media (prefers-reduced-motion: reduce) { .vitrine__page, .vitrine__zoom { transition: none; } .vitrine__carte .vitrine__page { transform: none; } }
 .galerie-carte__badge--premium { background: linear-gradient(135deg, #C9A227, #E8730C); }
+.cellule-action { white-space: nowrap; }
+.cellule-action .icon-btn { display: inline-grid; vertical-align: middle; }
+.cellule-action .icon-btn + .icon-btn { margin-left: 4px; }
