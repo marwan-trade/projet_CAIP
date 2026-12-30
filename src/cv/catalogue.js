@@ -114,7 +114,7 @@ export const PALETTES = {
   violet: { nom: 'Violet', couleurs: c('#3B2A55', '#7C4DC4', '#E3D7F3', '#F6F1FC') },
 };
 
-export const designParId = (id) => DESIGNS.find((d) => d.id === id) || LETTRES.find((d) => d.id === id) || null;
+export const designParId = (id) => DESIGNS.find((d) => d.id === id) || LETTRES.find((d) => d.id === id) || VITRINE.find((d) => d.id === id) || null;
 export const designsDuMetier = (metier) => DESIGNS.filter((d) => d.metier === metier);
 
 // Couleurs effectives : celles du design, ou la palette choisie par le candidat.
@@ -178,3 +178,90 @@ export const compterCrochets = (d) => textesDe(d).reduce((n, t) => n + (t.match(
 
 // Les lignes non vides d'un texte saisi (une ligne = une puce).
 export const lignes = (t) => String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);
+
+// ---------------------------------------------------------------------------
+// Modèles « vitrine » : designs très travaillés montrés sur la page d'accueil.
+// Ils ne sont pas dans la galerie des candidats. Exemples entièrement remplis
+// (personnes fictives).
+// ---------------------------------------------------------------------------
+export const VITRINE = [
+  { id: 'v-lingot', nom: 'Lingot', metier: 'compta', mise: 'v-lingot', couleurs: c('#0E1B3D', '#C9A227', '#2A3A66', '#F6F1E1'), accroche: 'Barre latérale marine, filets or, monogramme en filigrane' },
+  { id: 'v-cargo', nom: 'Cargo', metier: 'logis', mise: 'v-cargo', couleurs: c('#0F2742', '#F07C1E', '#FCE3CF', '#F3F5F8'), accroche: 'En-tête en biseau, frise du parcours, filigrane incliné' },
+  { id: 'v-lotus', nom: 'Lotus', metier: 'sante', mise: 'v-lotus', couleurs: c('#0B5D57', '#1FA38F', '#CFEDE2', '#F2FAF7'), accroche: 'Formes douces, titres en pastille, filigrane vertical' },
+  { id: 'v-blueprint', nom: 'Blueprint', metier: 'maint', mise: 'v-blueprint', couleurs: c('#1F2933', '#F2B705', '#E4E7EB', '#F7F8FA'), accroche: 'Bandes verticales, barres de niveau, esprit plan technique' },
+  { id: 'v-velours', nom: 'Velours', metier: 'vente', mise: 'v-velours', couleurs: c('#3D1F3A', '#E4572E', '#F9D8CC', '#FFF8F5'), accroche: 'Colonne prune, cercles corail, filigrane en hauteur' },
+  { id: 'v-signature', nom: 'Signature', metier: 'compta', mise: 'v-signature', couleurs: c('#1E2A38', '#B08D57', '#E8DCC6', '#FBF8F2'), accroche: 'Papier crème, typographie à empattements, double filet' },
+];
+
+export const EXEMPLES_VITRINE = {
+  compta: {
+    nom: 'Hodan Ali Farah', poste: 'Responsable comptable', tel: '+253 77 12 34 56', email: 'hodan.farah@mail.dj', ville: 'Plateau du Serpent, Djibouti',
+    profil: 'Comptable avec 6 ans d’expérience en cabinet et en entreprise. Clôtures mensuelles en 5 jours, fiscalité djiboutienne et encadrement d’une équipe de 3 personnes.',
+    experiences: [
+      { titre: 'Responsable comptable — Groupe Port Horizon', dates: '2022 – 2026', missions: ['Pilote la clôture mensuelle de 4 sociétés, réduite de 9 à 5 jours', 'Encadre 3 comptables et valide 1 200 écritures par mois', 'Prépare la liasse fiscale et les déclarations de TVA'] },
+      { titre: 'Comptable — Cabinet Audit Mer Rouge', dates: '2019 – 2022', missions: ['Tient la comptabilité de 25 clients PME', 'Réalise les rapprochements bancaires et le suivi des créances'] },
+    ],
+    formations: ['Master Comptabilité, contrôle, audit · Université de Djibouti · 2019', 'Licence Gestion · Université de Djibouti · 2017'],
+    competences: 'Clôtures et consolidation, fiscalité et TVA, contrôle de gestion, encadrement, audit interne',
+    outils: 'Sage 100, Excel avancé, Power BI, Odoo',
+    langues: 'Français (courant), Somali (maternelle), Anglais (professionnel), Arabe (intermédiaire)',
+    extra: { titre: 'Certifications', texte: 'Excel expert — 2023\nIFRS : les fondamentaux — 2024' },
+    rubriques: [],
+  },
+  logis: {
+    nom: 'Abdourahman Said Omar', poste: 'Chef d’équipe logistique', tel: '+253 77 45 67 89', email: 'a.said.omar@mail.dj', ville: 'Balbala, Djibouti',
+    profil: 'Chef d’équipe en entrepôt portuaire. 8 ans de terrain, du quai à la planification : 120 conteneurs traités par semaine et zéro accident sur 3 ans.',
+    experiences: [
+      { titre: 'Chef d’équipe — Terminal Doraleh Logistics', dates: '2021 – 2026', missions: ['Organise le travail de 14 agents en 3 équipes', 'Traite 120 conteneurs par semaine avec le WMS', 'Réduit les écarts d’inventaire de 4 % à 0,8 %'] },
+      { titre: 'Agent logistique — Djibouti Transit Services', dates: '2017 – 2021', missions: ['Prépare 80 commandes par jour', 'Conduit chariots et reach stackers en sécurité'] },
+    ],
+    formations: ['BTS Transport et logistique · Lycée technique de Djibouti · 2017', 'CACES R489 catégories 3 et 5 · 2020'],
+    competences: 'Gestion des stocks, planification, management d’équipe, sécurité, documents de transit',
+    outils: 'WMS, SAP EWM, Excel, scanners RF',
+    langues: 'Français (courant), Afar (maternelle), Somali (courant), Anglais (intermédiaire)',
+    extra: { titre: 'Permis et habilitations', texte: 'Permis B et C\nCACES R489 cat. 3 et 5\nSauveteur secouriste du travail' },
+    rubriques: [],
+  },
+  sante: {
+    nom: 'Fatouma Youssouf Ahmed', poste: 'Infirmière diplômée d’État', tel: '+253 77 98 76 54', email: 'fatouma.ya@mail.dj', ville: 'Héron, Djibouti',
+    profil: 'Infirmière en médecine et urgences, attentive au confort et à la sécurité des patients. Habituée au travail de nuit et aux équipes pluridisciplinaires.',
+    experiences: [
+      { titre: 'Infirmière — Hôpital Général Peltier', dates: '2021 – 2026', missions: ['Prend en charge 12 patients par poste en médecine interne', 'Assure l’accueil et le tri aux urgences', 'Forme 6 étudiants infirmiers par an'] },
+      { titre: 'Infirmière — Centre de santé de Balbala', dates: '2019 – 2021', missions: ['Consultations de vaccination : 40 enfants par semaine', 'Éducation thérapeutique des patients diabétiques'] },
+    ],
+    formations: ['Diplôme d’État infirmier · Institut supérieur des sciences de la santé · 2019', 'Formation urgences vitales AFGSU 2 · 2022'],
+    competences: 'Soins techniques, tri aux urgences, éducation du patient, hygiène, transmissions',
+    outils: 'Dossier patient informatisé, pompes et moniteurs, protocoles d’hygiène',
+    langues: 'Français (courant), Somali (maternelle), Arabe (intermédiaire), Anglais (notions)',
+    extra: { titre: 'Qualités', texte: 'Calme dans l’urgence\nÉcoute et douceur\nRigueur des protocoles' },
+    rubriques: [],
+  },
+  maint: {
+    nom: 'Ibrahim Moussa Daher', poste: 'Technicien de maintenance industrielle', tel: '+253 77 23 45 67', email: 'ibrahim.daher@mail.dj', ville: 'Arhiba, Djibouti',
+    profil: 'Technicien polyvalent : électricité, automatismes et hydraulique. Maintenance préventive de lignes de production et dépannage rapide.',
+    experiences: [
+      { titre: 'Technicien de maintenance — Djibouti Cimenterie', dates: '2020 – 2026', missions: ['Assure la maintenance préventive de 35 machines', 'Réduit les arrêts non planifiés de 22 %', 'Met à jour 300 fiches dans la GMAO'] },
+      { titre: 'Électricien industriel — EDD', dates: '2017 – 2020', missions: ['Câble et met en service 12 armoires électriques', 'Intervient sur postes HTA en équipe'] },
+    ],
+    formations: ['BTS Maintenance des systèmes · Lycée industriel et commercial · 2017', 'Habilitation électrique B2V BR H0 · 2024'],
+    competences: 'Électricité industrielle, automates, hydraulique, pneumatique, lecture de schémas',
+    outils: 'GMAO, Siemens TIA Portal, multimètre, caméra thermique',
+    langues: 'Français (courant), Somali (maternelle), Anglais (professionnel)',
+    extra: { titre: 'Habilitations', texte: 'B2V BR H0 — 2024\nTravail en hauteur — 2023' },
+    rubriques: [],
+  },
+  vente: {
+    nom: 'Kadra Mohamed Hassan', poste: 'Responsable de boutique', tel: '+253 77 34 56 78', email: 'kadra.mh@mail.dj', ville: 'Centre-ville, Djibouti',
+    profil: 'Responsable de boutique prêt-à-porter. Je fais grandir le chiffre d’affaires par le conseil, la vitrine et une équipe motivée.',
+    experiences: [
+      { titre: 'Responsable de boutique — Maison Bab el Mandeb', dates: '2022 – 2026', missions: ['Fait progresser le chiffre d’affaires de 18 % en 2 ans', 'Recrute et anime une équipe de 6 vendeuses', 'Renouvelle la vitrine chaque mois'] },
+      { titre: 'Vendeuse conseil — Galerie du Héron', dates: '2019 – 2022', missions: ['Conseille 50 clientes par jour', 'Atteint 115 % de l’objectif annuel'] },
+    ],
+    formations: ['BTS Management commercial opérationnel · 2019', 'Formation visual merchandising · 2023'],
+    competences: 'Vente conseil, management, merchandising, gestion des stocks, fidélisation',
+    outils: 'Caisse, Excel, Instagram et WhatsApp Business',
+    langues: 'Français (courant), Somali (maternelle), Arabe (courant), Anglais (intermédiaire)',
+    extra: { titre: 'Réalisations', texte: 'Meilleure boutique du réseau 2024\nCarte fidélité : 900 clientes inscrites' },
+    rubriques: [],
+  },
+};

@@ -3,11 +3,11 @@ import { useLang } from '../../i18n.jsx';
 import { Doorway, Logo, Swoosh } from '../../components/Brand.jsx';
 import { Badge, Button, Card } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
-import Vignette from '../../components/Vignette.jsx';
+import VitrineCv from '../../components/VitrineCv.jsx';
 import PartnerLogos from '../../components/PartnerLogos.jsx';
 
 const PORTES = [
-  { n: '01', titre: 'Votre CV', texte: 'Huit modèles prêts à remplir, en DOCX ou PDF, et un guide qui dit quoi écrire dans chaque rubrique.', icon: 'docLines' },
+  { n: '01', titre: 'Votre CV', texte: '15 modèles de CV et 4 lettres à modifier en ligne, puis à télécharger en PDF ou en Word.', icon: 'docLines' },
   { n: '02', titre: 'Votre lettre', texte: 'Cinq modèles de lettre, de la réponse à une offre à la candidature spontanée.', icon: 'mail' },
   { n: '03', titre: "L'analyse", texte: 'Déposez votre candidature : en moins d’une minute, vos points forts, vos points faibles et quoi corriger en premier.', icon: 'chart' },
   { n: '04', titre: "L'entretien", texte: 'Les questions qu’on vous posera, classées par thème, avec ce que le recruteur cherche vraiment.', icon: 'chat' },
@@ -132,23 +132,12 @@ export default function Accueil() {
           <div className="section__head section__head--row">
             <div className="stack" style={{ '--gap': '8px' }}>
               <span className="eyebrow">Modèles</span>
-              <h2 className="section__title">Partez d’une base solide</h2>
+              <h2 className="section__title">Des CV qui donnent envie d’être lus</h2>
+              <p className="muted section__lead">Des designs travaillés pour chaque métier : bandes de couleur, frises du parcours, barres de compétences, filigranes. Vous remplissez, la mise en page suit.</p>
             </div>
-            <Link to="/connexion" className="link-arrow">Voir toute la bibliothèque <Icon name="chevRight" size={18} /></Link>
+            <Button to="/connexion?mode=inscription" icon="docLines">Créer mon CV</Button>
           </div>
-          <div className="grid-auto" style={{ '--min': '160px' }}>
-            {[
-              ['CV Classique', 'classique', '#1a4bff'],
-              ['CV Moderne', 'colonne', '#1a4bff'],
-              ['CV Premier emploi', 'classique', '#0e7a4f'],
-              ['Lettre de motivation', 'lettre', '#1a4bff'],
-            ].map(([nom, style, accent]) => (
-              <Card key={nom} interactive className="template-card" to="/connexion">
-                <Vignette style={style} accent={accent} />
-                <strong>{nom}</strong>
-              </Card>
-            ))}
-          </div>
+          <VitrineCv />
         </section>
 
         <section id="confidentialite" className="container section">

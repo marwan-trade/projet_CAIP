@@ -1,7 +1,7 @@
 // Rendu PDF vectoriel d'une page composée (src/cv/mise-en-page.js), avec pdf-lib.
 // Le texte reste du vrai texte (sélectionnable, lisible par les logiciels de
 // recrutement). Si le contenu dépasse une page, il continue sur la suivante.
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import { composerPage } from '../../src/cv/mise-en-page.js';
 
 const INTERLIGNE = 1.3;
@@ -24,7 +24,7 @@ export async function pagePdf(page, meta = {}) {
   };
   const permis = new Set(F.sans.r.getCharacterSet());
   // Les polices standard ne couvrent que l'alphabet latin : le reste est remplacé.
-  const propre = (s) => Array.from(String(s ?? '').replace(/[▪■●◆]/g, '•').replace(/[\u2010\u2011]/g, '-').replace(/\u00A0|\u202F/g, ' ')).map((c) => (c === '\n' || permis.has(c.codePointAt(0)) ? c : '?')).join('');
+  const propre = (s) => Array.from(String(s ?? '').replace(/[▪■●◆♥]/g, '•').replace(/▸/g, '›').replace(/[\u2010\u2011]/g, '-').replace(/\u00A0|\u202F/g, ' ')).map((c) => (c === '\n' || permis.has(c.codePointAt(0)) ? c : '?')).join('');
 
   const L = page.largeur;
   const H = page.hauteur;
@@ -94,6 +94,17 @@ export async function pagePdf(page, meta = {}) {
   function paragraphe(cur, texte, x, w, o) {
     const font = o.font;
     const t = o.taille;
+    if (o.espacement) {
+      // Texte espacé (une ligne courte) : lettre par lettre.
+      const lh0 = t * (o.interligne || INTERLIGNE);
+      besoin(cur, lh0);
+      const s0 = propre(texte);
+      const larg = font.widthOfTextAtSize(s0, t) + o.espacement * (s0.length - 1);
+      let xx = o.align === 'centre' ? x + (w - larg) / 2 : o.align === 'droite' ? x + w - larg : x;
+      for (const ch of s0) { dessinerTexte(cur, ch, xx, cur.y, font, t, o.couleur); xx += font.widthOfTextAtSize(ch, t) + o.espacement; }
+      cur.y += lh0;
+      return;
+    }
     const lh = t * (o.interligne || INTERLIGNE);
     const lignes = couper(texte, font, t, w);
     lignes.forEach((l, i) => {
@@ -117,7 +128,7 @@ export async function pagePdf(page, meta = {}) {
       case 'texte': {
         if (!String(el.texte).trim()) return;
         cur.y += el.avant || 0;
-        paragraphe(cur, el.texte, x, w, { font: fontDe(el), taille: el.taille, couleur: el.couleur, align: el.align, interligne: el.interligne });
+        paragraphe(cur, el.texte, x, w, { font: fontDe(el), taille: el.taille, couleur: el.couleur, align: el.align, interligne: el.interligne, espacement: el.espacement });
         cur.y += el.apres || 0;
         return;
       }
@@ -142,6 +153,10 @@ export async function pagePdf(page, meta = {}) {
           dessinerTexte(cur, s, x + (w - tw) / 2, cur.y + 3, font, t, el.couleur);
           trait(cur, x, cur.y + t * INTERLIGNE + 6, x + w, cur.y + t * INTERLIGNE + 6, 0.8, el.couleurLigne);
           cur.y += 6;
+        } else if (el.style === 'pilule') {
+          rect(cur, 2, x, cur.y - 2, tw + 20, t * INTERLIGNE + 5, el.couleurLigne, 9);
+          dessinerTexte(cur, s, x + 10, cur.y + 1, font, t, el.couleur);
+          cur.y += 2;
         } else if (el.style === 'barre') {
           rect(cur, 2, x, milieu - 1.5, 14, 3, el.couleurLigne, 1.5);
           dessinerTexte(cur, s, x + 20, cur.y, font, t, el.couleur);
@@ -169,6 +184,7 @@ export async function pagePdf(page, meta = {}) {
         for (const it of el.items) {
           besoin(cur, el.taille * INTERLIGNE);
           if (carre) rect(cur, 2, x, cur.y + el.taille * 0.32, 3.6, 3.6, el.couleurPuce);
+          else if (el.symbole === '◆' && !cur.sec) { const p = cur.p; const cy = cur.y + el.taille * 0.5; ops(p, 2).push((pg) => pg.drawSvgPath('M 3 0 L 6 3 L 3 6 L 0 3 Z', { x, y: H - cy + 3, color: hex(el.couleurPuce) })); }
           else dessinerTexte(cur, propre(el.symbole), x, cur.y, font, el.taille, el.couleurPuce);
           paragraphe(cur, it, x + 10, w - 10, { font, taille: el.taille, couleur: el.couleur });
           cur.y += 2.5;
@@ -214,6 +230,7 @@ export async function pagePdf(page, meta = {}) {
         const mesure = { p: 0, y: 0, bas: Infinity, hautSuite: 0, sec: true };
         for (const e of el.elements) placer(e, x + pad, w - 2 * pad, mesure);
         const h = mesure.y + 2 * pad;
+        cur.y += el.avant || 0;
         if (!cur.sec && h <= cur.bas - cur.hautSuite) besoin(cur, h);
         const p0 = cur.p;
         const y0 = cur.y;
@@ -228,6 +245,7 @@ export async function pagePdf(page, meta = {}) {
             const c = { ...cur, p };
             if (el.bord) rect(c, 1, x - 0.8, y1 - 0.8, w + 1.6, y2 - y1 + 1.6, el.bord, 6);
             rect(c, 1, x, y1, w, y2 - y1, el.fond, 6);
+            if (el.bordGauche) rect(c, 1, x, y1, 3, y2 - y1, el.bordGauche);
           }
         }
         cur.y += el.apres || 0;
@@ -264,7 +282,7 @@ export async function pagePdf(page, meta = {}) {
               ops(p, 2).push((pg) => pg.drawCircle({ x: cx, y: H - y, size: 3, color: hex(i < it.n ? el.couleur : el.couleurVide) }));
             }
           }
-          paragraphe(cur, it.label, x, w - 48, { font, taille: el.taille, couleur: '#1B2033' });
+          paragraphe(cur, it.label, x, w - 48, { font, taille: el.taille, couleur: el.couleurTexte || '#1B2033' });
           cur.y += 3;
         }
         return;
@@ -272,6 +290,23 @@ export async function pagePdf(page, meta = {}) {
       case 'espace':
         cur.y += el.h || 0;
         return;
+      case 'filet':
+        cur.y += el.avant || 0;
+        rect(cur, 2, x, cur.y, el.largeur, el.epaisseur, el.couleur);
+        cur.y += el.epaisseur + (el.apres || 0);
+        return;
+      case 'barres': {
+        const font = fontDe(el, false);
+        for (const it of el.items) {
+          besoin(cur, el.taille * INTERLIGNE + 11);
+          paragraphe(cur, it.label, x, w, { font, taille: el.taille, couleur: el.couleurTexte || '#1B2033' });
+          cur.y += 1;
+          rect(cur, 2, x, cur.y, w, 4, el.couleurVide, 2);
+          rect(cur, 2, x, cur.y, (w * it.n) / 100, 4, el.couleur, 2);
+          cur.y += 9;
+        }
+        return;
+      }
       default:
     }
   }
@@ -290,7 +325,7 @@ export async function pagePdf(page, meta = {}) {
       for (const el of c.elements) placer(el, xx + pg, cw - pg - pd, cur);
       cur.y += pb;
       fins.push(cur);
-      places.push({ x: xx, w: cw, fond: c.fond });
+      places.push({ x: xx, w: cw, fond: c.fond, bordGauche: c.bordGauche, bordDroit: c.bordDroit });
       xx += cw + gouttiere;
     }
     const fin = fins.reduce((a, b) => (b.p > a.p || (b.p === a.p && b.y > a.y) ? b : a), fins[0]);
@@ -307,7 +342,10 @@ export async function pagePdf(page, meta = {}) {
     const [bt, bd, bb, bg] = P(b.padding);
     const m = colonnes(b.colonnes, bg, L - bg - bd, bt, 14, { bas: Infinity, hautSuite: 0, sec: true });
     const hb = m.fin.y + bb;
-    rect(cur0, 0, 0, 0, L, hb, b.fond);
+    if (b.fond && b.forme === 'biseau') {
+      const bz = b.biseau || 24;
+      ops(0, 0).push((pg) => pg.drawSvgPath(`M 0 0 H ${L} V ${hb - bz} L 0 ${hb} Z`, { x: 0, y: H, color: hex(b.fond) }));
+    } else if (b.fond) rect(cur0, 0, 0, 0, L, hb, b.fond);
     colonnes(b.colonnes, bg, L - bg - bd, bt, 14, { bas: Infinity, hautSuite: 0 });
     y = hb;
     if (b.bordBas) { rect(cur0, 0, 0, y, L, b.bordBas.epaisseur, b.bordBas.couleur); y += b.bordBas.epaisseur; }
@@ -341,7 +379,11 @@ export async function pagePdf(page, meta = {}) {
   for (let p = 0; p < nbPages; p++) {
     const c = { p, y: 0 };
     const haut = p === 0 ? (page.lateralPleinePage ? 0 : yCorps - ct) : 0;
-    for (const pl of places) if (pl.fond) rect(c, 0, pl.x, haut, pl.w, H - haut - pied, pl.fond);
+    for (const pl of places) {
+      if (pl.fond) rect(c, 0, pl.x, haut, pl.w, H - haut - pied, pl.fond);
+      if (pl.bordDroit) rect(c, 0, pl.x + pl.w - pl.bordDroit.epaisseur, haut, pl.bordDroit.epaisseur, H - haut - pied, pl.bordDroit.couleur);
+      if (pl.bordGauche) rect(c, 0, pl.x, p === 0 ? y : hautSuite, pl.bordGauche.epaisseur, (p === 0 ? bas - y : bas - hautSuite), pl.bordGauche.couleur);
+    }
     if (page.corps.separateur && places.length > 1) {
       const sx = places[0].x + places[0].w + (page.corps.gouttiere || 0) / 2;
       ops(p, 1).push((pg) => pg.drawLine({ start: { x: sx, y: H - (p === 0 ? y : hautSuite) }, end: { x: sx, y: H - bas }, thickness: 0.8, color: hex(page.corps.separateur), dashArray: [3, 3] }));
@@ -357,6 +399,33 @@ export async function pagePdf(page, meta = {}) {
       });
     }
   }
+
+  // Fond de page, formes décoratives, bandes verticales et filigrane, sur chaque page.
+  const forme = (x) => (pg) => {
+    const op = x.opacite ?? 1;
+    if (x.forme === 'rect') pg.drawRectangle({ x: x.x, y: H - x.y - x.h, width: x.w, height: x.h, color: hex(x.couleur), opacity: op });
+    else if (x.forme === 'anneau') pg.drawCircle({ x: x.cx, y: H - x.cy, size: x.r - x.epaisseur / 2, borderColor: hex(x.couleur), borderWidth: x.epaisseur, borderOpacity: op });
+    else pg.drawCircle({ x: x.cx, y: H - x.cy, size: x.r, color: hex(x.couleur), opacity: op });
+  };
+  pages.forEach((couches, p) => {
+    const derriere = (page.decor || []).filter((x) => !x.dessus && (p === 0 || x.forme === 'rect')).map(forme);
+    couches[0].unshift(...(page.fond ? [(pg) => pg.drawRectangle({ x: 0, y: 0, width: L, height: H, color: hex(page.fond) })] : []), ...derriere);
+    if (p === 0) couches[2].push(...(page.decor || []).filter((x) => x.dessus).map(forme));
+    for (const bd of page.bandes || []) couches[2].push((pg) => pg.drawRectangle({ x: bd.x, y: 0, width: bd.largeur, height: H, color: hex(bd.couleur) }));
+    const fg = page.filigrane;
+    if (fg) {
+      couches[2].push((pg) => {
+        const font = fg.police === 'serif' ? F.serif.b : F.sans.b;
+        const s = propre(fg.texte);
+        const tw = font.widthOfTextAtSize(s, fg.taille);
+        const a = ((fg.angle || 0) * Math.PI) / 180;
+        const cx = (fg.cx ?? 0.5) * L;
+        const cy = H - (fg.cy ?? 0.5) * H;
+        const hh = fg.taille * 0.35;
+        pg.drawText(s, { x: cx - (tw / 2) * Math.cos(a) + hh * Math.sin(a), y: cy - (tw / 2) * Math.sin(a) - hh * Math.cos(a), size: fg.taille, font, color: hex(fg.couleur), opacity: fg.opacite, rotate: degrees(fg.angle || 0) });
+      });
+    }
+  });
 
   for (const couches of pages) {
     const pg = pdf.addPage([L, H]);

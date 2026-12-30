@@ -1777,3 +1777,40 @@ button.link-arrow { background: none; border: 0; padding: 0; cursor: pointer; fo
   .modal .modal__box { width: 100%; }
   .modal__foot .btn { flex: 1 1 auto; }
 }
+
+/* Vitrine de CV (page d'accueil) */
+.vitrine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.vitrine__carte { display: flex; flex-direction: column; gap: 14px; }
+.vitrine__page {
+  position: relative; display: block; padding: 0; border: 0; background: none; cursor: zoom-in;
+  border-radius: 10px; transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+  box-shadow: 0 18px 40px -18px rgba(10, 21, 80, 0.35);
+}
+.vitrine__page .cv-apercu { border-radius: 10px; box-shadow: 0 0 0 1px rgba(10, 21, 80, 0.08); }
+.vitrine__carte:nth-child(3n + 1) .vitrine__page { transform: rotate(-1.2deg); }
+.vitrine__carte:nth-child(3n + 3) .vitrine__page { transform: rotate(1.2deg); }
+.vitrine__page:hover, .vitrine__page:focus-visible {
+  transform: translateY(-8px) rotate(0deg) scale(1.02);
+  box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--fonce) 60%, transparent), 0 0 0 3px var(--accent);
+  outline: none;
+}
+.vitrine__zoom {
+  position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: var(--r-pill); background: rgba(10, 21, 80, 0.86); color: #fff; font-size: 13px; font-weight: 600;
+  opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s;
+}
+.vitrine__page:hover .vitrine__zoom, .vitrine__page:focus-visible .vitrine__zoom { opacity: 1; transform: none; }
+.vitrine__infos { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.vitrine__titre { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 17px; }
+.vitrine__pastilles { display: inline-flex; gap: 4px; }
+.vitrine__pastilles i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.vitrine__metier { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+.vitrine__accroche { font-size: 14px; }
+.vitrine-agrandi { width: min(540px, 100%); margin: 0 auto; }
+@media (max-width: 960px) { .vitrine { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } }
+@media (max-width: 600px) {
+  .vitrine { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 8px 4px 18px; margin-inline: -4px; }
+  .vitrine__carte { flex: 0 0 78%; scroll-snap-align: center; }
+  .vitrine__carte .vitrine__page { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vitrine__page, .vitrine__zoom { transition: none; } .vitrine__carte .vitrine__page { transform: none; } }

@@ -272,11 +272,223 @@ Object.assign(MISES, {
   },
 });
 
+
+// ---------------------------------------------------------------------------
+// Modèles vitrine (page d'accueil) : formes, filigranes, barres de niveau.
+// ---------------------------------------------------------------------------
+const NIVEAUX = [[/maternel|natif|bilingue/i, 5], [/courant|avanc|expert/i, 5], [/profession/i, 4], [/interm/i, 3], [/notion|scolaire/i, 2], [/d[ée]butant/i, 1]];
+const niveauLangue = (t) => (NIVEAUX.find(([re]) => re.test(t)) || [0, 3])[1];
+const langues = (d) => decouper(d.langues).map((l) => ({ label: l.replace(/\s*\(.*\)\s*/, ''), n: niveauLangue(l) }));
+const barresComp = (d, n = 5) => decouper(d.competences).slice(0, n).map((c, i) => ({ label: c, n: Math.max(55, 95 - i * 8) }));
+const initialesDe = (d) => String(d.nom || '').split(/\s+/).filter(Boolean).map((m) => m[0]).slice(0, 2).join('').toUpperCase() || '?';
+const barres = (items, couleur, couleurVide, o = {}) => ({ t: 'barres', items, couleur, couleurVide, taille: 9, couleurTexte: o.couleurTexte || ENCRE });
+
+Object.assign(MISES, {
+  // Lingot : barre latérale marine, filets or, monogramme en filigrane.
+  'v-lingot'(d, k) {
+    const ts = (x) => titre(x.toUpperCase(), { style: 'simple', couleur: k.accent, taille: 9.2, avant: 16 });
+    const tm = (x) => titre(x.toUpperCase(), { style: 'ligne', couleur: k.fonce, couleurLigne: k.accent, avant: 14 });
+    const blanc = { couleur: '#E8ECF7', taille: 9.2, interligne: 1.5 };
+    const cote = [
+      { t: 'pastille', texte: initialesDe(d), fond: k.doux, couleur: k.accent, taille: 86, forme: 'rond', align: 'centre', bord: k.accent },
+      { t: 'espace', h: 6 },
+      ts('Contact'), ...coord(d).map((x) => T(x, blanc)),
+      ts('Expertises'), barres(barresComp(d), k.accent, k.doux, { couleurTexte: '#FFFFFF' }),
+      ts('Outils'), T(d.outils, blanc),
+      ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9, couleurTexte: '#FFFFFF' },
+    ];
+    if (d.extra && !vide(d.extra.texte)) cote.push(ts(d.extra.titre || 'Informations'), ...lignes(d.extra.texte).map((x) => T('— ' + x, blanc)));
+    const main = [
+      T(d.nom, { taille: 27, gras: true, couleur: k.fonce, police: 'serif' }),
+      T(String(d.poste || '').toUpperCase(), { taille: 10.5, gras: true, couleur: k.accent, avant: 4, espacement: 2.2 }),
+      { t: 'filet', couleur: k.accent, epaisseur: 1.6, largeur: 56, avant: 10, apres: 4 },
+    ];
+    if (!vide(d.profil)) main.push(T(d.profil, { taille: 10, couleur: GRIS, interligne: 1.55, avant: 6 }));
+    main.push(tm('Parcours'), { t: 'frise', items: (d.experiences || []).map((e) => ({ titre: e.titre, sous: e.dates, puces: e.missions || [] })), couleur: k.accent, couleurLigne: '#E7DDBF', taille: 9.8 });
+    main.push(tm('Formation'), ...formations(d), ...rubriquesPerso(d, k, tm));
+    return {
+      lateralPleinePage: true,
+      filigrane: { texte: initialesDe(d), couleur: k.fonce, taille: 230, angle: 0, opacite: 0.045, cx: 0.66, cy: 0.8, police: 'serif' },
+      decor: [{ forme: 'anneau', cx: 30, cy: 30, r: 64, couleur: k.accent, epaisseur: 1.2, dessus: true, opacite: 0.35 }, { forme: 'anneau', cx: 30, cy: 30, r: 92, couleur: k.accent, epaisseur: 0.8, dessus: true, opacite: 0.2 }],
+      corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: [
+        { part: 0.35, fond: k.fonce, padding: [40, 22, 30, 24], bordDroit: { couleur: k.accent, epaisseur: 3 }, elements: cote },
+        { part: 0.65, padding: [46, 34, 30, 28], elements: main },
+      ] },
+    };
+  },
+
+  // Cargo : en-tête en biseau, cercles orange, frise, colonne grise à droite.
+  'v-cargo'(d, k) {
+    const tm = (x) => titre(x.toUpperCase(), { style: 'barre', couleur: k.fonce, couleurLigne: k.accent, avant: 12 });
+    const ts = (x) => titre(x, { style: 'pilule', couleur: '#FFFFFF', couleurLigne: k.accent, taille: 9, avant: 12 });
+    const main = [];
+    if (!vide(d.profil)) main.push({ t: 'encadre', fond: k.doux, padding: 10, apres: 4, bordGauche: k.accent, elements: [T(d.profil, { taille: 10, couleur: ENCRE, interligne: 1.5 })] });
+    main.push(tm('Expérience'), { t: 'frise', items: (d.experiences || []).map((e) => ({ titre: e.titre, sous: e.dates, puces: e.missions || [] })), couleur: k.accent, couleurLigne: k.doux, taille: 9.8, carre: true });
+    main.push(tm('Formation'), ...formations(d), ...rubriquesPerso(d, k, tm));
+    const cote = [ts('Compétences'), barres(barresComp(d), k.accent, '#DDE2EA'), ts('Outils'), T(d.outils, { taille: 9.4, interligne: 1.5 })];
+    if (d.extra && !vide(d.extra.texte)) cote.push(ts(d.extra.titre || 'Informations'), puces(lignes(d.extra.texte), { couleurPuce: k.accent, taille: 9.3 }));
+    cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: '#DDE2EA', taille: 9 });
+    return {
+      filigrane: { texte: (METIER_MOT[d.__metier] || 'CARRIÈRE'), couleur: k.fonce, taille: 70, angle: 32, opacite: 0.035, cx: 0.42, cy: 0.62 },
+      decor: [
+        { forme: 'cercle', cx: 560, cy: 18, r: 92, couleur: k.accent, dessus: true, opacite: 0.95 },
+        { forme: 'anneau', cx: 470, cy: 120, r: 30, couleur: '#FFFFFF', epaisseur: 2, dessus: true, opacite: 0.35 },
+        { forme: 'cercle', cx: 520, cy: 128, r: 9, couleur: k.accent, dessus: true, opacite: 0.8 },
+      ],
+      bandeau: { fond: k.fonce, forme: 'biseau', biseau: 30, padding: [34, 40, 46, 40], colonnes: [
+        { part: 0.62, elements: [
+          T(d.nom, { taille: 26, gras: true, couleur: '#FFFFFF', police: 'titre' }),
+          T(String(d.poste || '').toUpperCase(), { taille: 10.5, gras: true, couleur: k.accent, avant: 4, espacement: 1.8 }),
+          T(coord(d).join('   •   '), { taille: 9, couleur: '#C9D3E3', avant: 10 }),
+        ] },
+        { part: 0.38, elements: [] },
+      ] },
+      corps: { padding: [4, 0, 0, 40], gouttiere: 22, colonnes: [
+        { part: 0.6, padding: [8, 0, 30, 0], elements: main },
+        { part: 0.4, fond: k.clair, padding: [18, 30, 30, 18], elements: cote },
+      ] },
+    };
+  },
+
+  // Lotus : formes douces, titres en pastille, filigrane vertical.
+  'v-lotus'(d, k) {
+    const t = (x) => titre(x, { style: 'pilule', couleur: '#FFFFFF', couleurLigne: k.accent, taille: 9.4, avant: 14 });
+    const main = [];
+    if (!vide(d.profil)) main.push(T(d.profil, { taille: 10.2, couleur: GRIS, interligne: 1.6, italique: true }));
+    main.push(t('Expérience'), ...experiences(d, k, { datesDessous: true }));
+    main.push(t('Formation'), ...formations(d), ...rubriquesPerso(d, k, t));
+    const cote = [t('Compétences'), barres(barresComp(d), k.accent, k.doux), t('Outils'), T(d.outils, { taille: 9.4, interligne: 1.5 })];
+    if (d.extra && !vide(d.extra.texte)) cote.push(t(d.extra.titre || 'Informations'), puces(lignes(d.extra.texte), { couleurPuce: k.accent, taille: 9.3, symbole: '♥' }));
+    cote.push(t('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9 });
+    return {
+      fond: '#FBFEFD',
+      filigrane: { texte: (METIER_MOT[d.__metier] || 'CARRIÈRE'), couleur: k.fonce, taille: 64, angle: 90, opacite: 0.05, cx: 0.955, cy: 0.55 },
+      decor: [
+        { forme: 'cercle', cx: 560, cy: 10, r: 150, couleur: k.doux, opacite: 0.7 },
+        { forme: 'cercle', cx: 470, cy: 40, r: 46, couleur: k.accent, opacite: 0.18 },
+        { forme: 'cercle', cx: 10, cy: 835, r: 110, couleur: k.doux, opacite: 0.6 },
+        { forme: 'anneau', cx: 90, cy: 790, r: 40, couleur: k.accent, epaisseur: 1.5, opacite: 0.3 },
+      ],
+      bandeau: { fond: null, padding: [44, 44, 10, 44], colonnes: [
+        { part: 0.2, elements: [{ t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: '#FFFFFF', taille: 74, forme: 'rond', bord: '#FFFFFF' }] },
+        { part: 0.8, elements: [
+          T(d.nom, { taille: 25, gras: true, couleur: k.fonce, police: 'titre', avant: 6 }),
+          T(d.poste, { taille: 12.5, couleur: k.accent, gras: true, avant: 3 }),
+          T(coord(d).join('  ·  '), { taille: 9.2, couleur: GRIS, avant: 6 }),
+        ] },
+      ] },
+      corps: { padding: [8, 44, 30, 44], gouttiere: 24, colonnes: [
+        { part: 0.6, bordGauche: { couleur: k.doux, epaisseur: 2 }, padding: [0, 0, 0, 14], elements: main },
+        { part: 0.4, elements: cote },
+      ] },
+    };
+  },
+
+  // Blueprint : bandes verticales, en-tête graphite en biseau, barres de niveau.
+  'v-blueprint'(d, k) {
+    const tm = (x) => titre(x.toUpperCase(), { style: 'barre', couleur: k.fonce, couleurLigne: k.accent, avant: 12 });
+    const ts = (x) => titre(x.toUpperCase(), { style: 'souligne', couleur: k.fonce, couleurLigne: k.accent, taille: 9.4, avant: 12 });
+    const main = [];
+    if (!vide(d.profil)) main.push(T(d.profil, { taille: 10, couleur: GRIS, interligne: 1.5 }));
+    main.push(tm('Expérience'), ...experiences(d, k, { datesDessous: true, symbole: '■' }));
+    main.push(tm('Formation'), ...formations(d), ...rubriquesPerso(d, k, tm));
+    const cote = [ts('Compétences techniques'), barres(barresComp(d), k.fonce, k.doux), ts('Outils'), puces(decouper(d.outils), { couleurPuce: k.accent, taille: 9.3, symbole: '■' })];
+    if (d.extra && !vide(d.extra.texte)) cote.push({ t: 'encadre', fond: k.fonce, padding: 10, avant: 12, apres: 4, elements: [titre((d.extra.titre || 'Informations').toUpperCase(), { style: 'simple', couleur: k.accent, taille: 9 }), ...lignes(d.extra.texte).map((x) => T('▸ ' + x, { taille: 9.2, couleur: '#FFFFFF', interligne: 1.45 }))] });
+    cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9 });
+    return {
+      fond: k.clair,
+      bandes: [{ x: 0, largeur: 12, couleur: k.accent }, { x: 16, largeur: 3, couleur: k.fonce }],
+      filigrane: { texte: initialesDe(d), couleur: k.fonce, taille: 200, angle: 0, opacite: 0.04, cx: 0.7, cy: 0.83 },
+      decor: [
+        { forme: 'anneau', cx: 545, cy: 40, r: 46, couleur: k.accent, epaisseur: 2, dessus: true, opacite: 0.55 },
+        { forme: 'anneau', cx: 545, cy: 40, r: 28, couleur: k.accent, epaisseur: 1, dessus: true, opacite: 0.4 },
+        { forme: 'cercle', cx: 545, cy: 40, r: 5, couleur: k.accent, dessus: true, opacite: 0.9 },
+      ],
+      bandeau: { fond: k.fonce, forme: 'biseau', biseau: 22, padding: [32, 40, 36, 44], colonnes: [
+        { part: 0.7, elements: [
+          T(d.nom, { taille: 25, gras: true, couleur: '#FFFFFF', police: 'titre' }),
+          T(String(d.poste || '').toUpperCase(), { taille: 10.5, gras: true, couleur: k.accent, avant: 4, espacement: 1.6 }),
+        ] },
+        { part: 0.3, elements: [] },
+      ] },
+      intro: T(coord(d).join('   |   '), { taille: 9.2, couleur: k.fonce, gras: true }),
+      corps: { padding: [8, 36, 30, 44], gouttiere: 22, separateur: k.doux, colonnes: [{ part: 0.6, elements: main }, { part: 0.4, elements: cote }] },
+    };
+  },
+
+  // Velours : colonne prune pleine hauteur, cercles corail, filigrane en hauteur.
+  'v-velours'(d, k) {
+    const ts = (x) => titre(x.toUpperCase(), { style: 'simple', couleur: k.accent, taille: 9.2, avant: 16 });
+    const tm = (x) => titre(x, { style: 'pilule', couleur: '#FFFFFF', couleurLigne: k.accent, taille: 9.6, avant: 14 });
+    const blanc = { couleur: '#F3E6EF', taille: 9.2, interligne: 1.5 };
+    const cote = [
+      { t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: '#FFFFFF', taille: 84, forme: 'rond', align: 'centre', bord: '#FFFFFF' },
+      ts('Contact'), ...coord(d).map((x) => T(x, blanc)),
+      ts('Atouts'), barres(barresComp(d), k.accent, '#5A3456', { couleurTexte: '#FFFFFF' }),
+      ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: '#5A3456', taille: 9, couleurTexte: '#FFFFFF' },
+    ];
+    const main = [
+      T(d.nom, { taille: 28, gras: true, couleur: k.fonce, police: 'titre' }),
+      T(d.poste, { taille: 13, gras: true, couleur: k.accent, avant: 3 }),
+    ];
+    if (!vide(d.profil)) main.push({ t: 'encadre', fond: k.clair, padding: 11, avant: 10, apres: 2, elements: [T(d.profil, { taille: 10, couleur: ENCRE, interligne: 1.5 })] });
+    main.push(tm('Expérience'), ...experiences(d, k));
+    main.push(tm('Formation'), ...formations(d));
+    main.push(tm('Outils'), T(d.outils, { taille: 10 }));
+    main.push(...extra(d, k, tm), ...rubriquesPerso(d, k, tm));
+    return {
+      lateralPleinePage: true,
+      filigrane: { texte: (METIER_MOT[d.__metier] || 'CARRIÈRE'), couleur: '#FFFFFF', taille: 74, angle: 90, opacite: 0.07, cx: 0.165, cy: 0.62 },
+      decor: [
+        { forme: 'cercle', cx: 605, cy: -8, r: 58, couleur: k.accent, opacite: 0.9 },
+        { forme: 'cercle', cx: 556, cy: 66, r: 12, couleur: k.doux, opacite: 0.9 },
+        { forme: 'anneau', cx: 605, cy: -8, r: 84, couleur: k.accent, epaisseur: 1.2, opacite: 0.35 },
+      ],
+      corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: [
+        { part: 0.33, fond: k.fonce, padding: [42, 22, 30, 24], elements: cote },
+        { part: 0.67, padding: [48, 40, 30, 28], elements: main },
+      ] },
+    };
+  },
+
+  // Signature : papier crème, double filet, typographie à empattements.
+  'v-signature'(d, k) {
+    const t = (x) => titre(x.toUpperCase(), { style: 'centre', couleur: k.fonce, couleurLigne: k.accent, avant: 12, police: 'serif' });
+    const ts = (x) => titre(x.toUpperCase(), { style: 'souligne', couleur: k.fonce, couleurLigne: k.accent, taille: 9.4, avant: 12, police: 'serif' });
+    const main = [];
+    main.push(t('Expérience'), ...experiences(d, k, { symbole: '◆' }));
+    main.push(t('Formation'), ...formations(d), ...rubriquesPerso(d, k, t));
+    const cote = [ts('Compétences'), barres(barresComp(d), k.accent, k.doux), ts('Outils'), T(d.outils, { taille: 9.4, interligne: 1.5 })];
+    if (d.extra && !vide(d.extra.texte)) cote.push(ts(d.extra.titre || 'Informations'), puces(lignes(d.extra.texte), { couleurPuce: k.accent, taille: 9.3, symbole: '◆' }));
+    cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9 });
+    return {
+      police: 'serif',
+      fond: k.clair,
+      filigrane: { texte: initialesDe(d), couleur: k.accent, taille: 260, angle: 0, opacite: 0.06, cx: 0.5, cy: 0.56, police: 'serif' },
+      decor: [
+        { forme: 'rect', x: 28, y: 26, w: 539, h: 1.2, couleur: k.accent },
+        { forme: 'rect', x: 28, y: 30, w: 539, h: 0.5, couleur: k.accent },
+        { forme: 'rect', x: 28, y: 811, w: 539, h: 0.5, couleur: k.accent },
+        { forme: 'rect', x: 28, y: 814, w: 539, h: 1.2, couleur: k.accent },
+      ],
+      bandeau: { fond: null, padding: [48, 50, 4, 50], colonnes: [{ part: 1, elements: [
+        { t: 'pastille', texte: initialesDe(d), fond: k.fonce, couleur: k.accent, taille: 52, forme: 'rond', align: 'centre', bord: k.accent },
+        T(d.nom, { taille: 27, couleur: k.fonce, align: 'centre', police: 'serif', avant: 6 }),
+        T(String(d.poste || '').toUpperCase(), { taille: 10, couleur: k.accent, align: 'centre', espacement: 3, avant: 4 }),
+        T(coord(d).join('   ◆   '), { taille: 9, couleur: GRIS, align: 'centre', avant: 8 }),
+      ] }] },
+      intro: vide(d.profil) ? null : T(d.profil, { taille: 10.2, couleur: GRIS, align: 'centre', italique: true, interligne: 1.55, police: 'serif' }),
+      corps: { padding: [8, 50, 40, 50], gouttiere: 24, separateur: k.doux, colonnes: [{ part: 0.62, elements: main }, { part: 0.38, elements: cote }] },
+    };
+  },
+});
+const METIER_MOT = { compta: 'COMPTABILITÉ', logis: 'LOGISTIQUE', sante: 'SANTÉ', maint: 'MAINTENANCE', vente: 'COMMERCE' };
+
 // Page complète pour un document et un design.
 export function composerPage(donnees, design, palette = null) {
   const k = couleursDe(design, palette);
   const fabrique = MISES[design.mise] || MISES.classique;
-  const page = fabrique(donnees || {}, k);
+  const page = fabrique({ ...(donnees || {}), __metier: design.metier }, k);
   // Lettre sobre : en-tête en deux colonnes, puis le corps sur toute la largeur.
   if (page.lettre) {
     page.corps.colonnes = [{ part: 1, elements: [] }];
