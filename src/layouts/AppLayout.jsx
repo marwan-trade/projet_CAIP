@@ -5,6 +5,7 @@ import { ESPACE, useSession } from '../session.jsx';
 import PageLoader from '../components/PageLoader.jsx';
 import { Logo } from '../components/Brand.jsx';
 import Icon from '../components/Icon.jsx';
+import BoutonTheme from '../components/BoutonTheme.jsx';
 import { Avatar, PageSkeleton } from '../components/ui.jsx';
 
 // Navigation par rôle. `mobile: false` = absent de la barre du bas (5 entrées max).
@@ -126,6 +127,7 @@ export default function AppLayout({ role = 'candidat' }) {
             </span>
           </Link>
           <div className="row" style={{ '--gap': '6px' }}>
+            <BoutonTheme />
             <button type="button" className="ghost-btn" onClick={toggle} aria-label={t('lang.switch')}>
               <Icon name="globe" size={18} />
               {lang === 'fr' ? 'FR' : 'EN'}
@@ -143,6 +145,7 @@ export default function AppLayout({ role = 'candidat' }) {
         <div className="app-top__bar">
           <Logo to={role === 'candidat' ? '/app' : `/${role}`} size={34} />
           <div className="row" style={{ '--gap': '8px' }}>
+            <BoutonTheme className="icon-btn" taille={20} />
             <button type="button" className="ghost-btn" onClick={toggle} aria-label={t('lang.switch')}>
               {lang === 'fr' ? 'FR' : 'EN'}
             </button>

@@ -11,6 +11,8 @@ import './styles/animations.css';
 import './styles/components.css';
 import './styles/layout.css';
 import './styles/pages.css';
+import './styles/sombre.css';
+import './styles/sombre-auto.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

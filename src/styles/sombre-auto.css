@@ -1,0 +1,88 @@
+/* Fichier généré par scripts/generer-theme-sombre.py : ne pas modifier à la main. */
+
+/* ---- components.css ---- */
+:root[data-theme="sombre"] .card--interactive:hover { border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .badge--neutral { background: var(--c-bg); }
+:root[data-theme="sombre"] .notice--danger { color: var(--c-ink); border: 1.5px solid var(--c-line-2); }
+
+/* ---- layout.css ---- */
+:root[data-theme="sombre"] .app-top { background: rgba(18, 26, 48, 0.92); }
+:root[data-theme="sombre"] .app-bottom { background: var(--c-surface); }
+:root[data-theme="sombre"] .nav-item--side:hover { background: var(--c-bg); }
+@media (min-width: 1024px) {
+  :root[data-theme="sombre"] .app-side { background: var(--c-surface); }
+}
+:root[data-theme="sombre"] .site-header { background: rgba(18, 26, 48, 0.92); }
+:root[data-theme="sombre"] .site-footer { background: var(--c-surface); }
+:root[data-theme="sombre"] .app-side__plier { background: var(--c-surface); }
+@media (min-width: 1024px) {
+  :root[data-theme="sombre"] .app-side__haut { background: var(--c-surface); }
+  :root[data-theme="sombre"] .app-side__foot { background: var(--c-surface); }
+}
+
+/* ---- pages.css ---- */
+:root[data-theme="sombre"] .hero-report { background: var(--c-surface); }
+:root[data-theme="sombre"] .porte:hover { border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .vignette__line { background: var(--c-tint); }
+:root[data-theme="sombre"] .partners__network { background: var(--c-surface); }
+:root[data-theme="sombre"] .partner-logos--compact .partner-slot--logo { background: var(--c-surface); }
+:root[data-theme="sombre"] .partner-slot--logo { background: var(--c-surface); }
+:root[data-theme="sombre"] .auth__form { background: var(--c-surface); }
+:root[data-theme="sombre"] .table td { border-bottom: 1px solid var(--c-line-2); }
+:root[data-theme="sombre"] .table tbody tr:hover { background: var(--c-surface); }
+:root[data-theme="sombre"] .search input { background: var(--c-surface); }
+:root[data-theme="sombre"] .dropzone { background: var(--c-surface); }
+:root[data-theme="sombre"] .file-ok { background: var(--c-surface); }
+:root[data-theme="sombre"] .reco:hover { border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .reco.is-done { background: var(--c-surface); border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .reco__toggle { background: var(--c-surface); }
+:root[data-theme="sombre"] .themes { background: var(--c-surface); }
+:root[data-theme="sombre"] .themes__item:hover { background: var(--c-bg); }
+:root[data-theme="sombre"] .themes__count { background: var(--c-surface); }
+:root[data-theme="sombre"] .accordion { background: var(--c-surface); }
+:root[data-theme="sombre"] .accordion.is-open { border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .quiz__option { background: var(--c-surface); }
+:root[data-theme="sombre"] .chat__body { background: var(--c-surface); }
+:root[data-theme="sombre"] .kpi--alert { border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .request { background: var(--c-surface); }
+:root[data-theme="sombre"] .request:hover { border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .counts div { border-bottom: 1px solid var(--c-line-2); }
+:root[data-theme="sombre"] .modal__box { background: var(--c-surface); }
+:root[data-theme="sombre"] .template-preview { background: var(--c-surface); }
+:root[data-theme="sombre"] .danger-zone { border: 1px solid var(--c-line-2); background: var(--c-surface); }
+:root[data-theme="sombre"] .code { background: var(--c-surface); }
+:root[data-theme="sombre"] .centre-logo { background: var(--c-surface); }
+:root[data-theme="sombre"] .choix-mode--ligne { background: var(--c-success-bg); }
+:root[data-theme="sombre"] .card [role='radiogroup'] .choix-mode { background: var(--c-surface); }
+:root[data-theme="sombre"] .lecon__num { border: 2px solid var(--c-line-2); }
+:root[data-theme="sombre"] .mode-case.is-on { border-color: var(--c-line-2); background: var(--c-surface); }
+:root[data-theme="sombre"] .video-a-venir { border: 2px dashed var(--c-line-2); }
+:root[data-theme="sombre"] .mode-pastille { background: var(--c-surface); }
+:root[data-theme="sombre"] .grille__barre { background: var(--c-bg); }
+:root[data-theme="sombre"] .mot--manque { background: var(--c-warn-bg); }
+:root[data-theme="sombre"] .mot--ok { background: var(--c-success-bg); }
+:root[data-theme="sombre"] .prop { background: var(--c-surface); }
+:root[data-theme="sombre"] .prop--acceptee { background: var(--c-surface); border-color: var(--c-line-2); }
+:root[data-theme="sombre"] .prop--acceptee .prop__apres { background: var(--c-surface); }
+:root[data-theme="sombre"] .trou { background: var(--c-warn-bg); }
+:root[data-theme="sombre"] .telecharger { border: 1.5px dashed var(--c-line-2); background: var(--c-surface); }
+:root[data-theme="sombre"] .icon-btn--danger:hover { background: var(--c-danger-bg); color: var(--c-ink); }
+:root[data-theme="sombre"] .table tr.is-selected td { background: var(--c-bg); }
+:root[data-theme="sombre"] .barre-selection { background: var(--c-danger-bg); border: 1px solid var(--c-line-2); }
+:root[data-theme="sombre"] .editeur-barre { background: rgba(18, 26, 48, 0.96); }
+:root[data-theme="sombre"] .editeur-titre:hover,
+:root[data-theme="sombre"] .editeur-titre:focus { background: var(--c-surface); }
+:root[data-theme="sombre"] .editeur-section { background: var(--c-surface); }
+@media (min-width: 1024px) {
+  :root[data-theme="sombre"] .editeur-deplier { background: var(--c-surface); }
+}
+:root[data-theme="sombre"] .editeur-panneau { background: var(--c-surface); }
+:root[data-theme="sombre"] .editeur-panneau__plier { background: var(--c-surface); }
+:root[data-theme="sombre"] .editeur-rail__bouton.a-completer { background: var(--c-warn-bg); }
+:root[data-theme="sombre"] .rubrique__bouton:hover { background: var(--c-bg); }
+:root[data-theme="sombre"] .rubrique__compte { background: var(--c-warn-bg); }
+:root[data-theme="sombre"] .rubrique-ajout { border: 1.5px dashed var(--c-line-2); }
+:root[data-theme="sombre"] .editeur-scene { background: var(--c-tint); }
+:root[data-theme="sombre"] .editeur-zoom { background: var(--c-surface); }
+:root[data-theme="sombre"] .editeur-astuce { background: var(--c-surface); }
+:root[data-theme="sombre"] .edition-page { background: var(--c-surface); }

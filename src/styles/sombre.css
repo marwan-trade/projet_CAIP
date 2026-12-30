@@ -1,0 +1,74 @@
+/* ============================================================
+   CAIP — thème sombre
+   S'active avec <html data-theme="sombre"> (bouton soleil / lune).
+   Ne remplace rien : il redéfinit les jetons de tokens.css, puis
+   sombre-auto.css (généré) traite les couleurs écrites en dur.
+   Les CV et lettres restent blancs : ils représentent le papier.
+   ============================================================ */
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+
+  /* Marque : un bleu plus lumineux pour rester lisible sur fond nuit */
+  --c-electric: #5b82ff;
+  --c-electric-2: #7396ff;
+  --c-royal: #3b63f0;
+  --c-navy: #1b2f86;
+  --c-night: #040a24;
+
+  /* Texte et surfaces */
+  --c-ink: #e8edfc;
+  --c-ink-2: #c4cdea;
+  --c-muted: #98a3c7;
+  --c-line: #232d4d;
+  --c-line-2: #313d63;
+  --c-tint: #17224a;
+  --c-tint-2: #1b2753;
+  --c-bg: #0a0f22;
+  --c-surface: #121a30;
+
+  /* États */
+  --c-success: #4fd39a;
+  --c-success-bg: #0f2a22;
+  --c-warn: #f5b868;
+  --c-warn-strong: #f59e3b;
+  --c-warn-bg: #2d2112;
+  --c-danger: #ff8a80;
+  --c-danger-strong: #ff6b5e;
+  --c-danger-bg: #331617;
+
+  --g-button: linear-gradient(135deg, #4f78ff 0%, #2a50e0 100%);
+  --g-door: linear-gradient(180deg, #1a2446 0%, #121a30 100%);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 14px 30px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 6px 18px rgba(79, 120, 255, 0.35);
+  --shadow-glow-strong: 0 12px 26px rgba(79, 120, 255, 0.5);
+}
+
+:root[data-theme="sombre"] body { background: var(--c-bg); color: var(--c-ink); }
+
+/* Champs de formulaire */
+:root[data-theme="sombre"] input,
+:root[data-theme="sombre"] select,
+:root[data-theme="sombre"] textarea { background-color: var(--c-surface); color: var(--c-ink); border-color: var(--c-line-2); }
+:root[data-theme="sombre"] ::placeholder { color: #6f7aa0; }
+
+/* Le papier reste blanc : aperçus de CV et de lettres */
+:root[data-theme="sombre"] .cv-apercu { background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 22px rgba(0, 0, 0, 0.5); }
+:root[data-theme="sombre"] .cv-apercu mark { background: #ffe7a3; }
+/* Les logos de partenaires gardent leur fond clair, sinon ils deviennent illisibles */
+:root[data-theme="sombre"] .partner-slot--logo img { background: #fff; border-radius: 8px; padding: 4px; }
+
+/* Bouton soleil / lune */
+.theme-btn .theme-btn__lune { display: none; }
+:root[data-theme="sombre"] .theme-btn .theme-btn__soleil { display: none; }
+:root[data-theme="sombre"] .theme-btn .theme-btn__lune { display: inline; }
+
+/* Barre de défilement */
+:root[data-theme="sombre"] { scrollbar-color: #313d63 transparent; }
+
+/* Logo : le texte « CAIP » passe en blanc */
+:root[data-theme="sombre"] .logo { color: #fff; }
+/* Boutons « contour » (Dupliquer…) : sinon ils prennent le gris par défaut du navigateur */
+:root[data-theme="sombre"] .btn--outline { background: transparent; color: var(--c-ink); border: 1.5px solid var(--c-line-2); }
+:root[data-theme="sombre"] .btn--outline:hover { border-color: var(--c-electric); color: #fff; }

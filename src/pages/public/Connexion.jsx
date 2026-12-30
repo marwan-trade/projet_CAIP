@@ -6,6 +6,7 @@ import { ESPACE, useSession } from '../../session.jsx';
 import { Logo, Swoosh } from '../../components/Brand.jsx';
 import { Button, Checkbox, Field, Notice, Segmented } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
+import BoutonTheme from '../../components/BoutonTheme.jsx';
 import PartnerLogos from '../../components/PartnerLogos.jsx';
 
 const ATOUTS = [
@@ -220,6 +221,7 @@ export default function Connexion() {
             </Button>
 
             <div className="auth__foot">
+              <BoutonTheme />
               <button type="button" className="ghost-btn" onClick={toggle} aria-label={t('lang.switch')}>
                 <Icon name="globe" size={16} />
                 {lang === 'fr' ? 'Français' : 'English'}

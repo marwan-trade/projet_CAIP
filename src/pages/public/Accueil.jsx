@@ -4,6 +4,7 @@ import { useLang } from '../../i18n.jsx';
 import { Doorway, Logo, Swoosh } from '../../components/Brand.jsx';
 import { Badge, Button, Card, Modal } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
+import BoutonTheme from '../../components/BoutonTheme.jsx';
 import VitrineCv from '../../components/VitrineCv.jsx';
 import PartnerLogos from '../../components/PartnerLogos.jsx';
 
@@ -103,6 +104,7 @@ function SiteHeader() {
           <a href="#partenaires">Partenaires</a>
         </nav>
         <div className="site-header__actions">
+          <BoutonTheme />
           <button type="button" className="ghost-btn" onClick={toggle} aria-label={t('lang.switch')}>
             <Icon name="globe" size={18} />
             {lang === 'fr' ? 'FR' : 'EN'}
