@@ -78,7 +78,7 @@ export default function AppLayout({ role = 'candidat' }) {
 
   const carte = CARTE[role];
   const me = { ...carte, initials: utilisateur.initiales, name: utilisateur.nom };
-  const sub = me.sub.startsWith('nav.') ? t(me.sub) : utilisateur.specialite ? `${me.sub} · ${utilisateur.specialite}` : me.sub;
+  const sub = me.sub.startsWith('nav.') ? t(me.sub) : utilisateur.superAdmin ? 'Super administrateur' : utilisateur.specialite ? `${me.sub} · ${utilisateur.specialite}` : me.sub;
   const sortir = async () => {
     await deconnecter();
     navigate('/connexion', { replace: true });

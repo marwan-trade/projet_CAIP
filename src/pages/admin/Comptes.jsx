@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../../services/api.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useSession } from '../../session.jsx';
-import { Avatar, Badge, Button, Card, Chips, ErreurChargement, Field, Notice, PageHeader, PageSkeleton } from '../../components/ui.jsx';
+import { Avatar, Badge, Button, Card, Chips, ErreurChargement, Field, Modal, Notice, PageHeader, PageSkeleton } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import { dateCourte, depuis } from '../../format.js';
 
@@ -66,6 +66,59 @@ function NouveauCompte({ onCree }) {
   );
 }
 
+const CE_QUI_PART = {
+  candidat: 'ses documents, ses analyses, ses demandes d’accompagnement, ses inscriptions aux formations et ses messages',
+  conseiller: 'son accès et ses messages',
+  administrateur: 'son accès à l’administration',
+  centre: 'son accès à l’espace centre (les formations du centre restent en ligne)',
+};
+
+// Confirmation de suppression : l'adresse e-mail du compte doit être retapée.
+function SupprimerCompte({ compte, onClose, onSupprime }) {
+  const [saisie, setSaisie] = useState('');
+  const [erreur, setErreur] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const ok = saisie.trim().toLowerCase() === compte.email.toLowerCase();
+
+  const supprimer = async () => {
+    setErreur('');
+    setEnvoi(true);
+    try {
+      await api.supprimerCompteAdmin(compte.id, saisie.trim());
+      onSupprime(compte);
+    } catch (e) {
+      setErreur(e.message);
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <Modal
+      titre="Supprimer ce compte ?"
+      onClose={onClose}
+      actions={
+        <>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button variant="danger" icon="trash" onClick={supprimer} disabled={!ok || envoi}>{envoi ? 'Suppression…' : 'Supprimer définitivement'}</Button>
+        </>
+      }
+    >
+      <p>
+        Vous allez supprimer le compte de <strong>{compte.nom}</strong> ({ROLES[compte.role].toLowerCase()}), ainsi que {CE_QUI_PART[compte.role]}.
+      </p>
+      <Notice tone="danger" icon="alert">Cette action est définitive : rien ne pourra être récupéré. Pour suspendre l’accès sans rien effacer, désactivez plutôt le compte.</Notice>
+      <Field
+        label={`Pour confirmer, tapez l’adresse e-mail : ${compte.email}`}
+        value={saisie}
+        onChange={(e) => setSaisie(e.target.value)}
+        autoComplete="off"
+        placeholder={compte.email}
+      />
+      {erreur && <Notice tone="danger" icon="alert">{erreur}</Notice>}
+    </Modal>
+  );
+}
+
 export default function Comptes() {
   const { utilisateur } = useSession();
   const [q, setQ] = useState('');
@@ -73,6 +126,8 @@ export default function Comptes() {
   const [role, setRole] = useState('');
   const { data, loading, error, recharger } = useAsync(() => api.comptes(recherche, role), [recherche, role]);
   const [erreur, setErreur] = useState('');
+  const [aSupprimer, setASupprimer] = useState(null);
+  const [info, setInfo] = useState('');
 
   if (error && !data) return <ErreurChargement error={error} onRetry={recharger} />;
 
@@ -88,7 +143,13 @@ export default function Comptes() {
 
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Comptes" subtitle="Candidats, conseillers et administrateurs de la plateforme." />
+      <PageHeader
+        eyebrow="Administration"
+        title="Comptes"
+        subtitle={utilisateur?.superAdmin
+          ? 'Vous êtes super administrateur : vous pouvez aussi désactiver ou supprimer les autres administrateurs.'
+          : 'Candidats, conseillers, centres et administrateurs. Seul le super administrateur peut modifier ou supprimer un administrateur.'}
+      />
 
       <div className="split">
         <Card className="rise" style={{ flex: '2 1 480px' }}>
@@ -102,6 +163,7 @@ export default function Comptes() {
           </form>
           <Chips label="Filtrer par rôle" value={role} onChange={setRole} options={FILTRES} />
           {erreur && <Notice tone="danger" icon="alert">{erreur}</Notice>}
+          {info && <Notice tone="success" icon="check">{info}</Notice>}
           {loading && !data ? (
             <PageSkeleton />
           ) : data.length === 0 ? (
@@ -110,7 +172,7 @@ export default function Comptes() {
             <div className="table-wrap">
               <table className="table">
                 <thead>
-                  <tr><th scope="col">Personne</th><th scope="col">Rôle</th><th scope="col">Dernière connexion</th><th scope="col">Accès</th></tr>
+                  <tr><th scope="col">Personne</th><th scope="col">Rôle</th><th scope="col">Dernière connexion</th><th scope="col">Accès</th><th scope="col"><span className="sr-only">Actions</span></th></tr>
                 </thead>
                 <tbody>
                   {data.map((u) => (
@@ -126,15 +188,25 @@ export default function Comptes() {
                       </td>
                       <td>
                         {ROLES[u.role]}
+                        {u.superAdmin && <> <Badge tone="warn">Super admin</Badge></>}
                         {u.specialite && <><br /><span className="muted" style={{ fontSize: 13 }}>{u.specialite}</span></>}
                       </td>
                       <td className="muted">{u.derniereConnexion ? depuis(u.derniereConnexion) : `Créé le ${dateCourte(u.creeLe)}`}</td>
                       <td>
                         {u.id === utilisateur?.id ? (
                           <Badge tone="info">Vous</Badge>
+                        ) : !u.gerable ? (
+                          <Badge tone={u.actif ? 'success' : 'neutral'}>{u.actif ? 'Actif' : 'Désactivé'}</Badge>
                         ) : (
                           <button type="button" className="badge-toggle" aria-pressed={u.actif} onClick={() => basculer(u)} aria-label={`${u.nom} : ${u.actif ? 'actif, désactiver' : 'désactivé, réactiver'}`}>
                             <Badge tone={u.actif ? 'success' : 'neutral'}>{u.actif ? 'Actif' : 'Désactivé'}</Badge>
+                          </button>
+                        )}
+                      </td>
+                      <td className="cellule-action">
+                        {u.gerable && (
+                          <button type="button" className="icon-btn icon-btn--danger" onClick={() => { setInfo(''); setASupprimer(u); }} aria-label={`Supprimer le compte de ${u.nom}`} title="Supprimer le compte">
+                            <Icon name="trash" size={18} />
                           </button>
                         )}
                       </td>
@@ -147,6 +219,13 @@ export default function Comptes() {
         </Card>
         <NouveauCompte onCree={recharger} />
       </div>
+      {aSupprimer && (
+        <SupprimerCompte
+          compte={aSupprimer}
+          onClose={() => setASupprimer(null)}
+          onSupprime={async (c) => { setASupprimer(null); setInfo(`Le compte de ${c.nom} a été supprimé.`); await recharger(); }}
+        />
+      )}
     </>
   );
 }

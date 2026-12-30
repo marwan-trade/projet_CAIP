@@ -38,5 +38,6 @@ export function publicUtilisateur(u) {
     posteVise: u.poste_vise,
     specialite: u.specialite,
     centreId: u.centre_id ?? null,
+    superAdmin: Number(u.super_admin) === 1,
   };
 }

@@ -1,5 +1,6 @@
 // Espaces conseiller et administrateur.
 import { maintenant } from '../db.js';
+import { peutGerer, supprimerUtilisateur } from '../comptes.js';
 import { bool, echec, iso, texte } from '../http.js';
 import { initiales, role } from '../gardes.js';
 import { emailValide, hacherMotDePasse, jeton } from '../securite.js';
@@ -188,7 +189,7 @@ export default function routesEquipe(routeur, ctx) {
     const q = `%${texte(r.query.q, 100).toLowerCase()}%`;
     const roleFiltre = ['candidat', 'conseiller', 'administrateur', 'centre'].includes(r.query.role) ? r.query.role : null;
     const rows = await db.all(
-      `SELECT id, nom_complet, email, role, specialite, capacite, actif, derniere_connexion, cree_le FROM utilisateur
+      `SELECT id, nom_complet, email, role, super_admin, specialite, capacite, actif, derniere_connexion, cree_le FROM utilisateur
        WHERE (LOWER(nom_complet) LIKE ? OR email LIKE ?) ${roleFiltre ? 'AND role = ?' : ''}
        ORDER BY cree_le DESC LIMIT 200`,
       roleFiltre ? [q, q, roleFiltre] : [q, q],
@@ -196,6 +197,7 @@ export default function routesEquipe(routeur, ctx) {
     return rows.map((u) => ({
       id: u.id, nom: u.nom_complet, email: u.email, role: u.role, specialite: u.specialite, capacite: Number(u.capacite),
       actif: bool(u.actif), derniereConnexion: iso(u.derniere_connexion), creeLe: iso(u.cree_le), initiales: initiales(u.nom_complet),
+      superAdmin: Number(u.super_admin) === 1, gerable: peutGerer(r.utilisateur, u),
     }));
   });
 
@@ -225,6 +227,9 @@ export default function routesEquipe(routeur, ctx) {
     if (!u) echec(404, 'Compte introuvable.');
     const c = r.corps;
     if (u.id === r.utilisateur.id && ('actif' in c || 'role' in c)) echec(400, 'Vous ne pouvez pas modifier votre propre accès.');
+    if (!peutGerer(r.utilisateur, u)) {
+      echec(403, Number(u.super_admin) === 1 ? 'Le compte du super administrateur ne peut pas être modifié.' : 'Seul le super administrateur peut modifier un compte administrateur.');
+    }
     const actif = 'actif' in c ? (c.actif ? 1 : 0) : Number(u.actif);
     const nouveauRole = ['candidat', 'conseiller', 'administrateur'].includes(c.role) ? c.role : u.role;
     if (u.role === 'conseiller' && (!actif || nouveauRole !== 'conseiller')) {
@@ -237,6 +242,29 @@ export default function routesEquipe(routeur, ctx) {
     ]);
     if (!actif) await db.run('DELETE FROM session_utilisateur WHERE utilisateur_id = ?', [u.id]);
     await ctx.journal(r.utilisateur.id, 'compte.modifie', `${u.email}${'actif' in c ? (actif ? ' réactivé' : ' désactivé') : ''}${nouveauRole !== u.role ? ` → ${nouveauRole}` : ''}`);
+    return { ok: true };
+  });
+
+  routeur.delete('/api/admin/comptes/:id', admin, async (r) => {
+    const u = await db.get('SELECT * FROM utilisateur WHERE id = ?', [Number(r.params.id)]);
+    if (!u) echec(404, 'Compte introuvable.');
+    if (u.id === r.utilisateur.id) echec(400, 'Vous ne pouvez pas supprimer votre propre compte ici.');
+    if (!peutGerer(r.utilisateur, u)) {
+      echec(403, Number(u.super_admin) === 1 ? 'Le compte du super administrateur ne peut pas être supprimé.' : 'Seul le super administrateur peut supprimer un compte administrateur.');
+    }
+    // Confirmation : l'adresse e-mail du compte doit être retapée.
+    if (String(r.corps.confirmation || '').trim().toLowerCase() !== String(u.email).toLowerCase()) {
+      echec(400, 'Tapez exactement l’adresse e-mail du compte pour confirmer.', { confirmation: 'L’adresse ne correspond pas.' });
+    }
+    // Un conseiller garde l'historique des candidats qu'il a suivis.
+    if (u.role === 'conseiller') {
+      const suivies = await db.get('SELECT COUNT(*) AS n FROM demande_accompagnement WHERE conseiller_id = ?', [u.id]);
+      if (Number(suivies.n) > 0) {
+        echec(409, `${u.nom_complet} a suivi ${suivies.n} demande${Number(suivies.n) > 1 ? 's' : ''} d’accompagnement. Pour garder cet historique, désactivez plutôt son compte.`);
+      }
+    }
+    await ctx.journal(r.utilisateur.id, 'compte.supprime', `${u.role} : ${u.email}`);
+    await supprimerUtilisateur(db, u.id);
     return { ok: true };
   });
 

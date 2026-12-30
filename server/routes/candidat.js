@@ -6,6 +6,7 @@ import { emailValide, verifierMotDePasse } from '../securite.js';
 import { analyser } from '../analyse.js';
 import { iaActive, IA_MAX_PAR_JOUR, reecrire } from '../ia.js';
 import { remplacerParagraphes } from '../docx.js';
+import { supprimerUtilisateur } from '../comptes.js';
 import { extraireTexte, typeReel } from '../extraction.js';
 
 const candidat = role('candidat');
@@ -533,7 +534,7 @@ export default function routesCandidat(routeur, ctx) {
       echec(400, 'Mot de passe incorrect.', { password: 'Mot de passe incorrect.' });
     }
     await ctx.journal(null, 'compte.supprime', `Compte candidat n° ${u.id} supprimé à sa demande`);
-    await db.run('DELETE FROM utilisateur WHERE id = ?', [u.id]);
+    await supprimerUtilisateur(db, u.id);
     r.res.setHeader('Set-Cookie', ctx.cookieSession('', 0));
     return { ok: true };
   });

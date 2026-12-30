@@ -185,6 +185,14 @@ const MIGRATIONS = [
     const { migrationAnalyseHybride } = await import('./contenus/analyses-demo.js');
     await migrationAnalyseHybride(db);
   }],
+  // Version 7 : super administrateur (seul à pouvoir supprimer ou modifier les administrateurs).
+  [7, async (db) => {
+    await db.exec('ALTER TABLE utilisateur ADD COLUMN super_admin TINYINT(1) NOT NULL DEFAULT 0;');
+    const principal =
+      (await db.get("SELECT id FROM utilisateur WHERE email = 'admin@caip.dj' AND role = 'administrateur'")) ||
+      (await db.get("SELECT id FROM utilisateur WHERE role = 'administrateur' AND actif = 1 ORDER BY cree_le, id LIMIT 1"));
+    if (principal) await db.run('UPDATE utilisateur SET super_admin = 1 WHERE id = ?', [principal.id]);
+  }],
 ];
 
 export async function ouvrirBase() {
