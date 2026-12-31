@@ -1990,9 +1990,9 @@ button.tip-link { width: 100%; font: inherit; color: inherit; text-align: left; 
 .seo-statique { max-width: 860px; margin: 0 auto; padding: 24px; font-family: var(--f-body); color: var(--c-ink); }
 
 /* ---------- Accueil : la page de CV se tourne et découvre la lettre ---------- */
-.intro3d { position: relative; width: min(100%, 520px); margin-inline: auto; perspective: 1600px; padding: 10px 0 46px; }
+.intro3d { position: relative; width: min(100%, 620px); margin-inline: auto; perspective: 1600px; padding: 10px 0 30px; }
 .intro3d__scene {
-  position: relative; width: 46%; aspect-ratio: 595 / 842; margin-inline: auto; transform-style: preserve-3d;
+  position: relative; width: 48%; aspect-ratio: 595 / 842; margin-inline: auto; transform-style: preserve-3d;
   animation: intro-ouvre 1.5s cubic-bezier(.6, 0, .25, 1) .9s both;
 }
 .intro3d__page { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -2014,12 +2014,6 @@ button.tip-link { width: 100%; font: inherit; color: inherit; text-align: left; 
   font-size: 12px; line-height: 1.2; animation: intro-note .6s var(--ease-out) 2.3s both;
 }
 .intro3d__note b { font-family: var(--f-display); font-size: 1.6rem; color: #0e7a4f; }
-.intro3d__rejouer {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .06);
-  color: #fff; font: inherit; font-size: 13px; cursor: pointer;
-}
-.intro3d__rejouer:hover { background: rgba(255, 255, 255, .14); }
 @keyframes intro-tourne { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
 @keyframes intro-ouvre {
   from { transform: rotateX(10deg) rotateY(-14deg) translateX(0); }
@@ -2032,11 +2026,14 @@ button.tip-link { width: 100%; font: inherit; color: inherit; text-align: left; 
 }
 
 /* ---------- Vitrine : CV et lettres en orbite ---------- */
-.orbite { --carte: clamp(150px, 16vw, 200px); --rayon: calc(var(--carte) * 2.05); position: relative; overflow-x: clip; }
+.orbite { --carte: clamp(210px, 21vw, 280px); --rayon: calc(var(--carte) * 2); position: relative; overflow-x: clip; }
 .orbite__scene {
   position: relative; height: calc(var(--carte) * 1.414 + 90px); perspective: 1800px; perspective-origin: 50% 35%;
   display: flex; align-items: center; justify-content: center; transform-style: preserve-3d; --angle: 0deg;
+  cursor: grab; touch-action: pan-y; user-select: none;
 }
+.orbite__scene:active { cursor: grabbing; }
+.orbite__carte .cv-apercu { pointer-events: none; }
 .orbite__carte {
   position: absolute; left: 50%; top: 40px; width: var(--carte); margin-left: calc(var(--carte) / -2); padding: 0; border: 0; background: none; cursor: pointer;
   transform: translateZ(calc(var(--rayon) * -1)) rotateY(calc(var(--i) * 360deg / var(--n) + var(--angle))) translateZ(var(--rayon));
@@ -2057,4 +2054,4 @@ button.tip-link { width: 100%; font: inherit; color: inherit; text-align: left; 
 .orbite__metier { font-size: var(--fs-sm); color: var(--c-electric); font-weight: 600; }
 .orbite__accroche { font-size: var(--fs-sm); }
 .orbite__actions { display: flex; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
-@media (max-width: 600px) { .orbite { --carte: 130px; --rayon: calc(var(--carte) * 1.9); } }
+@media (max-width: 600px) { .orbite { --carte: 190px; --rayon: calc(var(--carte) * 1.8); } }

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import ApercuCv from './ApercuCv.jsx';
 import Icon from './Icon.jsx';
 import { EXEMPLES_VITRINE, LETTRES, VITRINE } from '../cv/catalogue.js';
@@ -11,10 +10,9 @@ const P = EXEMPLES_VITRINE[CV.metier];
 const DONNEES_LETTRE = lettreExemple(CV.metier);
 
 export default function IntroPages() {
-  const [tour, setTour] = useState(0);
   return (
     <div className="intro3d" style={{ '--dos': CV.couleurs.fonce, '--or': CV.couleurs.accent }}>
-      <div className="intro3d__scene" key={tour}>
+      <div className="intro3d__scene">
         <div className="intro3d__page intro3d__lettre">
           <ApercuCv donnees={DONNEES_LETTRE} design={LETTRE} label="Exemple de lettre de motivation" />
         </div>
@@ -30,9 +28,6 @@ export default function IntroPages() {
         </div>
         <div className="intro3d__note" aria-hidden="true"><b>87</b><span>/100<br />Excellente</span></div>
       </div>
-      <button type="button" className="intro3d__rejouer" onClick={() => setTour((n) => n + 1)}>
-        <Icon name="refresh" size={14} /> Rejouer
-      </button>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { EXEMPLES_VITRINE, METIERS, VITRINE, designParId } from '../cv/catalogue
 import { lettreExemple } from '../cv/exemples-lettres.js';
 
 // Vitrine de l'accueil : CV et lettres en orbite 3D autour du centre.
-// Le document de face peut être agrandi ; l'orbite tourne seule, s'arrête au survol.
+// On fait tourner l'orbite en la faisant glisser (souris ou doigt) ; le document de face s'agrandit.
 const LETTRES_VITRINE = [
   { id: 'gl-encre', metier: 'compta' },
   { id: 'gl-missive', metier: 'logis' },
@@ -35,7 +35,7 @@ export default function VitrineCv() {
   const [face, setFace] = useState(0);
   const scene = useRef(null);
   const cartes = useRef([]);
-  const etat = useRef({ angle: 0, cible: null, pause: false, vu: false, intro: null });
+  const etat = useRef({ angle: 0, cible: null, glisse: null, elan: 0, bouge: false });
 
   // Boucle d'animation : rotation, profondeur et transparence de chaque document
   useEffect(() => {
@@ -45,16 +45,16 @@ export default function VitrineCv() {
     const dessiner = (t) => {
       const e = etat.current;
       const dt = Math.min(64, t - avant); avant = t;
-      if (e.intro) {
-        const k = Math.min(1, (t - e.intro.debut) / 2600);
-        const lisse = 1 - Math.pow(1 - k, 3);
-        e.angle = e.intro.de + (e.intro.a - e.intro.de) * lisse;
-        if (k >= 1) e.intro = null;
-      } else if (e.cible !== null) {
+      if (e.cible !== null) {
         e.angle += (e.cible - e.angle) * Math.min(1, dt / 160);
         if (Math.abs(e.cible - e.angle) < 0.05) { e.angle = e.cible; e.cible = null; }
-      } else if (!e.pause && e.vu && !fixe) {
-        e.angle -= dt * 0.012; // un tour en 30 secondes environ
+      } else if (!e.glisse && Math.abs(e.elan) > 0.002 && !fixe) {
+        // élan après avoir lâché, puis arrêt sur le document le plus proche
+        e.angle += e.elan * dt;
+        e.elan *= Math.pow(0.992, dt);
+        if (Math.abs(e.elan) <= 0.002) { e.elan = 0; e.cible = Math.round(e.angle / pas) * pas; }
+      } else if (!e.glisse && e.elan && fixe) {
+        e.elan = 0; e.cible = Math.round(e.angle / pas) * pas;
       }
       if (scene.current) scene.current.style.setProperty('--angle', `${e.angle}deg`);
       cartes.current.forEach((el, i) => {
@@ -73,27 +73,8 @@ export default function VitrineCv() {
     return () => cancelAnimationFrame(id);
   }, [n, pas]);
 
-  // Premier passage à l'écran : un tour complet d'arrivée
-  const tourComplet = () => {
-    const e = etat.current;
-    if (reduit()) return;
-    const base = Math.round(e.angle / pas) * pas;
-    e.cible = null;
-    e.intro = { debut: performance.now(), de: base + 360, a: base };
-  };
-  useEffect(() => {
-    const el = scene.current;
-    if (!el || typeof IntersectionObserver === 'undefined') { etat.current.vu = true; return undefined; }
-    const io = new IntersectionObserver(([entree]) => {
-      if (entree.isIntersecting && !etat.current.vu) { etat.current.vu = true; tourComplet(); }
-    }, { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   const aller = (sens) => {
     const e = etat.current;
-    e.intro = null;
     e.cible = Math.round((e.cible ?? e.angle) / pas) * pas - sens * pas;
   };
   const actif = docs[face];
@@ -102,12 +83,40 @@ export default function VitrineCv() {
     <>
       <div
         className="orbite"
-        onMouseEnter={() => { etat.current.pause = true; }}
-        onMouseLeave={() => { etat.current.pause = false; }}
-        onFocus={() => { etat.current.pause = true; }}
-        onBlur={() => { etat.current.pause = false; }}
-      >
-        <div className="orbite__scene" ref={scene} style={{ '--n': n }}>
+>
+        <div
+          className="orbite__scene"
+          ref={scene}
+          style={{ '--n': n }}
+          onPointerDown={(ev) => {
+            const e = etat.current;
+            e.glisse = { x: ev.clientX, angle: e.angle, t: performance.now(), dernierX: ev.clientX };
+            e.cible = null; e.elan = 0; e.bouge = false;
+          }}
+          onPointerMove={(ev) => {
+            const e = etat.current;
+            if (!e.glisse) return;
+            const dx = ev.clientX - e.glisse.x;
+            if (Math.abs(dx) > 6 && !e.bouge) { e.bouge = true; ev.currentTarget.setPointerCapture?.(ev.pointerId); }
+            if (!e.bouge) return;
+            const t = performance.now();
+            const largeur = ev.currentTarget.clientWidth || 800;
+            const avant = e.angle;
+            e.angle = e.glisse.angle + (dx / largeur) * 220;
+            const dt = Math.max(1, t - e.glisse.t);
+            e.elan = (e.angle - avant) / dt;
+            e.glisse.t = t;
+          }}
+          onPointerUp={() => {
+            const e = etat.current;
+            if (!e.glisse) return;
+            e.glisse = null;
+            if (!e.bouge) return;
+            if (Math.abs(e.elan) < 0.01) { e.elan = 0; e.cible = Math.round(e.angle / pas) * pas; }
+            e.elan = Math.max(-0.6, Math.min(0.6, e.elan));
+          }}
+          onPointerCancel={() => { etat.current.glisse = null; etat.current.cible = Math.round(etat.current.angle / pas) * pas; }}
+        >
           {docs.map((d, i) => (
             <button
               key={d.cle}
@@ -117,7 +126,7 @@ export default function VitrineCv() {
               style={{ '--i': i, '--accent': d.design.couleurs.accent }}
               tabIndex={i === face ? 0 : -1}
               aria-hidden={i === face ? undefined : true}
-              onClick={() => (i === face ? setOuvert(d) : (etat.current.intro = null, etat.current.cible = -i * pas + Math.round(etat.current.angle / 360) * 360))}
+              onClick={() => (etat.current.bouge ? (etat.current.bouge = false) : i === face ? setOuvert(d) : (etat.current.cible = -i * pas + Math.round(etat.current.angle / 360) * 360))}
               aria-label={`Agrandir ${d.type === 'CV' ? 'le CV' : 'la lettre'} ${d.nom}`}
             >
               <ApercuCv donnees={d.donnees} design={d.design} label={`${d.type} ${d.nom}`} />
@@ -136,7 +145,6 @@ export default function VitrineCv() {
         </div>
         <div className="orbite__actions">
           <Button variant="secondary" size="sm" icon="eye" onClick={() => setOuvert(actif)}>Agrandir</Button>
-          <Button variant="secondary" size="sm" icon="refresh" onClick={tourComplet}>Rejouer</Button>
         </div>
       </div>
       {ouvert && (
