@@ -6,6 +6,7 @@ import PageLoader from '../components/PageLoader.jsx';
 import { Logo } from '../components/Brand.jsx';
 import Icon from '../components/Icon.jsx';
 import BoutonTheme from '../components/BoutonTheme.jsx';
+import { FiletErreur } from '../components/ChargementSur.jsx';
 import { Avatar, PageSkeleton } from '../components/ui.jsx';
 
 // Navigation par rôle. `mobile: false` = absent de la barre du bas (5 entrées max).
@@ -167,9 +168,11 @@ export default function AppLayout({ role = 'candidat' }) {
 
       <main id="contenu" className="app-main" tabIndex={-1}>
         <div className="app-main__inner">
-          <Suspense fallback={<PageSkeleton />}>
-            <Outlet />
-          </Suspense>
+          <FiletErreur key={pathname}>
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </FiletErreur>
         </div>
       </main>
 

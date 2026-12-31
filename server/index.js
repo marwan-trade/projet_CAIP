@@ -79,6 +79,11 @@ function servirFichier(req, res, chemin) {
   }
   let fichier = path.normalize(path.join(DIST, chemin));
   const estFichier = chemin !== '/index.html' && fichier.startsWith(DIST + path.sep) && existsSync(fichier) && !statSync(fichier).isDirectory();
+  if (!estFichier && chemin.startsWith('/assets/')) {
+    // Fichier d'une ancienne version : vraie erreur 404 (l'interface se recharge d'elle-même).
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end('Fichier introuvable.');
+  }
   if (!estFichier) {
     // Page de l'interface : titre, description et contenu lisibles par Google
     const page = pageHtml(DIST, chemin === '/index.html' ? '/' : chemin);

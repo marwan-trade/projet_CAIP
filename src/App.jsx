@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout.jsx';
 import PageLoader from './components/PageLoader.jsx';
+import { lazySur as lazy, FiletErreur } from './components/ChargementSur.jsx';
 
 // Une page = un fichier chargé à la demande.
 const Accueil = lazy(() => import('./pages/public/Accueil.jsx'));
@@ -56,6 +57,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <FiletErreur>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Accueil />} />
@@ -107,6 +109,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </FiletErreur>
     </>
   );
 }
