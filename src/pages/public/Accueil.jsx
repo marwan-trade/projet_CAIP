@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../../i18n.jsx';
-import { Doorway, Logo, Swoosh } from '../../components/Brand.jsx';
+import { Logo, Swoosh } from '../../components/Brand.jsx';
 import { Badge, Button, Card, Modal } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import BoutonTheme from '../../components/BoutonTheme.jsx';
 import { CONSEILS, PAGES_METIERS } from '../../data/pages-publiques.js';
+import IntroPages from '../../components/IntroPages.jsx';
 import VitrineCv from '../../components/VitrineCv.jsx';
 import PartnerLogos from '../../components/PartnerLogos.jsx';
 
@@ -110,22 +111,7 @@ export default function Accueil() {
             </div>
 
             <div className="hero__visual">
-              <Doorway>
-                <div className="hero-report">
-                  <div className="row" style={{ '--gap': '14px' }}>
-                    <span className="hero-report__score">78</span>
-                    <div className="stack" style={{ '--gap': '4px' }}>
-                      <strong>Rapport d’analyse</strong>
-                      <span className="muted" style={{ fontSize: 13 }}>CV · Assistante comptable</span>
-                    </div>
-                  </div>
-                  <ul className="hero-report__list">
-                    <li><Badge tone="Haute">Haute</Badge>Chiffrez vos réalisations</li>
-                    <li><Badge tone="Moyenne">Moyenne</Badge>Une seule page</li>
-                    <li><Badge tone="Basse">Basse</Badge>E-mail professionnel</li>
-                  </ul>
-                </div>
-              </Doorway>
+              <IntroPages />
             </div>
           </div>
         </section>

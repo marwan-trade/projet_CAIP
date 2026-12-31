@@ -86,3 +86,4 @@
 :root[data-theme="sombre"] .editeur-zoom { background: var(--c-surface); }
 :root[data-theme="sombre"] .editeur-astuce { background: var(--c-surface); }
 :root[data-theme="sombre"] .edition-page { background: var(--c-surface); }
+:root[data-theme="sombre"] .intro3d__note { background: var(--c-surface); color: var(--c-ink); }
