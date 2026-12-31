@@ -922,6 +922,139 @@ Object.assign(MISES, {
   },
 });
 
+
+// Lettres assorties aux designs inspirés de Canva (mêmes en-têtes et décors).
+const posteLettre = (d) => { const p = String(d.objet || '').replace(/^candidature\s+(spontanée\s+)?(au|pour le|pour un)\s+poste\s+d[e’']\s*/i, '').trim(); return p.charAt(0).toUpperCase() + p.slice(1); };
+const destLigne = (d) => [d.destinataire, d.entreprise, d.adresse].filter((x) => !vide(x));
+
+Object.assign(MISES, {
+  'cl-tech'(d, k) {
+    const blanc = { couleur: melange(BLANC, k.fonce, 0.15), taille: 9, interligne: 1.5 };
+    const cote = [
+      { t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: k.fonce, taille: 52, forme: 'rond' },
+      T(d.nom, { taille: 17, gras: true, couleur: BLANC, avant: 8, interligne: 1.15 }),
+      T(posteLettre(d), { taille: 9.4, gras: true, couleur: k.accent, avant: 3 }),
+      titre('CONTACT', { style: 'simple', couleur: k.accent, taille: 8.6, avant: 18 }), ...coord(d).map((x) => T(x, blanc)),
+      titre('DESTINATAIRE', { style: 'simple', couleur: k.accent, taille: 8.6, avant: 16 }), ...destLigne(d).map((x) => T(x, blanc)),
+    ];
+    return {
+      lateralPleinePage: true,
+      decor: [{ forme: 'rect', x: 0, y: 0, w: A4.largeur, h: 4, couleur: k.accent, dessus: true }],
+      corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: [
+        { part: 0.3, fond: k.fonce, padding: [40, 16, 30, 20], elements: cote },
+        { part: 0.7, padding: [44, 40, 34, 28], elements: [
+          T(d.lieuDate, { taille: 9.6, couleur: GRIS, align: 'droite', apres: 10 }),
+          { t: 'filet', largeur: 40, epaisseur: 3, couleur: k.accent, apres: 4 },
+          ...corpsLettre(d, k, { couleurObjet: k.fonce, couleurSignature: k.fonce }),
+        ] },
+      ] },
+    };
+  },
+  'cl-juriste'(d, k) {
+    return {
+      police: 'serif',
+      fond: k.clair,
+      bandeau: { fond: null, padding: [38, 56, 2, 56], colonnes: [{ part: 1, elements: [
+        { t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: BLANC, taille: 40, forme: 'rond', align: 'centre' },
+        T(d.nom, { taille: 22, couleur: k.accent, align: 'centre', police: 'serif', avant: 5 }),
+        T(coord(d).join('   |   '), { taille: 8.8, couleur: GRIS, align: 'centre', avant: 5 }),
+        { t: 'filet', largeur: 483, epaisseur: 1.4, couleur: k.accent, avant: 10 },
+        { t: 'filet', largeur: 483, epaisseur: 0.5, couleur: k.accent, avant: 2 },
+      ] }] },
+      corps: { padding: [14, 56, 40, 56], colonnes: [{ part: 1, elements: [
+        ...destLigne(d).map((x) => T(x, { taille: 9.8, align: 'droite', interligne: 1.45, police: 'serif' })),
+        T(d.lieuDate, { taille: 9.8, align: 'droite', avant: 8, apres: 6, police: 'serif', italique: true }),
+        ...corpsLettre(d, k, { couleurObjet: k.accent, couleurSignature: k.accent, police: 'serif' }),
+      ] }] },
+    };
+  },
+  'cl-corporate'(d, k) {
+    return {
+      bandeau: { fond: k.fonce, padding: [24, 44, 22, 44], colonnes: [
+        { part: 0.15, elements: [{ t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: BLANC, taille: 54, forme: 'rond', bord: BLANC }] },
+        { part: 0.85, elements: [
+          T(d.nom, { taille: 21, gras: true, couleur: BLANC, avant: 4 }),
+          T(posteLettre(d), { taille: 10.5, gras: true, couleur: melange(k.accent, BLANC, 0.45), avant: 2 }),
+          T(coord(d).join('   ·   '), { taille: 8.8, couleur: melange(BLANC, k.fonce, 0.25), avant: 6 }),
+        ] },
+      ] },
+      corps: { padding: [24, 48, 40, 48], gouttiere: 20, colonnes: [{ part: 1, elements: [] }] },
+      lettre: {
+        enTete: [
+          { part: 0.55, elements: [{ t: 'encadre', fond: k.clair, bordGauche: k.accent, padding: 9, elements: destLigne(d).map((x, i) => T(x, { taille: 9.6, gras: i === 0, interligne: 1.45 })) }] },
+          { part: 0.45, elements: [T(d.lieuDate, { taille: 9.6, align: 'droite', couleur: GRIS, avant: 4 })] },
+        ],
+        corps: corpsLettre(d, k, { couleurObjet: k.fonce, couleurSignature: k.fonce }),
+      },
+    };
+  },
+  'cl-creatif'(d, k) {
+    return {
+      decor: [
+        { forme: 'cercle', cx: A4.largeur + 10, cy: -10, r: 62, couleur: k.accent, opacite: 0.95 },
+        { forme: 'cercle', cx: A4.largeur - 62, cy: 26, r: 22, couleur: k.doux, opacite: 0.95 },
+        { forme: 'cercle', cx: A4.largeur - 18, cy: 80, r: 10, couleur: k.fonce, opacite: 0.9 },
+        { forme: 'cercle', cx: -14, cy: A4.hauteur + 10, r: 54, couleur: k.doux, opacite: 0.95 },
+        { forme: 'anneau', cx: 46, cy: A4.hauteur - 18, r: 20, couleur: k.accent, epaisseur: 2, opacite: 0.7 },
+      ],
+      bandeau: { fond: null, padding: [40, 120, 4, 48], colonnes: [{ part: 1, elements: [
+        T(d.nom, { taille: 24, gras: true, couleur: k.fonce }),
+        titre(posteLettre(d), { style: 'pilule', couleur: BLANC, couleurLigne: k.accent, taille: 10, avant: 6 }),
+        T(coord(d).join('   ·   '), { taille: 9, couleur: GRIS, avant: 2 }),
+      ] }] },
+      corps: { padding: [18, 48, 46, 48], colonnes: [{ part: 1, elements: [
+        titre('Destinataire', { style: 'pilule', couleur: BLANC, couleurLigne: k.fonce, taille: 8.8 }),
+        ...destLigne(d).map((x) => T(x, { taille: 9.6, interligne: 1.45 })),
+        T(d.lieuDate, { taille: 9.6, couleur: GRIS, avant: 6, apres: 4 }),
+        ...corpsLettre(d, k, { couleurObjet: k.accent, couleurSignature: k.fonce }),
+      ] }] },
+    };
+  },
+  'cl-chantier'(d, k) {
+    const trame = [];
+    for (let i = 0; i < 9; i++) trame.push({ forme: 'rect', x: 380 + i * 24, y: 0, w: 0.6, h: 110, couleur: BLANC, opacite: 0.12, dessus: true });
+    for (let i = 0; i < 5; i++) trame.push({ forme: 'rect', x: 380, y: i * 24, w: 215, h: 0.6, couleur: BLANC, opacite: 0.12, dessus: true });
+    return {
+      decor: [...trame, { forme: 'rect', x: 0, y: A4.hauteur - 10, w: A4.largeur, h: 10, couleur: k.accent }],
+      bandeau: { fond: k.fonce, forme: 'biseau', biseau: 16, padding: [28, 44, 30, 44], colonnes: [{ part: 1, elements: [
+        T(d.nom, { taille: 22, gras: true, couleur: BLANC }),
+        T(posteLettre(d).toUpperCase(), { taille: 9.6, gras: true, couleur: k.accent, espacement: 1.2, avant: 3 }),
+        T(coord(d).join('   |   '), { taille: 8.8, couleur: melange(BLANC, k.fonce, 0.3), avant: 6 }),
+      ] }] },
+      corps: { padding: [16, 48, 44, 48], gouttiere: 20, colonnes: [{ part: 1, elements: [] }] },
+      lettre: {
+        enTete: [
+          { part: 0.5, elements: [T(d.lieuDate, { taille: 9.6, couleur: GRIS, avant: 4 })] },
+          { part: 0.5, elements: destLigne(d).map((x, i) => T(x, { taille: 9.6, align: 'droite', gras: i === 0, interligne: 1.45 })) },
+        ],
+        corps: corpsLettre(d, k, { couleurObjet: k.fonce, couleurSignature: k.fonce }),
+      },
+    };
+  },
+  'cl-escale'(d, k) {
+    const vague = Array.from({ length: 13 }, (_, i) => ({ forme: 'cercle', cx: i * 50 + 4, cy: 128, r: 24, couleur: BLANC, dessus: true }));
+    return {
+      decor: [
+        { forme: 'cercle', cx: A4.largeur - 40, cy: 30, r: 60, couleur: k.accent, opacite: 0.35, dessus: true },
+        { forme: 'anneau', cx: A4.largeur - 40, cy: 30, r: 84, couleur: k.accent, epaisseur: 1.2, opacite: 0.4, dessus: true },
+        ...vague,
+      ],
+      bandeau: { fond: k.fonce, padding: [30, 44, 46, 44], colonnes: [{ part: 1, elements: [
+        T(d.nom, { taille: 22, gras: true, couleur: BLANC }),
+        T(posteLettre(d), { taille: 11, gras: true, couleur: k.doux, avant: 2 }),
+        T(coord(d).join('   ·   '), { taille: 8.8, couleur: melange(BLANC, k.fonce, 0.2), avant: 5 }),
+      ] }] },
+      corps: { padding: [32, 48, 42, 48], colonnes: [{ part: 1, elements: [
+        { t: 'encadre', fond: k.clair, padding: 9, apres: 8, elements: [
+          ...destLigne(d).map((x, i) => T(x, { taille: 9.6, gras: i === 0, interligne: 1.45 })),
+          T(d.lieuDate, { taille: 9.2, couleur: GRIS, avant: 4, italique: true }),
+        ] },
+        ...corpsLettre(d, k, { couleurObjet: k.fonce, couleurSignature: k.fonce }),
+      ] }] },
+    };
+  },
+});
+
 const METIER_MOT = { compta: 'COMPTABILITÉ', logis: 'LOGISTIQUE', sante: 'SANTÉ', maint: 'MAINTENANCE', vente: 'COMMERCE', info: 'NUMÉRIQUE', droit: 'DROIT', gestion: 'GESTION', marketing: 'MARKETING', btp: 'CHANTIER', hotel: 'ACCUEIL' };
 
 // Page complète pour un document et un design.

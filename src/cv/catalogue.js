@@ -400,5 +400,10 @@ export const CV_CANVA = [
 ];
 
 export const MODELES_CV = [...VITRINE, ...CV_CANVA, ...CV_GENERES, ...DESIGNS];
+
+// Lettres assorties : même nom, même style que le CV correspondant.
+const MISE_LETTRE = { 'c-tech': 'cl-tech', 'c-juriste': 'cl-juriste', 'c-corporate': 'cl-corporate', 'c-creatif': 'cl-creatif', 'c-chantier': 'cl-chantier', 'c-escale': 'cl-escale' };
+export const LETTRES_CANVA = CV_CANVA.map((d) => ({ id: `l${d.id}`, nom: d.nom, mise: MISE_LETTRE[d.mise], couleurs: d.couleurs, detail: `Assortie au CV ${d.nom} · ${METIERS[d.metier].nom}` }));
+LETTRES.unshift(...LETTRES_CANVA);
 export const estVitrine = (d) => VITRINE.includes(d);
-export const estNouveau = (d) => CV_CANVA.includes(d) || CV_GENERES.includes(d) || LETTRES_GENEREES.includes(d);
+export const estNouveau = (d) => CV_CANVA.includes(d) || LETTRES_CANVA.includes(d) || CV_GENERES.includes(d) || LETTRES_GENEREES.includes(d);
