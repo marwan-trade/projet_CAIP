@@ -5,6 +5,7 @@ import { Doorway, Logo, Swoosh } from '../../components/Brand.jsx';
 import { Badge, Button, Card, Modal } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import BoutonTheme from '../../components/BoutonTheme.jsx';
+import { CONSEILS, PAGES_METIERS } from '../../data/pages-publiques.js';
 import VitrineCv from '../../components/VitrineCv.jsx';
 import PartnerLogos from '../../components/PartnerLogos.jsx';
 
@@ -37,43 +38,6 @@ const AVANTAGES = [
   },
 ];
 
-// Conseils publics : de courts guides lisibles sans compte.
-const CONSEILS = [
-  {
-    titre: 'Les 5 rubriques d’un CV efficace',
-    intro: 'Un recruteur lit un CV en moins de deux minutes. Ces cinq rubriques, dans cet ordre, lui donnent l’essentiel.',
-    points: [
-      ['En-tête', 'Nom, poste visé, téléphone, e-mail professionnel et quartier. Le poste visé doit être le même que celui de l’annonce.'],
-      ['Profil', 'Deux ou trois lignes : votre métier, vos années d’expérience et votre point fort. Pas de phrase générale du type « dynamique et motivé ».'],
-      ['Expérience', 'De la plus récente à la plus ancienne. Pour chaque poste, trois lignes qui commencent par un verbe et donnent un chiffre : « Saisi 300 factures par mois ».'],
-      ['Formation', 'Diplôme, établissement, année. Les formations courtes et les certificats comptent aussi.'],
-      ['Compétences et langues', 'Les outils et savoir-faire demandés dans l’annonce, puis vos langues avec un niveau : courant, intermédiaire, notions.'],
-    ],
-  },
-  {
-    titre: 'Se présenter en 2 minutes en entretien',
-    intro: '« Parlez-moi de vous » ouvre presque tous les entretiens. Préparez une réponse courte en trois temps.',
-    points: [
-      ['Aujourd’hui (30 secondes)', 'Votre métier ou votre formation, en une phrase : « Je suis assistante comptable, diplômée en 2024. »'],
-      ['Votre parcours (1 minute)', 'Deux expériences qui ont un lien avec le poste, chacune avec un résultat concret et chiffré.'],
-      ['Ce poste (30 secondes)', 'Pourquoi cette entreprise et ce que vous allez lui apporter. Terminez par une phrase tournée vers l’avenir.'],
-      ['À éviter', 'Réciter le CV ligne par ligne, parler de sa vie privée, dépasser trois minutes.'],
-      ['Pour s’entraîner', 'Dites-la à voix haute trois fois, chronomètre en main, puis devant un proche.'],
-    ],
-  },
-  {
-    titre: 'Les erreurs courantes dans une lettre',
-    intro: 'Une lettre de motivation se lit en trente secondes. Ces erreurs la font souvent mettre de côté.',
-    points: [
-      ['La lettre passe-partout', 'Le nom de l’entreprise et le poste doivent apparaître. Une lettre qui pourrait être envoyée partout ne convainc personne.'],
-      ['Répéter le CV', 'La lettre explique pourquoi vous et pourquoi eux, avec un exemple. Le CV liste déjà votre parcours.'],
-      ['Trop long', 'Trois paragraphes suffisent : vous, eux, nous. Une seule page.'],
-      ['Les fautes', 'Relisez à voix haute et faites relire. Une faute dans le nom de l’entreprise est éliminatoire.'],
-      ['Oublier de demander un entretien', 'Terminez par votre disponibilité et une demande de rencontre claire.'],
-    ],
-  },
-];
-
 function Conseil({ conseil, onClose }) {
   return (
     <Modal
@@ -91,17 +55,17 @@ function Conseil({ conseil, onClose }) {
   );
 }
 
-function SiteHeader() {
+export function SiteHeader({ ailleurs = false }) {
   const { t, lang, toggle } = useLang();
   return (
     <header className="site-header">
       <div className="container site-header__inner">
         <Logo />
         <nav className="site-header__nav" aria-label={t('nav.main')}>
-          <a href="#portes">Le parcours</a>
-          <a href="#modeles">Modèles</a>
-          <a href="#confidentialite">Confidentialité</a>
-          <a href="#partenaires">Partenaires</a>
+          <a href={ailleurs ? '/#portes' : '#portes'}>Le parcours</a>
+          <a href={ailleurs ? '/#modeles' : '#modeles'}>Modèles</a>
+          <a href={ailleurs ? '/#confidentialite' : '#confidentialite'}>Confidentialité</a>
+          <a href={ailleurs ? '/#partenaires' : '#partenaires'}>Partenaires</a>
         </nav>
         <div className="site-header__actions">
           <BoutonTheme />
@@ -277,16 +241,33 @@ export default function Accueil() {
         {conseil && <Conseil conseil={conseil} onClose={() => setConseil(null)} />}
       </main>
 
-      <footer className="site-footer">
-        <div className="container site-footer__inner">
-          <Logo size={28} />
-          <nav className="row" style={{ '--gap': '20px' }} aria-label="Liens légaux">
-            <a href="#">Mentions légales</a>
-            <a href="#confidentialite">Confidentialité</a>
-            <a href="#">Contact</a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="container site-footer__liens">
+        <nav aria-label="Modèles de CV par métier">
+          <strong>Modèles de CV</strong>
+          <Link to="/modeles-cv">Tous les métiers</Link>
+          {PAGES_METIERS.map((p) => <Link key={p.slug} to={`/modeles-cv/${p.slug}`}>CV {p.nom}</Link>)}
+        </nav>
+        <nav aria-label="Conseils">
+          <strong>Conseils</strong>
+          {CONSEILS.map((c) => <Link key={c.slug} to={`/conseils/${c.slug}`}>{c.titre}</Link>)}
+        </nav>
+      </div>
+      <div className="container site-footer__inner">
+        <Logo size={28} />
+        <nav className="row" style={{ '--gap': '20px' }} aria-label="Liens légaux">
+          <a href="#">Mentions légales</a>
+          <a href="/#confidentialite">Confidentialité</a>
+          <a href="#">Contact</a>
+        </nav>
+      </div>
+    </footer>
   );
 }

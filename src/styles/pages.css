@@ -1960,3 +1960,31 @@ button.tip-link { width: 100%; font: inherit; color: inherit; text-align: left; 
 .conseil-liste li::marker { color: var(--c-electric); font-weight: 700; }
 .conseil-liste strong { display: block; color: var(--c-ink); }
 .conseil-liste span { color: var(--c-ink-2); line-height: 1.55; }
+
+/* ---------- Pages publiques (référencement) ---------- */
+.page-publique { padding-block: var(--sp-10) var(--sp-16); max-width: 860px; }
+.page-publique h1 { font-family: var(--f-display); font-size: var(--fs-2xl); color: var(--c-ink); margin: var(--sp-3) 0; line-height: 1.15; }
+.page-publique__fil { font-size: var(--fs-sm); color: var(--c-muted); }
+.page-publique__fil a { color: var(--c-electric); text-decoration: none; }
+.page-publique__intro { font-size: var(--fs-lg); color: var(--c-ink-2); line-height: 1.6; margin: 0 0 var(--sp-6); }
+.page-publique__apercus { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-5); margin: var(--sp-10) 0; }
+.page-publique__apercus figure { margin: 0; }
+.page-publique__apercus figcaption { margin-top: var(--sp-2); font-weight: 600; color: var(--c-ink); text-align: center; }
+.page-publique__section { margin-top: var(--sp-8); }
+.page-publique__section h2 { font-family: var(--f-display); font-size: var(--fs-xl); color: var(--c-ink); margin: 0 0 var(--sp-3); }
+.page-publique__section p, .page-publique__section li { color: var(--c-ink-2); line-height: 1.65; }
+.page-publique__section ul { padding-left: 1.2em; display: grid; gap: var(--sp-2); }
+.page-publique__liens { list-style: none; padding: 0 !important; display: flex !important; flex-wrap: wrap; gap: var(--sp-2) !important; }
+.page-publique__liens a { display: inline-block; padding: 8px 14px; border: 1px solid var(--c-line-2); border-radius: var(--r-pill); color: var(--c-electric); text-decoration: none; font-weight: 600; font-size: var(--fs-sm); background: var(--c-surface); }
+.page-publique__liens a:hover { border-color: var(--c-electric); }
+.page-publique__fin { margin-top: var(--sp-10); }
+
+/* Pied de page : liens vers les pages publiques */
+.site-footer__liens { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp-6); padding-block: var(--sp-8) var(--sp-4); }
+.site-footer__liens nav { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
+.site-footer__liens strong { color: var(--c-ink); margin-bottom: 4px; }
+.site-footer__liens a { color: var(--c-muted); text-decoration: none; }
+.site-footer__liens a:hover { color: var(--c-electric); }
+
+/* HTML lu par Google avant l'affichage de React (remplacé aussitôt) */
+.seo-statique { max-width: 860px; margin: 0 auto; padding: 24px; font-family: var(--f-body); color: var(--c-ink); }

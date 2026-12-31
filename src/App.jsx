@@ -7,6 +7,7 @@ import PageLoader from './components/PageLoader.jsx';
 const Accueil = lazy(() => import('./pages/public/Accueil.jsx'));
 const Connexion = lazy(() => import('./pages/public/Connexion.jsx'));
 const NotFound = lazy(() => import('./pages/public/NotFound.jsx'));
+const PagePublique = lazy(() => import('./pages/public/PagePublique.jsx'));
 const Reinitialiser = lazy(() => import('./pages/public/Reinitialiser.jsx'));
 
 const TableauDeBord = lazy(() => import('./pages/candidat/TableauDeBord.jsx'));
@@ -40,6 +41,13 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    // Titre et description de l'onglet, page par page (comme le serveur les envoie à Google)
+    import('./data/pages-publiques.js').then(({ pageParChemin }) => {
+      const p = pageParChemin(pathname);
+      document.title = p ? p.titre : 'CAIP — Espace personnel';
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta && p) meta.setAttribute('content', p.description);
+    });
   }, [pathname]);
   return null;
 }
@@ -53,6 +61,9 @@ export default function App() {
           <Route path="/" element={<Accueil />} />
           <Route path="/connexion" element={<Connexion />} />
           <Route path="/reinitialiser" element={<Reinitialiser />} />
+          <Route path="/modeles-cv" element={<PagePublique />} />
+          <Route path="/modeles-cv/:metier" element={<PagePublique />} />
+          <Route path="/conseils/:slug" element={<PagePublique />} />
 
           <Route path="/app" element={<AppLayout role="candidat" />}>
             <Route index element={<TableauDeBord />} />

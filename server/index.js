@@ -2,6 +2,7 @@
 // Démarrage : `npm start` (après `npm run build`). Variables : voir .env.example.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
+import { pageHtml, robotsTxt, sitemapXml } from './seo.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ouvrirBase, maintenant } from './db.js';
@@ -65,22 +66,34 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2',
   '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 function servirFichier(req, res, chemin) {
+  // Fichiers référencement générés
+  if (chemin === '/robots.txt' || chemin === '/sitemap.xml') {
+    const xml = chemin === '/sitemap.xml';
+    res.writeHead(200, { 'Content-Type': xml ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    return res.end(req.method === 'HEAD' ? undefined : xml ? sitemapXml() : robotsTxt());
+  }
   let fichier = path.normalize(path.join(DIST, chemin));
-  if (!fichier.startsWith(DIST)) fichier = path.join(DIST, 'index.html');
-  if (!existsSync(fichier) || statSync(fichier).isDirectory()) fichier = path.join(DIST, 'index.html');
-  if (!existsSync(fichier)) {
-    res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
-    return res.end("L'interface n'est pas encore construite : lancez « npm run build ».");
+  const estFichier = chemin !== '/index.html' && fichier.startsWith(DIST + path.sep) && existsSync(fichier) && !statSync(fichier).isDirectory();
+  if (!estFichier) {
+    // Page de l'interface : titre, description et contenu lisibles par Google
+    const page = pageHtml(DIST, chemin === '/index.html' ? '/' : chemin);
+    if (!page) {
+      res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end("L'interface n'est pas encore construite : lancez « npm run build ».");
+    }
+    res.writeHead(page.statut, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return res.end(req.method === 'HEAD' ? undefined : page.html);
   }
   const ext = path.extname(fichier);
-  const immuable = chemin.startsWith('/assets/');
-  res.writeHead(200, {
-    'Content-Type': TYPES[ext] || 'application/octet-stream',
-    'Cache-Control': immuable ? 'public, max-age=31536000, immutable' : 'no-cache',
-  });
+  // /assets/ : noms versionnés, gardés un an. Images (logo, partenaires) : une semaine.
+  const cache = chemin.startsWith('/assets/') ? 'public, max-age=31536000, immutable'
+    : ['.png', '.jpg', '.webp', '.svg', '.ico', '.woff2'].includes(ext) ? 'public, max-age=604800' : 'no-cache';
+  res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache });
   if (req.method === 'HEAD') return res.end();
   createReadStream(fichier).pipe(res);
 }
