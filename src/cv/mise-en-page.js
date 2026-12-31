@@ -722,7 +722,207 @@ Object.assign(MISES, {
   },
 });
 
-const METIER_MOT = { compta: 'COMPTABILITÉ', logis: 'LOGISTIQUE', sante: 'SANTÉ', maint: 'MAINTENANCE', vente: 'COMMERCE' };
+
+// ---------------------------------------------------------------------------
+// Designs inspirés de modèles Canva (tech, juridique, corporate, créatif,
+// chantier, accueil). Bloc « chiffres clés » : d.chiffres, une ligne
+// « valeur | libellé » par chiffre.
+// ---------------------------------------------------------------------------
+const chiffresDe = (d) => lignes(d.chiffres).map((l) => { const [v, ...r] = l.split('|'); return { valeur: v.trim(), label: r.join('|').trim() }; }).filter((x) => x.valeur).slice(0, 4);
+const BLANC = '#FFFFFF';
+
+Object.assign(MISES, {
+  // Tech : colonne nuit pleine hauteur, accent néon, stack en tuiles, frise, chiffres en bas.
+  'c-tech'(d, k) {
+    const fondTuile = melange(k.fonce, BLANC, 0.1);
+    const ts = (x) => titre(x.toUpperCase(), { style: 'simple', couleur: k.accent, taille: 8.8, avant: 16 });
+    const tm = (x) => titre(x.toUpperCase(), { style: 'barre', couleur: k.fonce, couleurLigne: k.accent, avant: 14 });
+    const blanc = { couleur: melange(BLANC, k.fonce, 0.15), taille: 9, interligne: 1.5 };
+    const cote = [
+      { t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: k.fonce, taille: 56, forme: 'rond' },
+      T(d.nom, { taille: 19, gras: true, couleur: BLANC, avant: 8, interligne: 1.15 }),
+      T(d.poste, { taille: 10, gras: true, couleur: k.accent, avant: 3 }),
+      ts('Contact'), ...coord(d).map((x) => T(x, blanc)),
+    ];
+    if (!vide(d.outils)) cote.push(ts('Stack technique'), { t: 'tags', items: decouper(d.outils), fond: fondTuile, couleur: k.accent, taille: 8.6, carre: true });
+    if (!vide(d.competences)) cote.push(ts('Compétences'), barres(barresComp(d), k.accent, melange(k.fonce, BLANC, 0.2), { couleurTexte: BLANC }));
+    if (!vide(d.langues)) cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: melange(k.fonce, BLANC, 0.25), taille: 9, couleurTexte: BLANC });
+    const main = [];
+    if (!vide(d.profil)) main.push(tm('Profil'), T(d.profil, { taille: 9.8, couleur: GRIS, interligne: 1.5 }));
+    main.push(tm('Expérience'), { t: 'frise', items: (d.experiences || []).filter((e) => !vide(e.titre)).map((e) => ({ titre: e.titre, sous: e.dates, puces: e.missions || [] })), couleur: k.accent, couleurLigne: k.doux, taille: 9.6, carre: true });
+    if ((d.formations || []).some((f) => !vide(f))) main.push(tm('Formation'), { t: 'encadre', fond: k.clair, bordGauche: k.accent, padding: 9, avant: 2, elements: formations(d, { taille: 9.6 }) });
+    main.push(...extra(d, k, tm), ...rubriquesPerso(d, k, tm));
+    const ch = chiffresDe(d);
+    if (ch.length) main.push(tm('En chiffres'), { t: 'chiffres', items: ch, cols: ch.length, fond: k.fonce, couleurValeur: k.accent, couleurLabel: BLANC, taille: 17, tailleLabel: 7.8, avant: 2 });
+    return {
+      lateralPleinePage: true,
+      decor: [{ forme: 'rect', x: 0, y: 0, w: A4.largeur, h: 4, couleur: k.accent, dessus: true }],
+      corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: [
+        { part: 0.34, fond: k.fonce, padding: [36, 18, 30, 22], elements: cote },
+        { part: 0.66, padding: [30, 34, 30, 24], elements: main },
+      ] },
+    };
+  },
+
+  // Juridique : papier crème, empattements, monogramme, doubles filets, colonne repères.
+  'c-juriste'(d, k) {
+    const tm = (x) => titre(x.toUpperCase(), { style: 'double', couleur: k.accent, couleurLigne: k.accent, taille: 9.8, avant: 14, police: 'serif' });
+    const ts = (x) => titre(x.toUpperCase(), { style: 'simple', couleur: k.accent, taille: 9.2, avant: 14, police: 'serif' });
+    const main = [];
+    if (!vide(d.profil)) main.push(tm('Profil'), T(d.profil, { taille: 10, couleur: ENCRE, interligne: 1.55, police: 'serif' }));
+    main.push(tm('Expérience professionnelle'), ...experiences(d, k, { datesDessous: true, symbole: '▪' }).map((e) => (e.t === 'texte' && e.gras ? { ...e, police: 'serif' } : e)));
+    main.push(...extra(d, k, tm), ...rubriquesPerso(d, k, tm));
+    const cote = [ts('Formation'), ...formations(d, { taille: 9.6, police: 'serif' })];
+    if (!vide(d.competences)) cote.push(ts('Compétences'), puces(decouper(d.competences), { couleurPuce: k.accent, taille: 9.4, symbole: '◆' }));
+    if (!vide(d.outils)) cote.push(ts('Outils'), T(d.outils, { taille: 9.4, interligne: 1.5 }));
+    if (!vide(d.langues)) cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9 });
+    const ch = chiffresDe(d);
+    if (ch.length) cote.push(ts('Repères'), { t: 'chiffres', items: ch, cols: 1, fond: BLANC, bord: k.doux, couleurValeur: k.accent, couleurLabel: GRIS, taille: 15, tailleLabel: 8, align: 'gauche', carre: true, gap: 4, police: 'serif' });
+    return {
+      police: 'serif',
+      fond: k.clair,
+      bandeau: { fond: null, padding: [40, 50, 2, 50], colonnes: [{ part: 1, elements: [
+        { t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: BLANC, taille: 46, forme: 'rond', align: 'centre' },
+        T(d.nom, { taille: 26, couleur: k.accent, align: 'centre', police: 'serif', avant: 6 }),
+        T(String(d.poste || '').toUpperCase(), { taille: 9.6, couleur: k.fonce, align: 'centre', espacement: 2.6, avant: 3 }),
+        T(coord(d).join('   |   '), { taille: 9, couleur: GRIS, align: 'centre', avant: 8 }),
+        { t: 'filet', largeur: 495, epaisseur: 1.4, couleur: k.accent, avant: 12 },
+        { t: 'filet', largeur: 495, epaisseur: 0.5, couleur: k.accent, avant: 2 },
+      ] }] },
+      corps: { padding: [6, 50, 36, 50], gouttiere: 22, colonnes: [{ part: 0.63, elements: main }, { part: 0.37, bordGauche: { couleur: k.doux, epaisseur: 1 }, padding: [0, 0, 0, 14], elements: cote }] },
+    };
+  },
+
+  // Corporate : bandeau marine avec monogramme, colonne grise des chiffres clés.
+  'c-corporate'(d, k) {
+    const tm = (x) => titre(x.toUpperCase(), { style: 'ligne', couleur: k.fonce, couleurLigne: k.doux, avant: 14 });
+    const ts = (x) => titre(x.toUpperCase(), { style: 'simple', couleur: k.fonce, taille: 9.4, avant: 14 });
+    const main = [];
+    if (!vide(d.profil)) main.push(tm('Profil'), T(d.profil, { taille: 9.8, couleur: GRIS, interligne: 1.5 }));
+    main.push(tm('Expérience'), ...experiences(d, k, { datesDessous: true }));
+    main.push(tm('Formation'), ...formations(d), ...extra(d, k, tm), ...rubriquesPerso(d, k, tm));
+    const cote = [];
+    const ch = chiffresDe(d);
+    if (ch.length) cote.push(ts('Chiffres clés'), { t: 'chiffres', items: ch, cols: 1, fond: null, couleurValeur: k.fonce, couleurLabel: GRIS, taille: 22, tailleLabel: 8.4, align: 'gauche', gap: 0 });
+    if (!vide(d.competences)) cote.push(ts('Compétences'), barres(barresComp(d), k.accent, k.doux));
+    if (!vide(d.outils)) cote.push(ts('Outils'), { t: 'tags', items: decouper(d.outils), fond: BLANC, couleur: k.fonce, bord: k.doux, taille: 8.6, carre: true });
+    if (!vide(d.langues)) cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9 });
+    return {
+      bandeau: { fond: k.fonce, padding: [26, 40, 24, 40], colonnes: [
+        { part: 0.18, elements: [{ t: 'pastille', texte: initialesDe(d), fond: k.accent, couleur: BLANC, taille: 66, forme: 'rond', bord: BLANC }] },
+        { part: 0.82, elements: [
+          T(d.nom, { taille: 24, gras: true, couleur: BLANC, avant: 6 }),
+          T(d.poste, { taille: 11.5, gras: true, couleur: melange(k.accent, BLANC, 0.45), avant: 3 }),
+          T(coord(d).join('   ·   '), { taille: 9, couleur: melange(BLANC, k.fonce, 0.25), avant: 8 }),
+        ] },
+      ] },
+      corps: { padding: [0, 0, 0, 0], gouttiere: 0, colonnes: [
+        { part: 0.63, padding: [14, 22, 30, 40], elements: main },
+        { part: 0.37, fond: k.clair, padding: [14, 26, 30, 20], elements: cote },
+      ] },
+    };
+  },
+
+  // Créatif : formes colorées dans les coins, titres en pastilles, chiffres en couleurs.
+  'c-creatif'(d, k) {
+    const tm = (x) => titre(x, { style: 'pilule', couleur: BLANC, couleurLigne: k.accent, taille: 9.8, avant: 14 });
+    const ts = (x) => titre(x, { style: 'pilule', couleur: BLANC, couleurLigne: k.fonce, taille: 9.4, avant: 14 });
+    const cote = [ts('Contact'), ...coord(d).map((x) => T(x, { taille: 9, interligne: 1.5 }))];
+    if (!vide(d.competences)) cote.push(ts('Compétences'), { t: 'tags', items: decouper(d.competences), fond: k.clair, couleur: k.fonce, taille: 8.6 });
+    if (!vide(d.outils)) cote.push(ts('Outils'), { t: 'tags', items: decouper(d.outils), fond: melange(k.doux, BLANC, 0.55), couleur: k.fonce, taille: 8.6 });
+    if (!vide(d.langues)) cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.clair, taille: 9 });
+    if (d.extra && !vide(d.extra.texte)) cote.push(ts(d.extra.titre || 'Centres d’intérêt'), { t: 'tags', items: lignes(d.extra.texte), fond: k.clair, couleur: k.fonce, taille: 8.6 });
+    const main = [];
+    if (!vide(d.profil)) main.push(tm('Profil'), T(d.profil, { taille: 9.8, couleur: GRIS, interligne: 1.5 }));
+    main.push(tm('Expérience'), ...experiences(d, k, { datesDessous: true }));
+    main.push(tm('Formation'), ...formations(d), ...rubriquesPerso(d, k, tm));
+    const ch = chiffresDe(d);
+    if (ch.length) main.push({ t: 'chiffres', items: ch, cols: ch.length, fonds: [k.fonce, k.accent, melange(k.fonce, k.accent, 0.5)], couleurValeur: BLANC, couleurLabel: BLANC, taille: 18, tailleLabel: 7.8, avant: 14 });
+    return {
+      decor: [
+        { forme: 'cercle', cx: A4.largeur + 10, cy: -10, r: 62, couleur: k.accent, opacite: 0.95 },
+        { forme: 'cercle', cx: A4.largeur - 62, cy: 26, r: 22, couleur: k.doux, opacite: 0.95 },
+        { forme: 'cercle', cx: A4.largeur - 18, cy: 80, r: 10, couleur: k.fonce, opacite: 0.9 },
+        { forme: 'cercle', cx: -14, cy: A4.hauteur + 10, r: 54, couleur: k.doux, opacite: 0.95 },
+        { forme: 'anneau', cx: 46, cy: A4.hauteur - 18, r: 20, couleur: k.accent, epaisseur: 2, opacite: 0.7 },
+        { forme: 'cercle', cx: A4.largeur - 12, cy: A4.hauteur - 30, r: 34, couleur: k.fonce, opacite: 0.12 },
+      ],
+      bandeau: { fond: null, padding: [38, 120, 4, 40], colonnes: [{ part: 1, elements: [
+        T(d.nom, { taille: 26, gras: true, couleur: k.fonce }),
+        titre(d.poste || '', { style: 'pilule', couleur: BLANC, couleurLigne: k.accent, taille: 10.5, avant: 6 }),
+      ] }] },
+      corps: { padding: [6, 40, 40, 40], gouttiere: 22, colonnes: [{ part: 0.37, elements: cote }, { part: 0.63, elements: main }] },
+    };
+  },
+
+  // Chantier : en-tête anthracite en biseau, trame de plan, titres en blocs, colonne de repères.
+  'c-chantier'(d, k) {
+    const tm = (x) => titre(x.toUpperCase(), { style: 'bloc', couleur: BLANC, couleurLigne: k.fonce, taille: 9.8, avant: 14 });
+    const ts = (x) => titre(x.toUpperCase(), { style: 'souligne', couleur: k.fonce, couleurLigne: k.accent, taille: 9.2, avant: 14 });
+    const main = [];
+    if (!vide(d.profil)) main.push(T(d.profil, { taille: 9.8, couleur: GRIS, interligne: 1.5, avant: 4 }));
+    main.push(tm('Expérience'));
+    for (const e of d.experiences || []) {
+      if (vide(e.titre) && !(e.missions || []).some((m) => !vide(m))) continue;
+      main.push({ t: 'encadre', fond: k.clair, bordGauche: k.accent, padding: 8, avant: 6, elements: [
+        { t: 'deux', gauche: e.titre, droite: e.dates || '', taille: 10.2, couleurD: k.accent },
+        puces(e.missions || [], { couleurPuce: k.accent, symbole: '■', taille: 9.4 }),
+      ] });
+    }
+    main.push(tm('Formation'), ...formations(d), ...extra(d, k, tm), ...rubriquesPerso(d, k, tm));
+    const cote = [];
+    const ch = chiffresDe(d);
+    if (ch.length) cote.push(ts('Réalisations'), { t: 'chiffres', items: ch, cols: 1, fond: k.fonce, couleurValeur: k.accent, couleurLabel: BLANC, taille: 17, tailleLabel: 8, align: 'gauche', carre: true, gap: 4 });
+    if (!vide(d.competences)) cote.push(ts('Compétences'), { t: 'niveaux', items: barresComp(d).map((x, i) => ({ label: x.label, n: Math.max(3, 5 - Math.floor(i / 2)) })), couleur: k.accent, couleurVide: k.doux, taille: 9 });
+    if (!vide(d.outils)) cote.push(ts('Logiciels'), { t: 'tags', items: decouper(d.outils), fond: BLANC, couleur: k.fonce, bord: k.doux, taille: 8.6, carre: true });
+    if (!vide(d.langues)) cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9 });
+    const trame = [];
+    for (let i = 0; i < 9; i++) trame.push({ forme: 'rect', x: 380 + i * 24, y: 0, w: 0.6, h: 128, couleur: BLANC, opacite: 0.12, dessus: true });
+    for (let i = 0; i < 6; i++) trame.push({ forme: 'rect', x: 380, y: i * 24, w: 215, h: 0.6, couleur: BLANC, opacite: 0.12, dessus: true });
+    return {
+      decor: [...trame, { forme: 'rect', x: 0, y: A4.hauteur - 10, w: A4.largeur, h: 10, couleur: k.accent }],
+      bandeau: { fond: k.fonce, forme: 'biseau', biseau: 18, padding: [32, 40, 34, 40], colonnes: [{ part: 1, elements: [
+        T(d.nom, { taille: 25, gras: true, couleur: BLANC }),
+        T(String(d.poste || '').toUpperCase(), { taille: 10.5, gras: true, couleur: k.accent, espacement: 1.4, avant: 4 }),
+        T(coord(d).join('   |   '), { taille: 9, couleur: melange(BLANC, k.fonce, 0.3), avant: 8 }),
+      ] }] },
+      corps: { padding: [8, 36, 34, 40], gouttiere: 22, colonnes: [{ part: 0.62, elements: main }, { part: 0.38, elements: cote }] },
+    };
+  },
+
+  // Accueil : en-tête mer, vague de cercles, sections arrondies, langues mises en avant.
+  'c-escale'(d, k) {
+    const tm = (x) => titre(x, { style: 'pilule', couleur: BLANC, couleurLigne: k.fonce, taille: 9.8, avant: 14 });
+    const ts = (x) => titre(x.toUpperCase(), { style: 'simple', couleur: k.fonce, taille: 9.2, avant: 14 });
+    const main = [];
+    if (!vide(d.profil)) main.push({ t: 'encadre', fond: k.clair, padding: 10, avant: 4, elements: [T(d.profil, { taille: 9.8, couleur: ENCRE, interligne: 1.5, italique: true })] });
+    const ch = chiffresDe(d);
+    if (ch.length) main.push({ t: 'chiffres', items: ch, cols: ch.length, fond: BLANC, bord: k.doux, couleurValeur: k.fonce, couleurLabel: GRIS, taille: 17, tailleLabel: 7.8, avant: 10 });
+    main.push(tm('Expérience'), ...experiences(d, k));
+    main.push(tm('Formation'), ...formations(d), ...rubriquesPerso(d, k, tm));
+    const cote = [];
+    if (!vide(d.langues)) cote.push(ts('Langues'), { t: 'niveaux', items: langues(d), couleur: k.accent, couleurVide: k.doux, taille: 9.4 });
+    if (!vide(d.competences)) cote.push(ts('Compétences'), puces(decouper(d.competences), { couleurPuce: k.accent, taille: 9.4, symbole: '●' }));
+    if (!vide(d.outils)) cote.push(ts('Outils'), { t: 'tags', items: decouper(d.outils), fond: k.clair, couleur: k.fonce, taille: 8.6 });
+    if (d.extra && !vide(d.extra.texte)) cote.push({ t: 'encadre', fond: k.fonce, padding: 10, avant: 14, elements: [titre((d.extra.titre || 'Atouts').toUpperCase(), { style: 'simple', couleur: k.accent, taille: 9 }), ...lignes(d.extra.texte).map((x) => T(x, { taille: 9.2, couleur: BLANC, interligne: 1.45 }))] });
+    const vague = Array.from({ length: 13 }, (_, i) => ({ forme: 'cercle', cx: i * 50 + 4, cy: 154, r: 26, couleur: BLANC, dessus: true }));
+    return {
+      decor: [
+        { forme: 'cercle', cx: A4.largeur - 40, cy: 36, r: 70, couleur: k.accent, opacite: 0.35, dessus: true },
+        { forme: 'anneau', cx: A4.largeur - 40, cy: 36, r: 96, couleur: k.accent, epaisseur: 1.2, opacite: 0.4, dessus: true },
+        ...vague,
+      ],
+      bandeau: { fond: k.fonce, padding: [34, 40, 52, 40], colonnes: [{ part: 1, elements: [
+        T(d.nom, { taille: 25, gras: true, couleur: BLANC }),
+        T(d.poste, { taille: 12, gras: true, couleur: k.doux, avant: 3 }),
+        T(coord(d).join('   ·   '), { taille: 9, couleur: melange(BLANC, k.fonce, 0.2), avant: 6 }),
+      ] }] },
+      corps: { padding: [30, 36, 34, 40], gouttiere: 22, colonnes: [{ part: 0.63, elements: main }, { part: 0.37, elements: cote }] },
+    };
+  },
+});
+
+const METIER_MOT = { compta: 'COMPTABILITÉ', logis: 'LOGISTIQUE', sante: 'SANTÉ', maint: 'MAINTENANCE', vente: 'COMMERCE', info: 'NUMÉRIQUE', droit: 'DROIT', gestion: 'GESTION', marketing: 'MARKETING', btp: 'CHANTIER', hotel: 'ACCUEIL' };
 
 // Page complète pour un document et un design.
 export function composerPage(donnees, design, palette = null) {

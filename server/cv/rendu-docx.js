@@ -112,6 +112,25 @@ export function pageDocx(page) {
         return para('', { apres: el.h });
       case 'tags':
         return para(el.items.map((it) => run(` ${it} `, { font, taille: el.taille, couleur: el.couleur, fondTexte: el.fond })).join(run('  ', { taille: el.taille })), { apres: 4, interligne: 1.6 });
+      case 'chiffres': {
+        const n = Math.max(1, el.cols);
+        const g = tw(el.gap ?? 5);
+        const cw = Math.floor((w - g * (n - 1)) / n);
+        const align = el.align === 'gauche' ? 'gauche' : 'centre';
+        let xml = el.avant ? para('', { apres: el.avant, interligne: 0.3 }) : '';
+        for (let r = 0; r < el.items.length; r += n) {
+          const cells = [];
+          el.items.slice(r, r + n).forEach((it, j) => {
+            if (j) cells.push({ w: g, marges: [0, 0, 0, 0], contenu: '' });
+            const fond = el.fonds ? el.fonds[(r + j) % el.fonds.length] : el.fond;
+            cells.push({ w: cw, fond, bord: el.bord, marges: [6, 5, 6, 5], contenu:
+              para(run(it.valeur, { font, gras: true, taille: el.taille, couleur: el.couleurValeur }), { align, apres: 1, interligne: 1 })
+              + para(run(it.label, { font, taille: el.tailleLabel, couleur: el.couleurLabel }), { align, interligne: 1.1 }) });
+          });
+          xml += tableau(cells) + para('', { apres: el.gap ?? 5, interligne: 0.3 });
+        }
+        return xml;
+      }
       case 'filet':
         return para('', { apres: el.avant || 0, interligne: 0.3 }) + tableau([{ w: tw(el.largeur), fond: el.couleur, marges: [0, 0, 0, 0], contenu: '' }], { hauteur: Math.max(20, tw(el.epaisseur)) }) + para('', { apres: el.apres || 0, interligne: 0.3 });
       case 'barres':

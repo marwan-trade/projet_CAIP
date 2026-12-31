@@ -81,6 +81,10 @@ ${(it.puces || []).filter((p) => String(p).trim()).map((p) => `<div style="displ
       return `<div style="height:${el.h}pt"></div>`;
     case 'tags':
       return `<div style="display:flex;flex-wrap:wrap;gap:4pt;margin:0 0 4pt">${el.items.map((it) => `<span${attr(it, o)} style="${f}font-size:${el.taille}pt;line-height:1.2;padding:2.5pt 7pt;border-radius:${el.carre ? 2 : 10}pt;background:${el.fond};color:${el.couleur};${el.bord ? `border:0.7pt solid ${el.bord};` : ''}">${texte(it, o)}</span>`).join('')}</div>`;
+    case 'chiffres': {
+      const fd = (i) => (el.fonds ? el.fonds[i % el.fonds.length] : el.fond);
+      return `<div style="display:grid;grid-template-columns:repeat(${el.cols},minmax(0,1fr));gap:${el.gap ?? 5}pt;margin:${el.avant || 0}pt 0 ${el.apres ?? 6}pt">${el.items.map((it, i) => `<div style="background:${fd(i)};${el.bord ? `border:0.8pt solid ${el.bord};` : ''}border-radius:${el.carre ? 2 : 6}pt;padding:7pt 6pt;text-align:${el.align === 'gauche' ? 'left' : 'center'};${f}"><div${attr(it.valeur, o)} style="font-weight:700;font-size:${el.taille}pt;line-height:1.05;color:${el.couleurValeur}">${texte(it.valeur, o)}</div><div${attr(it.label, o)} style="font-size:${el.tailleLabel}pt;line-height:1.25;color:${el.couleurLabel};margin-top:2pt">${texte(it.label, o)}</div></div>`).join('')}</div>`;
+    }
     case 'filet':
       return `<div style="width:${el.largeur}pt;height:${el.epaisseur}pt;background:${el.couleur};margin:${el.avant || 0}pt 0 ${el.apres || 0}pt"></div>`;
     case 'barres':

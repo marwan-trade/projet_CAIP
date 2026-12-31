@@ -54,12 +54,18 @@ export const CONSEILS = [
 ];
 
 // ---------- Métiers ----------
-const SLUGS = { compta: 'comptabilite', logis: 'logistique-transit', sante: 'sante', maint: 'maintenance', vente: 'commerce-vente' };
+const SLUGS = { compta: 'comptabilite', logis: 'logistique-transit', sante: 'sante', maint: 'maintenance', vente: 'commerce-vente', info: 'informatique', droit: 'droit-juriste', gestion: 'gestion-entreprise', marketing: 'communication-marketing', btp: 'btp-genie-civil', hotel: 'hotellerie-tourisme' };
 const ASTUCES = {
   compta: ['Citez les logiciels que vous maîtrisez (Sage, Ciel, Excel) dès le profil.', 'Chiffrez votre volume : nombre de factures, de comptes rapprochés, de déclarations.', 'Mentionnez la TVA et la clôture annuelle si vous y avez participé.'],
   logis: ['Indiquez vos habilitations et permis (CACES, permis poids lourd) en haut du CV.', 'Donnez des volumes : conteneurs traités, références en stock, délais tenus.', 'Les connaissances du port et des procédures de transit sont un vrai atout à Djibouti.'],
   sante: ['Précisez vos services (urgences, pédiatrie, gériatrie) et la durée de chaque stage.', 'Mettez en avant les gestes maîtrisés et les protocoles d’hygiène.', 'Les qualités humaines comptent : écoute, travail d’équipe, gestion du stress.'],
   maint: ['Listez les équipements sur lesquels vous êtes intervenu(e) : groupes électrogènes, automates, climatisation.', 'Chiffrez les résultats : taux de disponibilité, pannes réduites, interventions par mois.', 'Ajoutez vos habilitations électriques et vos certificats.'],
+  info: ['Mettez votre stack technique en haut : langages, frameworks, outils.', 'Ajoutez vos projets avec un lien GitHub ou une démo en ligne.', 'Chiffrez : utilisateurs, temps de réponse, applications livrées.'],
+  droit: ['Précisez vos domaines : droit des affaires, OHADA, droit du travail, contentieux.', 'Chiffrez votre activité : contrats rédigés, dossiers suivis.', 'Une mise en page sobre et soignée inspire confiance aux cabinets et aux directions juridiques.'],
+  gestion: ['Mettez en avant les budgets gérés et les économies réalisées, en francs Djibouti.', 'Citez vos outils : Excel avancé, Power BI, SAP, Sage.', 'Montrez votre impact sur les décisions de la direction.'],
+  marketing: ['Chiffrez vos résultats : abonnés gagnés, taux d’engagement, campagnes.', 'Un design coloré est permis, tant qu’il reste lisible.', 'Ajoutez un lien vers votre portfolio ou vos réalisations.'],
+  btp: ['Listez vos chantiers avec la surface, le budget et le délai.', 'Indiquez vos logiciels (AutoCAD, Revit) et vos habilitations sécurité.', 'Le zéro accident est un vrai argument : dites-le.'],
+  hotel: ['Mettez vos langues en avant : c’est votre premier atout à l’accueil.', 'Citez les logiciels de réservation que vous maîtrisez.', 'Chiffrez : clients accueillis par jour, note de satisfaction.'],
   vente: ['Chiffrez vos résultats : chiffre d’affaires, objectifs atteints, panier moyen.', 'Citez les langues parlées avec la clientèle : français, somali, afar, arabe, anglais.', 'Montrez l’encadrement si vous avez géré une équipe ou une caisse.'],
 };
 

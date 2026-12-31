@@ -25,6 +25,7 @@ export function nettoyer(type, d = {}) {
     formations: liste(d.formations, 10, (f) => ch(f, 300)),
     competences: ch(d.competences, 800), outils: ch(d.outils, 600), langues: ch(d.langues, 400),
     extra: { titre: ch(d.extra?.titre, 80), texte: ch(d.extra?.texte, 1000) },
+    chiffres: ch(d.chiffres, 400),
     rubriques: liste(d.rubriques, 8, (r) => ({ titre: ch(r?.titre, 80), texte: ch(r?.texte, 1500) })),
     masquer: (Array.isArray(d.masquer) ? d.masquer : []).filter((k) => Object.prototype.hasOwnProperty.call(MASQUABLES, k)),
   };
@@ -32,7 +33,7 @@ export function nettoyer(type, d = {}) {
 
 const LIBELLES = {
   nom: 'Nom', poste: 'Poste', tel: 'Téléphone', email: 'E-mail', ville: 'Adresse', profil: 'Profil',
-  competences: 'Compétences', outils: 'Outils', langues: 'Langues',
+  competences: 'Compétences', outils: 'Outils', langues: 'Langues', chiffres: 'Chiffres clés',
   destinataire: 'Destinataire', entreprise: 'Entreprise', adresse: 'Adresse de l’entreprise', lieuDate: 'Lieu et date',
   objet: 'Objet', appel: 'Formule d’appel', politesse: 'Formule de politesse',
 };

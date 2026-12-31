@@ -159,7 +159,7 @@ export default function Modeles() {
       {creation.erreur && !agrandi && <Notice tone="danger" icon="alert">{creation.erreur}</Notice>}
       {mes.error && <ErreurChargement error={mes.error} onRetry={mes.recharger} />}
 
-      <p className="muted" aria-live="polite">{liste.length} modèle{liste.length > 1 ? 's' : ''}{type === 'cv' && metier === 'Tous' ? ' · 5 métiers' : ''}</p>
+      <p className="muted" aria-live="polite">{liste.length} modèle{liste.length > 1 ? 's' : ''}{type === 'cv' && metier === 'Tous' ? ` · ${Object.keys(METIERS).length} métiers` : ''}</p>
 
       <div className="galerie">
         {liste.map((d, i) => (

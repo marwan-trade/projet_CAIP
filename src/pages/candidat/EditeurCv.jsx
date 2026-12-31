@@ -29,7 +29,7 @@ function ecrire(d, chemin, valeur) {
 }
 
 // Nom lisible d'un champ, pour la fenêtre de modification sur la page.
-const NOMS = { nom: 'Nom et prénom', poste: 'Poste visé', tel: 'Téléphone', email: 'E-mail', ville: 'Adresse', profil: 'Profil', competences: 'Compétences (séparées par des virgules)', outils: 'Outils et logiciels', langues: 'Langues', destinataire: 'Nom du recruteur', entreprise: 'Entreprise', adresse: 'Adresse de l’entreprise', lieuDate: 'Lieu et date', objet: 'Objet', appel: 'Formule d’appel', politesse: 'Formule de politesse' };
+const NOMS = { nom: 'Nom et prénom', poste: 'Poste visé', tel: 'Téléphone', email: 'E-mail', ville: 'Adresse', profil: 'Profil', competences: 'Compétences (séparées par des virgules)', outils: 'Outils et logiciels', langues: 'Langues', chiffres: 'Chiffres clés (une ligne : valeur | libellé)', destinataire: 'Nom du recruteur', entreprise: 'Entreprise', adresse: 'Adresse de l’entreprise', lieuDate: 'Lieu et date', objet: 'Objet', appel: 'Formule d’appel', politesse: 'Formule de politesse' };
 function nomChamp(chemin, d) {
   if (NOMS[chemin]) return NOMS[chemin];
   const m = chemin.split('.');
@@ -99,6 +99,7 @@ function rubriquesCv(d) {
     { id: 'formations', lettre: 'F', titre: 'Formation', crochets: nbCrochets(d.formations), masquable: 'formations' },
     { id: 'comp', lettre: 'S', titre: 'Compétences, outils, langues', crochets: nbCrochets([d.competences, d.outils, d.langues]) },
     { id: 'extra', lettre: 'M', titre: d.extra?.titre || 'Rubrique du métier', crochets: nbCrochets(d.extra?.texte), masquable: 'extra' },
+    { id: 'chiffres', lettre: '#', titre: 'Chiffres clés', crochets: nbCrochets(d.chiffres), masquable: 'chiffres' },
     ...(d.rubriques || []).map((r, i) => ({ id: `rub-${i}`, lettre: '+', titre: r.titre || `Rubrique ${i + 1}`, crochets: nbCrochets(r.texte) })),
   ];
 }
@@ -163,6 +164,9 @@ function FormulaireCv({ d, maj, ouverte, onOuvrir }) {
       <Rubrique {...props('extra')}>
         <Ligne label="Titre de la rubrique" value={d.extra?.titre} onChange={(v) => maj({ ...d, extra: { ...d.extra, titre: v } })} chemin="extra.titre" />
         <Zone label="Contenu" hint="Une ligne par élément." value={d.extra?.texte} onChange={(v) => maj({ ...d, extra: { ...d.extra, texte: v } })} chemin="extra.texte" />
+      </Rubrique>
+      <Rubrique {...props('chiffres')}>
+        <Zone label="Vos résultats en chiffres" hint="Une ligne par chiffre : valeur | libellé. Ex. « 120 | clients par jour ». Trois ou quatre au plus. Affichés par les designs qui ont un bloc de chiffres." value={d.chiffres} onChange={champ('chiffres')} rows={3} chemin="chiffres" />
       </Rubrique>
       {rub.map((x, i) => (
         <Rubrique key={i} {...props(`rub-${i}`)} actions={

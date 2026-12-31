@@ -320,6 +320,35 @@ export async function pagePdf(page, meta = {}) {
         cur.y += h + 6;
         return;
       }
+      case 'chiffres': {
+        const fv = fontDe(el, true);
+        const fl = fontDe(el, false);
+        const gap = el.gap ?? 5;
+        const n = Math.max(1, el.cols);
+        const tw = (w - gap * (n - 1)) / n;
+        const lhL = el.tailleLabel * 1.25;
+        cur.y += el.avant || 0;
+        for (let r = 0; r < el.items.length; r += n) {
+          const rang = el.items.slice(r, r + n);
+          const coupes = rang.map((it) => couper(it.label, fl, el.tailleLabel, tw - 12));
+          const h = 14 + el.taille * 1.05 + 2 + Math.max(1, ...coupes.map((c) => c.length)) * lhL;
+          besoin(cur, h + gap);
+          rang.forEach((it, j) => {
+            const xx = x + j * (tw + gap);
+            const fond = el.fonds ? el.fonds[(r + j) % el.fonds.length] : el.fond;
+            if (el.bord) rect(cur, 2, xx - 0.8, cur.y - 0.8, tw + 1.6, h + 1.6, el.bord, el.carre ? 2 : 6);
+            if (fond) rect(cur, 2, xx, cur.y, tw, h, fond, el.carre ? 2 : 6);
+            const centre = el.align !== 'gauche';
+            const pos = (s, font, t) => (centre ? xx + (tw - font.widthOfTextAtSize(s, t)) / 2 : xx + 6);
+            const v = propre(it.valeur);
+            dessinerTexte(cur, v, pos(v, fv, el.taille), cur.y + 7, fv, el.taille, el.couleurValeur);
+            coupes[j].forEach((l, k) => dessinerTexte(cur, l, pos(l, fl, el.tailleLabel), cur.y + 7 + el.taille * 1.05 + 2 + k * lhL, fl, el.tailleLabel, el.couleurLabel));
+          });
+          cur.y += h + gap;
+        }
+        cur.y += (el.apres ?? 6) - gap;
+        return;
+      }
       case 'filet':
         cur.y += el.avant || 0;
         rect(cur, 2, x, cur.y, el.largeur, el.epaisseur, el.couleur);

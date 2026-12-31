@@ -16,6 +16,7 @@ export const METIERS = {
     competences: 'Comptabilité générale, fiscalité et TVA, rapprochement bancaire, paie',
     outils: 'Sage, Excel, Ciel, Word',
     extra: { titre: 'Certifications', texte: '[Excel avancé] — [année]' },
+    chiffres: '[300] | factures saisies par mois\n[5 jours] | pour la clôture mensuelle\n[0] | écart de caisse',
   },
   logis: {
     nom: 'Logistique et transit', poste: 'Agent logistique',
@@ -28,6 +29,7 @@ export const METIERS = {
     competences: 'Gestion des stocks, documents de transit, inventaires, conduite d’engins',
     outils: 'WMS, Excel, scanner, CACES [catégorie]',
     extra: { titre: 'Permis et habilitations', texte: 'Permis B\nCACES [catégorie] — [année]' },
+    chiffres: '[120] | conteneurs traités par jour\n[-30 %] | délais de chargement\n[14] | agents encadrés',
   },
   sante: {
     nom: 'Santé', poste: 'Aide-soignant(e)',
@@ -40,6 +42,7 @@ export const METIERS = {
     competences: 'Soins d’hygiène et de confort, relevé des constantes, transmissions, écoute',
     outils: 'Dossier patient, tensiomètre, protocoles d’hygiène',
     extra: { titre: 'Savoir-faire', texte: '[Geste ou protocole maîtrisé]\n[Geste ou protocole maîtrisé]' },
+    chiffres: '[12] | patients suivis par jour\n[3] | services de stage\n[100 %] | protocoles respectés',
   },
   maint: {
     nom: 'Maintenance', poste: 'Technicien(ne) de maintenance',
@@ -52,6 +55,7 @@ export const METIERS = {
     competences: 'Électricité industrielle, automatismes, hydraulique, lecture de schémas',
     outils: 'GMAO, multimètre, automates, Excel',
     extra: { titre: 'Habilitations', texte: 'Habilitation électrique [niveau] — [année]' },
+    chiffres: '[98 %] | disponibilité des machines\n[-40 %] | pannes en un an\n[25] | interventions par mois',
   },
   vente: {
     nom: 'Commerce et vente', poste: 'Vendeur(se) / Responsable de magasin',
@@ -64,6 +68,85 @@ export const METIERS = {
     competences: 'Conseil client, gestion de caisse, merchandising, animation d’équipe',
     outils: 'Caisse enregistreuse, Excel, réseaux sociaux',
     extra: { titre: 'Qualités', texte: 'Sens commercial : [exemple]\nPatience et sourire : [exemple]' },
+    chiffres: '[+25 %] | chiffre d’affaires\n[5] | vendeurs formés\n[110 %] | de l’objectif atteint',
+  },
+  info: {
+    nom: 'Informatique et numérique', poste: 'Développeur(se) web',
+    profil: '[Développeur(se) web, à l’aise sur le front et le back. Projets livrés pour [type de clients]. Je cherche un poste en CDI à Djibouti.]',
+    experiences: [
+      { titre: 'Développeur(se) web — [Entreprise ou agence]', dates: '[2023 – 2025]', missions: ['Développé [nombre] applications web avec React et Node.js', 'Réduit le temps de chargement de [nombre] %', 'Mis en place les tests et le déploiement automatique'] },
+      { titre: 'Stagiaire développeur(se) — [Structure]', dates: '[2022]', missions: ['Créé une application interne utilisée par [nombre] agents', 'Corrigé [nombre] anomalies signalées par les utilisateurs'] },
+    ],
+    formations: ['[Licence / Master] Informatique · [Université de Djibouti] · [Année]', 'Certification [nom] · [Organisme] · [Année]'],
+    competences: 'Développement web, API REST, bases de données SQL, Git, méthodes agiles',
+    outils: 'React, Node.js, SQL, Docker, Git, Linux',
+    extra: { titre: 'Projets', texte: '[Nom du projet] : [ce qu’il fait, technologies]\n[Nom du projet] : [lien GitHub]' },
+    chiffres: '[12+] | applications livrées\n[45 000] | utilisateurs touchés\n[-60 %] | temps de chargement',
+  },
+  droit: {
+    nom: 'Droit et juridique', poste: 'Juriste d’entreprise',
+    profil: '[Juriste en droit des affaires : rédaction de contrats, conseil aux équipes et suivi des contentieux. Rigueur et sens de la confidentialité.]',
+    experiences: [
+      { titre: 'Juriste — [Entreprise ou cabinet]', dates: '[2022 – 2025]', missions: ['Rédigé et négocié [nombre] contrats commerciaux par an', 'Suivi [nombre] dossiers contentieux avec les avocats', 'Formé les équipes à la conformité et à la protection des données'] },
+      { titre: 'Juriste stagiaire — [Cabinet d’avocats]', dates: '[2021]', missions: ['Préparé des notes de recherche juridique', 'Assisté aux audiences du tribunal de commerce'] },
+    ],
+    formations: ['Master Droit des affaires · [Université] · [Année]', 'Licence en droit · [Université de Djibouti] · [Année]'],
+    competences: 'Droit des affaires OHADA, droit du travail, rédaction de contrats, contentieux, conformité',
+    outils: 'Bases juridiques en ligne, Word, Excel',
+    extra: { titre: 'Engagements', texte: '[Association ou clinique juridique] — [rôle]' },
+    chiffres: '[200+] | contrats rédigés\n[35] | contentieux suivis\n[100 %] | délais respectés',
+  },
+  gestion: {
+    nom: 'Gestion et direction d’entreprise', poste: 'Contrôleur(se) de gestion',
+    profil: '[Contrôleur(se) de gestion : budgets, tableaux de bord et analyse des coûts pour aider la direction à décider.]',
+    experiences: [
+      { titre: 'Contrôleur(se) de gestion — [Entreprise]', dates: '[2022 – 2025]', missions: ['Piloté un budget annuel de [montant] FDJ', 'Réalisé [montant] FDJ d’économies sur les achats', 'Réduit la clôture mensuelle de [nombre] à [nombre] jours'] },
+      { titre: 'Analyste financier(ère) — [Banque ou société]', dates: '[2020 – 2022]', missions: ['Analysé [nombre] dossiers de financement par mois', 'Préparé les rapports pour le comité de direction'] },
+    ],
+    formations: ['Master Gestion des entreprises · [Université] · [Année]', 'Licence Économie et gestion · [Université de Djibouti] · [Année]'],
+    competences: 'Budget et prévisions, reporting, analyse des coûts, tableaux de bord, gestion de projet',
+    outils: 'Excel avancé, Power BI, SAP, Sage',
+    extra: { titre: 'Certifications', texte: '[Certification] — [année]' },
+    chiffres: '[2,4 Md] | FDJ de budget géré\n[180 M] | FDJ économisés\n[-18 %] | coûts de fonctionnement',
+  },
+  marketing: {
+    nom: 'Communication et marketing', poste: 'Chargé(e) de communication digitale',
+    profil: '[Créatif(ve) et organisé(e) : je conçois des campagnes qui font grandir les marques sur les réseaux sociaux.]',
+    experiences: [
+      { titre: 'Chargé(e) de communication — [Entreprise ou agence]', dates: '[2023 – 2025]', missions: ['Gagné [nombre] abonnés en [durée] sur Instagram et Facebook', 'Lancé [nombre] campagnes publicitaires par an', 'Porté le taux d’engagement à [nombre] %'] },
+      { titre: 'Community manager — [Structure]', dates: '[2022]', missions: ['Rédigé et publié [nombre] contenus par semaine', 'Organisé [nombre] événements de lancement'] },
+    ],
+    formations: ['Licence Communication · [Université] · [Année]', 'Formation [marketing digital] · [Organisme] · [Année]'],
+    competences: 'Stratégie de contenu, réseaux sociaux, rédaction, publicité en ligne, événementiel',
+    outils: 'Canva, Meta Business Suite, Photoshop, CapCut, Google Analytics',
+    extra: { titre: 'Centres d’intérêt', texte: '[Photographie]\n[Vidéo]\n[Voyages]' },
+    chiffres: '[+60 500] | abonnés gagnés\n[30] | campagnes lancées\n[7,4 %] | taux d’engagement',
+  },
+  btp: {
+    nom: 'BTP et génie civil', poste: 'Ingénieur(e) génie civil',
+    profil: '[Ingénieur(e) génie civil : études, suivi de chantier et coordination des entreprises, dans le respect des délais et de la sécurité.]',
+    experiences: [
+      { titre: 'Ingénieur(e) travaux — [Entreprise de BTP]', dates: '[2022 – 2025]', missions: ['Suivi [nombre] chantiers d’un budget total de [montant] FDJ', 'Coordonné [nombre] sous-traitants et [nombre] ouvriers', 'Livré [nombre] m² de bâtiments dans les délais'] },
+      { titre: 'Conducteur(rice) de travaux adjoint(e) — [Projet]', dates: '[2020 – 2022]', missions: ['Établi les plannings et les métrés', 'Contrôlé la qualité du béton et des ouvrages'] },
+    ],
+    formations: ['Diplôme d’ingénieur génie civil · [École] · [Année]', 'Habilitation [sécurité chantier] · [Organisme] · [Année]'],
+    competences: 'Suivi de chantier, métrés et devis, béton armé, planification, sécurité',
+    outils: 'AutoCAD, Revit, MS Project, Robot Structural, Excel',
+    extra: { titre: 'Projets marquants', texte: '[Nom du projet] — [ville], [année]' },
+    chiffres: '[12 000 m²] | construits\n[850 M] | FDJ de travaux\n[0] | accident sur chantier',
+  },
+  hotel: {
+    nom: 'Hôtellerie et tourisme', poste: 'Réceptionniste d’hôtel',
+    profil: '[Souriant(e) et polyglotte, j’accueille les clients et je gère les réservations avec rigueur, en plusieurs langues.]',
+    experiences: [
+      { titre: 'Réceptionniste — [Hôtel]', dates: '[2022 – 2025]', missions: ['Accueilli en moyenne [nombre] clients par jour', 'Géré les réservations et les arrivées sur [logiciel]', 'Atteint une note de satisfaction de [note] / 5'] },
+      { titre: 'Agent d’accueil — [Agence de voyages ou aéroport]', dates: '[2021]', missions: ['Renseigné les voyageurs en [nombre] langues', 'Traité les réclamations avec calme'] },
+    ],
+    formations: ['[BTS] Tourisme ou Hôtellerie · [Établissement] · [Année]', 'Baccalauréat [série] · [Lycée] · [Année]'],
+    competences: 'Accueil client, réservations, gestion des réclamations, encaissement, organisation',
+    outils: 'Opera PMS, Booking.com, Excel, caisse',
+    extra: { titre: 'Qualités', texte: 'Sens du service : [exemple]\nCalme face aux imprévus : [exemple]' },
+    chiffres: '[120] | clients par jour\n[4,8 / 5] | satisfaction client\n[5] | langues parlées',
   },
 };
 
@@ -142,6 +225,7 @@ export function nouveauCV(metier, profil = {}) {
     outils: m.outils,
     langues: 'Français ([niveau]), Somali / Afar / Arabe, Anglais ([niveau])',
     extra: copie(m.extra),
+    chiffres: m.chiffres || '',
     rubriques: [],
   };
 }
@@ -169,7 +253,7 @@ export function nouvelleLettre(profil = {}, poste = '') {
 
 // Rubriques que le candidat peut masquer (l'œil dans l'éditeur) : le texte est
 // gardé, il n'apparaît simplement plus sur le CV.
-export const MASQUABLES = { profil: 'Profil', formations: 'Formation', competences: 'Compétences', outils: 'Outils', langues: 'Langues', extra: 'Rubrique du métier' };
+export const MASQUABLES = { profil: 'Profil', formations: 'Formation', competences: 'Compétences', outils: 'Outils', langues: 'Langues', extra: 'Rubrique du métier', chiffres: 'Chiffres clés' };
 export function appliquerMasques(d) {
   const m = Array.isArray(d?.masquer) ? d.masquer : [];
   if (!m.length) return d;
@@ -299,6 +383,22 @@ export const EXEMPLES_VITRINE = {
 };
 
 // Tous les modèles de CV proposés aux candidats : 6 de la vitrine, 30 générés, 15 de base.
-export const MODELES_CV = [...VITRINE, ...CV_GENERES, ...DESIGNS];
+// Designs inspirés de CV générés sur Canva (une mise en page, deux jeux de couleurs).
+export const CV_CANVA = [
+  { id: 'c-terminal', nom: 'Terminal', metier: 'info', mise: 'c-tech', couleurs: c('#0B1426', '#2BE38B', '#1F3A5F', '#EEF6F2'), accroche: 'Colonne nuit, accent néon, stack en tuiles, chiffres clés' },
+  { id: 'c-pixel', nom: 'Pixel', metier: 'info', mise: 'c-tech', couleurs: c('#1E1240', '#38C6FF', '#3B2A70', '#EEF5FB'), accroche: 'Violet profond et cyan, frise des projets' },
+  { id: 'c-plaidoirie', nom: 'Plaidoirie', metier: 'droit', mise: 'c-juriste', couleurs: c('#2B1A17', '#8E2B3A', '#D9C4B8', '#FBF5EC'), accroche: 'Papier crème, monogramme bordeaux, doubles filets' },
+  { id: 'c-toge', nom: 'Toge', metier: 'droit', mise: 'c-juriste', couleurs: c('#101B33', '#1F3A6E', '#C9D2E6', '#F7F6F1'), accroche: 'Empattements marine, colonne des repères' },
+  { id: 'c-pilotage', nom: 'Pilotage', metier: 'gestion', mise: 'c-corporate', couleurs: c('#0C2340', '#2F6FED', '#CFDDF5', '#F1F4F9'), accroche: 'Bandeau marine, chiffres clés en grand, barres' },
+  { id: 'c-stratege', nom: 'Stratège', metier: 'gestion', mise: 'c-corporate', couleurs: c('#1F2933', '#0F9D8A', '#C8E6E1', '#F2F5F4'), accroche: 'Anthracite et émeraude, style direction' },
+  { id: 'c-confetti', nom: 'Confetti', metier: 'marketing', mise: 'c-creatif', couleurs: c('#4B2BC4', '#FF6B57', '#FFC93C', '#F1EDFF'), accroche: 'Formes colorées, titres en pastilles, chiffres vitaminés' },
+  { id: 'c-pop', nom: 'Pop', metier: 'marketing', mise: 'c-creatif', couleurs: c('#0E7C7B', '#E84A8A', '#F7B32B', '#E8F6F5'), accroche: 'Turquoise, rose et ambre, étiquettes et bulles' },
+  { id: 'c-chantier', nom: 'Chantier', metier: 'btp', mise: 'c-chantier', couleurs: c('#2B2F36', '#F28C28', '#E3E5E8', '#F5F6F7'), accroche: 'En-tête en biseau, trame de plan, projets encadrés' },
+  { id: 'c-beton', nom: 'Béton', metier: 'btp', mise: 'c-chantier', couleurs: c('#37474F', '#F2C230', '#DDE3E6', '#F4F6F7'), accroche: 'Gris béton et jaune sécurité, repères chiffrés' },
+  { id: 'c-escale', nom: 'Escale', metier: 'hotel', mise: 'c-escale', couleurs: c('#06706F', '#E9B872', '#BFE6E3', '#EEF8F7'), accroche: 'Mer Rouge et sable, vague, langues en avant' },
+  { id: 'c-riviera', nom: 'Riviera', metier: 'hotel', mise: 'c-escale', couleurs: c('#123E7C', '#FF8A65', '#C9DAF5', '#F0F5FD'), accroche: 'Bleu océan et corail, chiffres d’accueil' },
+];
+
+export const MODELES_CV = [...VITRINE, ...CV_CANVA, ...CV_GENERES, ...DESIGNS];
 export const estVitrine = (d) => VITRINE.includes(d);
-export const estNouveau = (d) => CV_GENERES.includes(d) || LETTRES_GENEREES.includes(d);
+export const estNouveau = (d) => CV_CANVA.includes(d) || CV_GENERES.includes(d) || LETTRES_GENEREES.includes(d);
